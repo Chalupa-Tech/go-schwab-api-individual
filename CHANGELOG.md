@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (platform phase-108a)
+
+- `.github/workflows/ci.yml` is a short caller of `chalupa-infra/.github/workflows/go-ci-reusable.yml` (Go 1.22, no secret) instead of a copied file.
+  The jobs are the same plus `go test -race`, a golangci-lint job (0 findings on the current code) and a PR-title gate; the checks are now named `ci / Build & Test`, `ci / Enforce Changelog`, `ci / Lint` and `ci / Conventional PR Title`.
+
 ### Added
 - **Standards**: Added `Makefile`, `.vscode/settings.json`, `PR Template`.
 - **CI**: Added `.github/workflows/ci.yml` and `.revive.toml`.
