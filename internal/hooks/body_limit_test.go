@@ -52,3 +52,63 @@ func TestNewRegistersBodyLimit(t *testing.T) {
 		t.Fatalf("SDK client = %T %+v, want the body limit of %d", cfg.Client, cfg.Client, MaxResponseBody)
 	}
 }
+
+type closeCounter struct {
+	io.Reader
+	closes int
+}
+
+func (c *closeCounter) Close() error { c.closes++; return nil }
+
+type responseClient struct{ res *http.Response }
+
+func (c responseClient) Do(*http.Request) (*http.Response, error) { return c.res, nil }
+
+// A body past the limit is closed when the read fails, without waiting for a
+// Close the generated code never makes on that path; a later Close is a no-op.
+func TestBodyLimit_ClosesBodyPastLimit(t *testing.T) {
+	h := &Hooks{}
+	h.registerSDKInitHook(bodyLimitHook{limit: 8})
+	body := &closeCounter{Reader: strings.NewReader("123456789")}
+	cfg := h.SDKInit(config.SDKConfiguration{Client: responseClient{res: &http.Response{StatusCode: http.StatusOK, Body: body}}})
+	req, _ := http.NewRequest(http.MethodGet, "https://api.schwabapi.com/trader/v1/accounts", nil)
+	res, err := cfg.Client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.ReadAll(res.Body); !errors.Is(err, ErrResponseTooLarge) {
+		t.Fatalf("err = %v, want ErrResponseTooLarge", err)
+	}
+	if body.closes != 1 {
+		t.Fatalf("body closed %d times after the failed read, want 1", body.closes)
+	}
+	_ = res.Body.Close()
+	if body.closes != 1 {
+		t.Fatalf("body closed %d times after Close, want 1", body.closes)
+	}
+}
+
+// The client's own response is never changed, and an empty body is passed
+// through as it is.
+func TestBodyLimit_LeavesClientResponseAlone(t *testing.T) {
+	h := &Hooks{}
+	h.registerSDKInitHook(bodyLimitHook{limit: 8})
+	req, _ := http.NewRequest(http.MethodGet, "https://api.schwabapi.com/trader/v1/accounts", nil)
+
+	shared := &http.Response{StatusCode: http.StatusCreated, Body: io.NopCloser(strings.NewReader("ok"))}
+	orig := shared.Body
+	cfg := h.SDKInit(config.SDKConfiguration{Client: responseClient{res: shared}})
+	if _, err := cfg.Client.Do(req); err != nil {
+		t.Fatal(err)
+	}
+	if shared.Body != orig {
+		t.Fatal("the client's response body was replaced")
+	}
+
+	empty := &http.Response{StatusCode: http.StatusCreated, Body: http.NoBody}
+	cfg = h.SDKInit(config.SDKConfiguration{Client: responseClient{res: empty}})
+	res, err := cfg.Client.Do(req)
+	if err != nil || res.Body != http.NoBody {
+		t.Fatalf("NoBody not passed through: %v, %T", err, res.Body)
+	}
+}

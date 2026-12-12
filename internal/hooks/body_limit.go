@@ -36,19 +36,27 @@ type limitedClient struct {
 	limit int64
 }
 
+// Do returns a copy of the client's response with a limited body: the
+// client's own response is not changed, so one a custom client hands out
+// again is never wrapped twice.
 func (c limitedClient) Do(req *http.Request) (*http.Response, error) {
 	res, err := c.next.Do(req)
-	if res != nil && res.Body != nil {
-		res.Body = &limitedBody{rc: res.Body, left: c.limit}
+	if res == nil || res.Body == nil || res.Body == http.NoBody {
+		return res, err
 	}
-	return res, err
+	limited := *res
+	limited.Body = &limitedBody{rc: res.Body, left: c.limit}
+	return &limited, err
 }
 
 // limitedBody reads at most left bytes of rc, and fails rather than ending
-// early: a body cut short would decode as a shorter answer.
+// early: a body cut short would decode as a shorter answer. Past the limit
+// it closes rc at once, because the generated code returns on a read error
+// without closing the body.
 type limitedBody struct {
-	rc   io.ReadCloser
-	left int64
+	rc     io.ReadCloser
+	left   int64
+	closed bool
 }
 
 func (b *limitedBody) Read(p []byte) (int, error) {
@@ -57,6 +65,7 @@ func (b *limitedBody) Read(p []byte) (int, error) {
 		var one [1]byte
 		n, err := b.rc.Read(one[:])
 		if n > 0 {
+			_ = b.Close()
 			return 0, ErrResponseTooLarge
 		}
 		return 0, err
@@ -69,4 +78,10 @@ func (b *limitedBody) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func (b *limitedBody) Close() error { return b.rc.Close() }
+func (b *limitedBody) Close() error {
+	if b.closed {
+		return nil
+	}
+	b.closed = true
+	return b.rc.Close()
+}
