@@ -104,6 +104,12 @@ func TestBodyLimit_LeavesClientResponseAlone(t *testing.T) {
 	if shared.Body != orig {
 		t.Fatal("the client's response body was replaced")
 	}
+	shared.Header = http.Header{"X-Seen": {"client"}}
+	res0, _ := cfg.Client.Do(req)
+	res0.Header.Set("X-Seen", "sdk")
+	if shared.Header.Get("X-Seen") != "client" {
+		t.Fatal("a header write on the SDK's response reached the client's")
+	}
 
 	empty := &http.Response{StatusCode: http.StatusBadRequest, Body: http.NoBody}
 	cfg = h.SDKInit(config.SDKConfiguration{Client: responseClient{res: empty}})

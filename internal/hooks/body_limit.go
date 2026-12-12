@@ -45,6 +45,8 @@ func (c limitedClient) Do(req *http.Request) (*http.Response, error) {
 		return res, err
 	}
 	own := *res
+	own.Header = res.Header.Clone()
+	own.TransferEncoding = append([]string(nil), res.TransferEncoding...)
 	if res.Body != nil && res.Body != http.NoBody {
 		own.Body = &limitedBody{rc: res.Body, left: c.limit}
 	}
