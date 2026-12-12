@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (platform phase-114d)
+
+- Every response body the SDK reads, success or error, is limited to 64 MiB (`hooks.MaxResponseBody`); a longer one fails with `ErrResponseTooLarge` and is closed, instead of being read whole into memory.
+  The limit is an SDK init hook in `internal/hooks/body_limit.go`, which Speakeasy does not regenerate, wrapping whatever client `WithClient` supplies.
+- `.semgrepignore` excludes the generated `internal/utils/` from the shared Semgrep rules, which `go-ci-reusable.yml` now runs: its two `io.ReadAll` calls (`readall-unbounded`) read bodies the hook bounds, and an edit there would be lost on regeneration.
+
 ### Changed (platform phase-108a)
 
 - `.github/workflows/ci.yml` is a short caller of `chalupa-infra/.github/workflows/go-ci-reusable.yml` (Go 1.22, no secret) instead of a copied file.
