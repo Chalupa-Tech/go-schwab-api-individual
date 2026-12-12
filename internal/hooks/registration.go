@@ -37,6 +37,9 @@ func initHooks(h *Hooks) {
 	logger := logrus.New()
 	logger.SetLevel(logrus.DebugLevel)
 
+	// Bound every response body the SDK reads.
+	h.registerSDKInitHook(bodyLimitHook{limit: MaxResponseBody})
+
 	// Register URL Rewrite Hook
 	urlRewriteHook := NewURLRewriteHook(logger)
 	h.registerBeforeRequestHook(urlRewriteHook)

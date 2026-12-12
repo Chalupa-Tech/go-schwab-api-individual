@@ -1,0 +1,6 @@
+# Paths the shared Semgrep rules (chalupa-infra lint/semgrep/rules.yml) skip.
+#
+# internal/utils is Speakeasy-generated ("DO NOT EDIT"): an edit there is lost
+# on the next generation. Its io.ReadAll calls (readall-unbounded) read bodies
+# that internal/hooks/body_limit.go, which is not generated, already bounds.
+internal/utils/
