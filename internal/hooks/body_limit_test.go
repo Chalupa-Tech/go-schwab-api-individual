@@ -105,10 +105,37 @@ func TestBodyLimit_LeavesClientResponseAlone(t *testing.T) {
 		t.Fatal("the client's response body was replaced")
 	}
 
-	empty := &http.Response{StatusCode: http.StatusCreated, Body: http.NoBody}
+	empty := &http.Response{StatusCode: http.StatusBadRequest, Body: http.NoBody}
 	cfg = h.SDKInit(config.SDKConfiguration{Client: responseClient{res: empty}})
 	res, err := cfg.Client.Do(req)
 	if err != nil || res.Body != http.NoBody {
 		t.Fatalf("NoBody not passed through: %v, %T", err, res.Body)
+	}
+	res.Body = io.NopCloser(strings.NewReader("")) // what the generated code does
+	if empty.Body != http.NoBody {
+		t.Fatal("a write to the SDK's response reached the client's")
+	}
+}
+
+type failingBody struct{ closeCounter }
+
+func (b *failingBody) Read([]byte) (int, error) { return 0, errors.New("gzip: invalid header") }
+
+// A read that fails before the limit closes the body too.
+func TestBodyLimit_ClosesBodyOnReadError(t *testing.T) {
+	h := &Hooks{}
+	h.registerSDKInitHook(bodyLimitHook{limit: 8})
+	body := &failingBody{}
+	cfg := h.SDKInit(config.SDKConfiguration{Client: responseClient{res: &http.Response{StatusCode: http.StatusOK, Body: body}}})
+	req, _ := http.NewRequest(http.MethodGet, "https://api.schwabapi.com/trader/v1/accounts", nil)
+	res, err := cfg.Client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.ReadAll(res.Body); err == nil {
+		t.Fatal("the read error was lost")
+	}
+	if body.closes != 1 {
+		t.Fatalf("body closed %d times after a read error, want 1", body.closes)
 	}
 }
