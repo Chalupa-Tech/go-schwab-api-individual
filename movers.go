@@ -68,7 +68,6 @@ func (s *Movers) GetMovers(ctx context.Context, symbolID components.PathParamSym
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getMovers",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

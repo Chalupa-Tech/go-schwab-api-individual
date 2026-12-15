@@ -62,7 +62,6 @@ func (s *Accounts) GetAccountNumbers(ctx context.Context, opts ...operations.Opt
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getAccountNumbers",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -337,7 +336,6 @@ func (s *Accounts) GetAccounts(ctx context.Context, fields *string, opts ...oper
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getAccounts",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -617,7 +615,6 @@ func (s *Accounts) GetAccount(ctx context.Context, accountNumber string, fields 
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getAccount",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

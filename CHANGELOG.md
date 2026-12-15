@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Fixed (market-data phase 42)
+
+- **Option contracts keep their prices.** `OptionContractObject` now has Schwab's field names: `Bid`, `Ask`, `Last`, `Mark` (was `BidPrice`, `AskPrice`, `LastPrice`, `MarkPrice`, which no response carries, so they were always nil) and `InTheMoney`, `Mini`, `NonStandard`, `PennyPilot` (were `Is...`). Breaking for code that read the old fields.
+  New contract fields: `BidAskSize`, `ExtrinsicValue`, `ExerciseType`, `High52Week`, `Low52Week`, `BreakEven`, `Ssid`.
+- **Option chains** carry `NumberOfContracts`, `IsChainTruncated`, `DividendYield`, `AssetMainType`, `AssetSubType`, `EthOptionEligible`, `HasBinaryOptions`.
+- **Price history with `needPreviousClose`** decodes: `CandleList.PreviousCloseDate` is a `*float64` (epoch milliseconds), since Schwab sends it in exponent form.
+
+### Added
+
+- `scripts/generate.sh` regenerates the SDK reproducibly: Speakeasy pinned at 1.696.0, `.speakeasy/gen.yaml` committed at the repo root, and the `initHooks(h)` call the generator omits on this plan put back (`docs/OVERLAY_STRATEGY.md`, "Workflow"). The stale `go-schwab-api-individual-go/.speakeasy` config (floating `speakeasyVersion: latest`) is removed.
+- `liveshape_test.go`: recorded live market-data responses must survive the SDK's decode and re-encode, apart from a listed set of known gaps.
+
 ### Fixed (platform phase-114d)
 
 - Every response body the SDK reads, success or error, is limited to 64 MiB (`hooks.MaxResponseBody`); a longer one fails with `ErrResponseTooLarge` and is closed, instead of being read whole into memory.

@@ -1,9 +1,6 @@
 configVersion: 2.0.0
 generation:
-  devContainers:
-    enabled: true
-    schemaPath: .speakeasy/out.openapi.yaml
-  sdkClassName: GoSchwabApiIndividual
+  sdkClassName: SDK
   maintainOpenAPIOrder: true
   usageSnippets:
     optionalPropertyRendering: withExample
@@ -18,8 +15,8 @@ generation:
     sharedErrorComponentsApr2025: true
     sharedNestedComponentsJan2026: true
   auth:
-    oAuth2ClientCredentialsEnabled: true
-    oAuth2PasswordEnabled: true
+    oAuth2ClientCredentialsEnabled: false
+    oAuth2PasswordEnabled: false
     hoistGlobalSecurity: true
   inferSSEOverload: true
   sdkHooksConfigAccess: true
@@ -32,11 +29,11 @@ generation:
     generateNewTests: true
     skipResponseBodyAssertions: false
 go:
-  version: 0.0.1
+  version: 0.2.2
   additionalDependencies: {}
+  baseErrorName: SDKError
   clientServerStatusCodesAsErrors: true
   defaultErrorName: APIError
-  envVarPrefix: GOSCHWABAPIINDIVIDUAL
   flattenGlobalSecurity: true
   forwardCompatibleEnumsByDefault: true
   imports:
@@ -58,5 +55,5 @@ go:
   outputModelSuffix: output
   respectRequiredFields: false
   responseFormat: envelope-http
-  sdkPackageName: GoSchwabApiIndividual
+  sdkPackageName: schwab
   unionStrategy: populated-fields

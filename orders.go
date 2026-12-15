@@ -62,7 +62,6 @@ func (s *Orders) GetOrdersByPathParam(ctx context.Context, request operations.Ge
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getOrdersByPathParam",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -340,7 +339,6 @@ func (s *Orders) PlaceOrder(ctx context.Context, accountNumber string, body comp
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "placeOrder",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "Body", "json", `request:"mediaType=application/json"`)
@@ -601,7 +599,6 @@ func (s *Orders) GetOrder(ctx context.Context, accountNumber string, orderID int
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getOrder",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -875,7 +872,6 @@ func (s *Orders) CancelOrder(ctx context.Context, accountNumber string, orderID 
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "cancelOrder",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -1130,7 +1126,6 @@ func (s *Orders) ReplaceOrder(ctx context.Context, accountNumber string, orderID
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "replaceOrder",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "Body", "json", `request:"mediaType=application/json"`)
@@ -1393,7 +1388,6 @@ func (s *Orders) GetOrdersByQueryParam(ctx context.Context, fromEnteredTime stri
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getOrdersByQueryParam",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -1671,7 +1665,6 @@ func (s *Orders) PreviewOrder(ctx context.Context, accountNumber string, body co
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "previewOrder",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "Body", "json", `request:"mediaType=application/json"`)

@@ -68,7 +68,6 @@ func (s *Instruments) GetInstruments(ctx context.Context, symbol string, project
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getInstruments",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -339,7 +338,6 @@ func (s *Instruments) GetInstrumentsByCusip(ctx context.Context, cusipID string,
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getInstrumentsByCusip",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

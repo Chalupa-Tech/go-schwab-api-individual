@@ -29,7 +29,7 @@ Market Data: Trader API - Market data
   * [Custom HTTP Client](#custom-http-client)
   * [Special Types](#special-types)
 * [Development](#development)
-  * [Maturity](#maturity)
+  * [Versioning](#versioning)
   * [Contributions](#contributions)
 
 <!-- End Table of Contents [toc] -->

@@ -10,7 +10,7 @@ type CandleList struct {
 	Candles                  []Candle `json:"candles,omitzero"`
 	Empty                    *bool    `json:"empty,omitzero"`
 	PreviousClose            *float64 `json:"previousClose,omitzero"`
-	PreviousCloseDate        *int64   `json:"previousCloseDate,omitzero"`
+	PreviousCloseDate        *float64 `json:"previousCloseDate,omitzero"`
 	PreviousCloseDateIso8601 *string  `json:"previousCloseDateISO8601,omitzero"`
 	Symbol                   *string  `json:"symbol,omitzero"`
 }
@@ -47,7 +47,7 @@ func (c *CandleList) GetPreviousClose() *float64 {
 	return c.PreviousClose
 }
 
-func (c *CandleList) GetPreviousCloseDate() *int64 {
+func (c *CandleList) GetPreviousCloseDate() *float64 {
 	if c == nil {
 		return nil
 	}

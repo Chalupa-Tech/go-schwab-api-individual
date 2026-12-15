@@ -39,19 +39,26 @@ func (e *Strategy) IsExact() bool {
 }
 
 type OptionChain struct {
-	Symbol           *string                              `json:"symbol,omitzero"`
-	Status           *string                              `json:"status,omitzero"`
-	Underlying       *Underlying                          `json:"underlying,omitzero"`
-	Strategy         *Strategy                            `json:"strategy,omitzero"`
-	Interval         *float64                             `json:"interval,omitzero"`
-	IsDelayed        *bool                                `json:"isDelayed,omitzero"`
-	IsIndex          *bool                                `json:"isIndex,omitzero"`
-	DaysToExpiration *float64                             `json:"daysToExpiration,omitzero"`
-	InterestRate     *float64                             `json:"interestRate,omitzero"`
-	UnderlyingPrice  *float64                             `json:"underlyingPrice,omitzero"`
-	Volatility       *float64                             `json:"volatility,omitzero"`
-	CallExpDateMap   map[string]map[string]OptionContract `json:"callExpDateMap,omitzero"`
-	PutExpDateMap    map[string]map[string]OptionContract `json:"putExpDateMap,omitzero"`
+	Symbol            *string                              `json:"symbol,omitzero"`
+	Status            *string                              `json:"status,omitzero"`
+	Underlying        *Underlying                          `json:"underlying,omitzero"`
+	Strategy          *Strategy                            `json:"strategy,omitzero"`
+	Interval          *float64                             `json:"interval,omitzero"`
+	IsDelayed         *bool                                `json:"isDelayed,omitzero"`
+	IsIndex           *bool                                `json:"isIndex,omitzero"`
+	DaysToExpiration  *float64                             `json:"daysToExpiration,omitzero"`
+	InterestRate      *float64                             `json:"interestRate,omitzero"`
+	UnderlyingPrice   *float64                             `json:"underlyingPrice,omitzero"`
+	Volatility        *float64                             `json:"volatility,omitzero"`
+	CallExpDateMap    map[string]map[string]OptionContract `json:"callExpDateMap,omitzero"`
+	PutExpDateMap     map[string]map[string]OptionContract `json:"putExpDateMap,omitzero"`
+	NumberOfContracts *int                                 `json:"numberOfContracts,omitzero"`
+	IsChainTruncated  *bool                                `json:"isChainTruncated,omitzero"`
+	DividendYield     *float64                             `json:"dividendYield,omitzero"`
+	AssetMainType     *string                              `json:"assetMainType,omitzero"`
+	AssetSubType      *string                              `json:"assetSubType,omitzero"`
+	EthOptionEligible *bool                                `json:"ethOptionEligible,omitzero"`
+	HasBinaryOptions  *bool                                `json:"hasBinaryOptions,omitzero"`
 }
 
 func (o OptionChain) MarshalJSON() ([]byte, error) {
@@ -154,4 +161,53 @@ func (o *OptionChain) GetPutExpDateMap() map[string]map[string]OptionContract {
 		return nil
 	}
 	return o.PutExpDateMap
+}
+
+func (o *OptionChain) GetNumberOfContracts() *int {
+	if o == nil {
+		return nil
+	}
+	return o.NumberOfContracts
+}
+
+func (o *OptionChain) GetIsChainTruncated() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.IsChainTruncated
+}
+
+func (o *OptionChain) GetDividendYield() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.DividendYield
+}
+
+func (o *OptionChain) GetAssetMainType() *string {
+	if o == nil {
+		return nil
+	}
+	return o.AssetMainType
+}
+
+func (o *OptionChain) GetAssetSubType() *string {
+	if o == nil {
+		return nil
+	}
+	return o.AssetSubType
+}
+
+func (o *OptionChain) GetEthOptionEligible() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.EthOptionEligible
+}
+
+func (o *OptionChain) GetHasBinaryOptions() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.HasBinaryOptions
 }
