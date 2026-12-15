@@ -127,6 +127,6 @@ if [[ "$(git rev-parse HEAD)" != "$start" || -n "$(git status --porcelain)" ]]; 
 fi
 rm -rf "$tree/.git"
 publishing=1
-rsync -a --delete --exclude .git --exclude .claude "$tree/" ./
+rsync -a --checksum --delete --exclude .git --exclude .claude "$tree/" ./
 publishing=0
 echo "generated; review git diff"
