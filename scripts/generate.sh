@@ -6,11 +6,17 @@
 # Steps: merge the two specs, apply the overlay, generate Go with
 # .speakeasy/gen.yaml into a copy of the repo, put back the two things the
 # generator does that this repo does not want (below), build and test the
-# copy, and only then copy the result over the checkout. A failure at any step
-# leaves the checkout as it was.
+# copy, and only then copy the result over the checkout.
 #
-# Run it from a clean tree and read `git diff` afterwards: a change outside
-# the types the overlay patched means the generator changed, not the overlay.
+# The checkout must be clean (committed) when it starts, and must not change
+# while it runs: every input is read from the copy, and the script refuses to
+# copy back over a checkout that changed. A failure before the copy-back
+# leaves the checkout as it was; a failure during it is undone with
+# `git checkout -- . && git clean -fd`, which the script prints, because the
+# tree it started from is the last commit.
+#
+# Read `git diff` afterwards: a change outside the types the overlay patched
+# means the generator changed, not the overlay.
 #
 # The Speakeasy CLI is pinned: 1.696.0 (generator 2.799.0) is the version
 # that reproduces the committed code. Another version stops the script; pass
@@ -20,8 +26,9 @@
 # - It omits `initHooks(h)` from internal/hooks/hooks.go: SDK hooks are a
 #   Business-plan feature and this workspace is not on that plan. Without the
 #   call the hooks in internal/hooks (the 64 MiB body limit) are never
-#   registered. The line is re-inserted, and TestNewRegistersBodyLimit must
-#   pass in the copy before anything is copied back.
+#   registered. The line is re-inserted, and the whole test suite, which
+#   includes TestPublicOperationBoundsTheBody, must pass in the copy before
+#   anything is copied back.
 # - It rewrites go.mod to its own dependency list; the repo's go.mod and
 #   go.sum are kept and `go mod tidy` reconciles them.
 set -euo pipefail
@@ -36,8 +43,22 @@ if [[ "$have" != "$PINNED" && "${SPEAKEASY_ANY_VERSION:-}" != 1 ]]; then
 	exit 1
 fi
 
+if [[ -n "$(git status --porcelain)" ]]; then
+	echo "the checkout has uncommitted changes; commit or set them aside first" >&2
+	exit 1
+fi
+start="$(git rev-parse HEAD)"
+
 work="$(mktemp -d "${TMPDIR:-/tmp}/generate.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
+publishing=0
+finish() {
+	status=$?
+	rm -rf "$work"
+	if [[ $status != 0 && $publishing == 1 ]]; then
+		echo "the copy-back failed part way; restore the checkout with: git checkout -- . && git clean -fd" >&2
+	fi
+}
+trap finish EXIT
 tree="$work/tree"
 
 # The copy is the checkout without .git; the generator records its pristine
@@ -47,8 +68,8 @@ git -C "$tree" init -q
 git -C "$tree" add -A
 git -C "$tree" -c user.name=generate -c user.email=generate@localhost commit -qm base
 
-speakeasy merge -s docs/account-access.openapispec.json -s docs/market-data.openapispec.json -o "$work/merged.yaml"
-speakeasy overlay apply -s "$work/merged.yaml" -o openapi-overlay.yaml >"$work/modified.yaml"
+speakeasy merge -s "$tree/docs/account-access.openapispec.json" -s "$tree/docs/market-data.openapispec.json" -o "$work/merged.yaml"
+speakeasy overlay apply -s "$work/merged.yaml" -o "$tree/openapi-overlay.yaml" >"$work/modified.yaml"
 
 (
 	cd "$tree"
@@ -63,8 +84,8 @@ speakeasy overlay apply -s "$work/merged.yaml" -o openapi-overlay.yaml >"$work/m
 	speakeasy generate sdk -s "$work/modified.yaml" -o . -l go
 	got_version="$(awk '/^  version:/{print $2; exit}' .speakeasy/gen.yaml)"
 	[[ "$got_version" == "$want_version" ]] || { echo "the generator changed the SDK version from $want_version to $got_version" >&2; exit 1; }
-	cp "$root/go.mod" go.mod
-	cp "$root/go.sum" go.sum
+	git show HEAD:go.mod >go.mod
+	git show HEAD:go.sum >go.sum
 
 	hooks=internal/hooks/hooks.go
 	tab="$(printf '\t')"
@@ -88,11 +109,17 @@ speakeasy overlay apply -s "$work/merged.yaml" -o openapi-overlay.yaml >"$work/m
 	[[ -z "$unformatted" ]] || { echo "gofmt reports: $unformatted" >&2; exit 1; }
 	go mod tidy
 	go build ./...
-	go test ./internal/hooks/
+	go test ./...
 )
 
 # The copy holds the checkout plus the generator's changes: mirror it back,
 # deletions included, leaving .git and .claude alone.
+if [[ "$(git rev-parse HEAD)" != "$start" || -n "$(git status --porcelain)" ]]; then
+	echo "the checkout changed while the SDK was generated; nothing copied back" >&2
+	exit 1
+fi
 rm -rf "$tree/.git"
+publishing=1
 rsync -a --delete --exclude .git --exclude .claude "$tree/" ./
+publishing=0
 echo "generated; review git diff"
