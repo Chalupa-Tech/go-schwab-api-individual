@@ -11,6 +11,10 @@ actions:
 
   # 2. Add OptionContractObject (Copy of OptionContract)
   # Assuming merge behavior for objects
+  # Field names are the ones the live /chains response sends (phase 42, D1):
+  # bid, ask, last, mark, inTheMoney, mini, nonStandard, pennyPilot, not the
+  # spec's bidPrice, askPrice, lastPrice, markPrice, isInTheMoney, isMini,
+  # isNonStandard, isPennyPilot; the spec's names never appear in a response.
   - target: $.components.schemas
     update:
       OptionContractObject:
@@ -27,16 +31,16 @@ actions:
             type: string
           exchangeName:
             type: string
-          bidPrice:
+          bid:
             type: number
             format: double
-          askPrice:
+          ask:
             type: number
             format: double
-          lastPrice:
+          last:
             type: number
             format: double
-          markPrice:
+          mark:
             type: number
             format: double
           bidSize:
@@ -45,6 +49,8 @@ actions:
           askSize:
             type: integer
             format: int32
+          bidAskSize:
+            type: string
           lastSize:
             type: integer
             format: int32
@@ -68,10 +74,10 @@ actions:
             format: integer
           quoteTimeInLong:
             type: integer
-            format: int32
+            format: int64
           tradeTimeInLong:
             type: integer
-            format: int32
+            format: int64
           netChange:
             type: number
             format: double
@@ -99,7 +105,7 @@ actions:
           openInterest:
             type: number
             format: double
-          isInTheMoney:
+          inTheMoney:
             type: boolean
           theoreticalOptionValue:
             type: number
@@ -107,9 +113,9 @@ actions:
           theoreticalVolatility:
             type: number
             format: double
-          isMini:
+          mini:
             type: boolean
-          isNonStandard:
+          nonStandard:
             type: boolean
           optionDeliverablesList:
             type: array
@@ -146,13 +152,30 @@ actions:
           markPercentChange:
             type: number
             format: double
-          isPennyPilot:
+          pennyPilot:
             type: boolean
           intrinsicValue:
             type: number
             format: double
+          extrinsicValue:
+            type: number
+            format: double
           optionRoot:
             type: string
+          exerciseType:
+            type: string
+          high52Week:
+            type: number
+            format: double
+          low52Week:
+            type: number
+            format: double
+          breakEven:
+            type: number
+            format: double
+          ssid:
+            type: integer
+            format: int64
 
   # 3. Change OptionContract to oneOf
   - target: $.components.schemas.OptionContract.properties
@@ -259,3 +282,32 @@ actions:
   - target: $.components.schemas.CashBalance.properties.isInCall
     update:
       type: boolean
+
+  # 9. Chain-level fields the live /chains response sends and the spec omits
+  # (phase 42, D1). isChainTruncated says Schwab cut the chain short.
+  - target: $.components.schemas.OptionChain.properties
+    update:
+      numberOfContracts:
+        type: integer
+        format: int32
+      isChainTruncated:
+        type: boolean
+      dividendYield:
+        type: number
+        format: double
+      assetMainType:
+        type: string
+      assetSubType:
+        type: string
+      ethOptionEligible:
+        type: boolean
+      hasBinaryOptions:
+        type: boolean
+
+  # 10. previousCloseDate arrives in exponent form (1.7968824E12), which does
+  # not decode into int64 and fails the whole price history (phase 42, D3).
+  # The value is epoch milliseconds; a double holds it exactly.
+  - target: $.components.schemas.CandleList.properties.previousCloseDate
+    update:
+      type: number
+      format: double

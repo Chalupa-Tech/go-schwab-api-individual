@@ -1,0 +1,2283 @@
+lockVersion: 2.0.0
+id: ff4a6448-e230-4629-968d-73117b61dc49
+management:
+  docChecksum: ed12e7b3a3cea8d37ef4f0faf396ed34
+  docVersion: 1.0.0
+  speakeasyVersion: 1.696.0
+  generationVersion: 2.799.0
+  releaseVersion: 0.2.0
+  configChecksum: 8e2018476f964fc6407a55b6ad09b074
+persistentEdits:
+  generation_id: 7c784d8b-9f2b-4f5f-91c3-d52bb615f7f5
+  pristine_commit_hash: efcbaa3d0e4fd1665d75f65d0656aec21ac15497
+  pristine_tree_hash: 098d9ecbeaee810244654aad484d8d19fc9872b3
+features:
+  go:
+    additionalDependencies: 0.1.0
+    constsAndDefaults: 0.1.12
+    core: 3.13.10
+    defaultEnabledRetries: 0.2.0
+    envVarSecurityUsage: 0.3.2
+    flattening: 2.81.1
+    globalSecurity: 2.82.12
+    globalSecurityCallbacks: 0.1.0
+    globalSecurityFlattening: 0.1.0
+    globalServerURLs: 2.83.0
+    inputOutputModels: 2.83.0
+    intellisenseMarkdownSupport: 0.1.0
+    methodServerURLs: 2.82.1
+    nullables: 0.2.1
+    responseFormat: 0.1.2
+    retries: 2.84.2
+    sdkHooks: 0.3.0
+    stringNumberFormats: 0.2.2
+    unions: 2.87.2
+trackedFiles:
+  .gitattributes:
+    id: 24139dae6567
+    last_write_checksum: sha1:84b0115789fc3ea52e31df701d8a27f76077e29f
+    pristine_git_object: e6a994416d0f527912d2d272e2583458f4fc9bcb
+  USAGE.md:
+    id: 3aed33ce6e6f
+    last_write_checksum: sha1:1af3fe5dd61210dbdbbbb4241b14c49344d2a852
+    pristine_git_object: b12c573eb7177fd37b707c55d2ef0e073e709b16
+  accounts.go:
+    id: c7bd7b26c9d3
+    last_write_checksum: sha1:b0564eea819a830b4feb3127683ec88b5fbc4e07
+    pristine_git_object: b52de4f0fa0422bb324a9fc40db8f30b90246c64
+  docs/models/apierrors/errorresponse.md:
+    id: 385118d32265
+    last_write_checksum: sha1:d2bf260ab24062f65864b71da66735ffc9bd86e2
+    pristine_git_object: 8dc71c7c75994ad020b4a8f58e8556808b772219
+  docs/models/apierrors/serviceerror.md:
+    id: 9ff4fcd5d55b
+    last_write_checksum: sha1:3e4ea478d1af4255e802376500c5f305491f3c6f
+    pristine_git_object: 378b960981183461a73f169000545ec818536e2c
+  docs/models/components/account.md:
+    id: 5a56328e8a4e
+    last_write_checksum: sha1:4d88918cc2c0bfa2ea2e6824c6d2ce4cafef956b
+    pristine_git_object: 46b230da2c46cecb7d57bd565af29b64153cd7b1
+  docs/models/components/accountapioptiondeliverable.md:
+    id: e5c470fb3a9c
+    last_write_checksum: sha1:3d946578549dc42d7cddcf45ce362d97924a126c
+    pristine_git_object: f039d33577eccf7a3d1a8d6ee43a0689039e2267
+  docs/models/components/accountcashequivalent.md:
+    id: bc62826e4619
+    last_write_checksum: sha1:f68903ec1b4ccb34f9500cd1a1b831657c9f869b
+    pristine_git_object: 640a298836e24de166d2740a7f5f869c1fd14e56
+  docs/models/components/accountcashequivalentassettype.md:
+    id: 0d81244718f7
+    last_write_checksum: sha1:54156cd2316d8a6da5553687a3665758950252c6
+    pristine_git_object: 95d17eddd612f18932faaaed888ee44c4e716cfa
+  docs/models/components/accountcashequivalenttype.md:
+    id: 21166a025ca8
+    last_write_checksum: sha1:ed1f8aeb91af8998439260536cdcc12ec764aa52
+    pristine_git_object: ee632c20f69adc8f7181d024ae8924d0e415fd8e
+  docs/models/components/accountequity.md:
+    id: "890527261336"
+    last_write_checksum: sha1:515211dd90d0f59b2d7458732e6fdf81ada6178e
+    pristine_git_object: 352f8aa162c5c7b4d3d3850d2ddfaaf41914f8db
+  docs/models/components/accountequityassettype.md:
+    id: 4abbc31b9e44
+    last_write_checksum: sha1:1c67f01e8f9f87913c151d74837ed095b8a66cc0
+    pristine_git_object: b5a1f9b7c53cb83c2aee230a04bcebb5d16eed46
+  docs/models/components/accountfixedincome.md:
+    id: 2c4a0c44033e
+    last_write_checksum: sha1:57dd9a470739e431e3cc31d8de4e5d6813e8fed2
+    pristine_git_object: 651bc0f9f217fc54e43465472ddaf09bd3775bf2
+  docs/models/components/accountfixedincomeassettype.md:
+    id: 72079845e312
+    last_write_checksum: sha1:fad45fe07602b0497da97dfbc5ac7e4a6946452a
+    pristine_git_object: 46f2d629d73b0b9d018872f5607a906fce012fe4
+  docs/models/components/accountmutualfund.md:
+    id: f4e7eb5e1fff
+    last_write_checksum: sha1:b6946fe3edd90f75e20ca381f5d69d4e6c6212cd
+    pristine_git_object: 84969af5c0fb8be0309fce6cd8eee7875eddc2ac
+  docs/models/components/accountmutualfundassettype.md:
+    id: 56d47d1258d3
+    last_write_checksum: sha1:bfaa9e8d81235ff303e707dd4a8912ce0e5d2d14
+    pristine_git_object: f50afe4c48d99424fcc583022927f3dd96145173
+  docs/models/components/accountnumberhash.md:
+    id: b91feac664c8
+    last_write_checksum: sha1:ab68cadf465c727511d41fb26953b1dd852537b8
+    pristine_git_object: bb69f599388bff5f3e352d1cd030cdbee6d9511c
+  docs/models/components/accountoption.md:
+    id: b8bab5546d58
+    last_write_checksum: sha1:066769b1b5c2552667e85b353a00574519685543
+    pristine_git_object: 895084b1b1b95b8d5358967cf1cdc5016f074d78
+  docs/models/components/accountoptionassettype.md:
+    id: 133eee3343b1
+    last_write_checksum: sha1:d39b731bf4614eca516d8388bd772f28ae50c0bf
+    pristine_git_object: f8c3d6a5e9d748b3e932fcd5c7d1612bb79f652a
+  docs/models/components/accountoptionputcall.md:
+    id: cca958c979b8
+    last_write_checksum: sha1:04f3b36ade10876bdd4cfab595effd9cae3f1cfe
+    pristine_git_object: f6530d7dd9fc46891c20160f853e7943cd95ab0b
+  docs/models/components/accountoptiontype.md:
+    id: 31340cccc15a
+    last_write_checksum: sha1:bf8d2f17b49e6d5b08540f156cff2691917339d5
+    pristine_git_object: 0abc1dff788eb7dddc5a5513d28bae4f495e0f69
+  docs/models/components/accountsinstrument.md:
+    id: fd9deba3315b
+    last_write_checksum: sha1:bdba3b762c7b670d6b8b6f950407119686e64107
+    pristine_git_object: 90239036d3d51fca958caa1f92f010c3822202c2
+  docs/models/components/advancedordertype.md:
+    id: fce201cdbf4c
+    last_write_checksum: sha1:9c898fada01a72e4a918c3b49a3937487d25e637
+    pristine_git_object: bba6792daf573852dcb1318599820ecad037e8f9
+  docs/models/components/amountindicator.md:
+    id: 1f89bc232a99
+    last_write_checksum: sha1:ca1c7f776e5d8039422ef8a3a5c1b359bdf8a540
+    pristine_git_object: 93451b2ceaa62427ef61291b51501043ea1e56a0
+  docs/models/components/apicurrencytype.md:
+    id: 5cd0b9fe04b0
+    last_write_checksum: sha1:b62947694727bfbd40088e9048940caf8d869245
+    pristine_git_object: 3e38559c89bd7feb5fb7d9dfc0accd8a66eeda89
+  docs/models/components/apiorderstatus.md:
+    id: 31a5d3ceffc5
+    last_write_checksum: sha1:539c76912b4c81d8181185b2d842b4687659b459
+    pristine_git_object: 4a8c368c59256d8ab470a23ae922f9be82e36ffc
+  docs/models/components/apiruleaction.md:
+    id: f43ba6ffb28b
+    last_write_checksum: sha1:cf266caafbe821f22fb827e4ec15fff26708c4a1
+    pristine_git_object: 17e3b6cb2a773730067f01126abfc6cbc3d53743
+  docs/models/components/assetmaintype.md:
+    id: a7c2783ee1b5
+    last_write_checksum: sha1:928efd3196884743929a3ab6e1cafe98dfdbcd78
+    pristine_git_object: 8af41dcdd1b2f9766d5089c85570ab5a3402a0ed
+  docs/models/components/assettype.md:
+    id: 73d61baa74e2
+    last_write_checksum: sha1:5ba610fd6f3535df1b63e02cf5f9a4193ae3e0b9
+    pristine_git_object: b4912ff2e5d5323621732647e18b515e29d74495
+  docs/models/components/bond.md:
+    id: dcc4e9f7784e
+    last_write_checksum: sha1:006cabe9ef1b4dfd2f97d84237ef268d1560d974
+    pristine_git_object: 3eeda9a00fd9f2b0b4544270b0fd27678fa0990a
+  docs/models/components/bondassettype.md:
+    id: d3881238ba6a
+    last_write_checksum: sha1:92fc4681fb2d154898afcd4af815e652b0a2e364
+    pristine_git_object: e39dab21719e3b4dc5ae3262f8ab6e3875eccaef
+  docs/models/components/candle.md:
+    id: 9ead8355dc9c
+    last_write_checksum: sha1:a849a7dc788bc7406df9e664602a2950528b0c2f
+    pristine_git_object: a3725f43c32d07296fbc17ae5c08b3ebb18c2975
+  docs/models/components/candlelist.md:
+    id: 190a13ef4e01
+    last_write_checksum: sha1:9827a9329596fa381d809e533c1975f6e71d1700
+    pristine_git_object: ce53d2557e3a30b2f7801b60788516b7b35e7197
+  docs/models/components/cashaccount.md:
+    id: 0eff4383e700
+    last_write_checksum: sha1:6dd58778e334d0a8bf8be461b6711839f43a6778
+    pristine_git_object: 582b2df6031108e6abcf6f1e95201bde2991313d
+  docs/models/components/cashaccounttype.md:
+    id: 70cd2ae127d4
+    last_write_checksum: sha1:84d1a9a2dc9bb7e1975c1e2f724de9f549dbce80
+    pristine_git_object: f69007bbee616de7d17db8227b4ce45fb08036a6
+  docs/models/components/cashbalance.md:
+    id: fba61e2e9ef4
+    last_write_checksum: sha1:55b73491799d16fc12e6bde8693a49804857ce97
+    pristine_git_object: f12cd2cabfac75f29f71780d23370e1c1e793653
+  docs/models/components/cashinitialbalance.md:
+    id: 0d964401cdec
+    last_write_checksum: sha1:cfa4f696c18dcbfed6e99338840d31366761abd3
+    pristine_git_object: 08a177a026e05471f57bcabf182f042c8481085c
+  docs/models/components/collectiveinvestment.md:
+    id: 8d58b3094a0a
+    last_write_checksum: sha1:c0678f38c76cb8b8e040d91c8fc8028031b8b9c9
+    pristine_git_object: f5c7b2e724fb9442ad8f57f3f3d67fc901d2ef1b
+  docs/models/components/collectiveinvestmentassettype.md:
+    id: 3ba85f5b07b0
+    last_write_checksum: sha1:67a0bbb59cd4bb13d68451994cee05c56b44264f
+    pristine_git_object: 2041227b5ac6e5ed46cdd0a3073c82588f15424b
+  docs/models/components/collectiveinvestmenttype.md:
+    id: 4e240d03a7d6
+    last_write_checksum: sha1:f62e1021b215d481035380dcb4a0233e33fa22da
+    pristine_git_object: f8d6acaf5b6adf3a9843a0025605a3b404a5ee2c
+  docs/models/components/commission.md:
+    id: 38d497a8f772
+    last_write_checksum: sha1:7e1be9404609262344fe4f93914fca1af82589b4
+    pristine_git_object: 7773f4eb42d952fff5e84b77b18bb7cc94f39f30
+  docs/models/components/commissionandfee.md:
+    id: 9dd1f3ef1fea
+    last_write_checksum: sha1:28639301d98c4023859fc4603d3c0a19055dce28
+    pristine_git_object: 02ed88db550a8247364ea31a729c6c060fcd60d5
+  docs/models/components/commissionleg.md:
+    id: 0f8916ed4c92
+    last_write_checksum: sha1:5ead24fa61bd5e695383debb5a8d162cc617197d
+    pristine_git_object: 6b00bdd6472f28a768fea640c61eb14729b5eaa7
+  docs/models/components/commissionvalue.md:
+    id: 6ca03bc72998
+    last_write_checksum: sha1:df00412734be96892449161c6b59c0590ee25f23
+    pristine_git_object: 6d77f57b9059ab3fe8039ec103d5876b5e8d29d9
+  docs/models/components/complexorderstrategytype.md:
+    id: 209c6aaa1b43
+    last_write_checksum: sha1:9ca4b9aadcea30fb0730723ec7830e17516e089a
+    pristine_git_object: e32d442781e1b58501e5f70d18504e93ebdbf179
+  docs/models/components/contracttype.md:
+    id: 9973fbe8ef16
+    last_write_checksum: sha1:8c2fe4fb8ab050f60b831c392ad0027ecab1aeb3
+    pristine_git_object: 1f27e4bbee67ab93c62c6ab90c9a38947ba02731
+  docs/models/components/direction.md:
+    id: 184efcdcbc2f
+    last_write_checksum: sha1:38cb95f48715b2845918f189aa793b64a321e97f
+    pristine_git_object: 86b80b4920d30231fec9df89032711529342681c
+  docs/models/components/divcapgains.md:
+    id: c4c96409d634
+    last_write_checksum: sha1:b52428cf69656bff7aaf43a9691fa070902e0e63
+    pristine_git_object: 0c2452e992402046256ff9cdf2999846301e4c17
+  docs/models/components/divfreq.md:
+    id: 689c4fec391e
+    last_write_checksum: sha1:0b9cb2daa91ce75f22ff7f9bea3b31e09c3c8ed5
+    pristine_git_object: 2f8a14b941563ff74082d4260a2e17747c38b659
+  docs/models/components/duration.md:
+    id: f14d4eaaeaf9
+    last_write_checksum: sha1:a97e7916b9da19856259a4fb48a79fa365fc2439
+    pristine_git_object: 3a2db264f99f3ce90b2deaeafd81e6af6c19a933
+  docs/models/components/equityassetsubtype.md:
+    id: 98bab9be0ad6
+    last_write_checksum: sha1:300d0b2c08053042f892d74a0240c3b8d00aebbc
+    pristine_git_object: 9f518193573ed8d79dd18086ae796a1a68b793c1
+  docs/models/components/equityresponse.md:
+    id: caad6a4e1d8b
+    last_write_checksum: sha1:630e40abeee84b5a8a4be20aa92dbe2d6e78ab62
+    pristine_git_object: dfd94636180bc2386084acce243ee3694de6aefa
+  docs/models/components/error.md:
+    id: 8ccbea40d025
+    last_write_checksum: sha1:7018925138187ab75e1b1d1205f22618bfc9c093
+    pristine_git_object: ebc7111c6ebabeab7e19f99c799203f0d3e26f32
+  docs/models/components/errorsource.md:
+    id: 774ac8e6ce81
+    last_write_checksum: sha1:c5c73ffc50fc75563652091748b40f509732572a
+    pristine_git_object: 00736e4caafe0d409ceeeac823a7d309c1147ccf
+  docs/models/components/errorstatus.md:
+    id: efcc64b54b90
+    last_write_checksum: sha1:82a9d12bbf5c6b4ccf064ced2a92d8f624446d5c
+    pristine_git_object: f8f709498673905ad76818246e9ae027efa41405
+  docs/models/components/exchangename.md:
+    id: 9af2c46187c2
+    last_write_checksum: sha1:67c56fc17f0452e3a154e9e7b24342edde7bbad2
+    pristine_git_object: d03694a1a1da81de5c0edc29ce90ebde117e61d5
+  docs/models/components/executionleg.md:
+    id: 433f7f553017
+    last_write_checksum: sha1:5fb067bf0e705faefd59c33806e1b02d7db07b36
+    pristine_git_object: 1e8bd1dc2affeab3670b1ba36a30a134070a6ab1
+  docs/models/components/executiontype.md:
+    id: 657ed4424c9f
+    last_write_checksum: sha1:dd798b0be98bf7b0a9065eb2e0300397ed5a8080
+    pristine_git_object: c7aa729ba440e0c43608150321f86d3f6e5cda09
+  docs/models/components/exercisetype.md:
+    id: f9e70f46ed86
+    last_write_checksum: sha1:576dfaf2a65c05c8a3490e471c230541e0b0aed9
+    pristine_git_object: e6b5fe76b633984d5559ff2224d7f9e59e2a7760
+  docs/models/components/expiration.md:
+    id: 6119c7d1e5ea
+    last_write_checksum: sha1:6bc71c725d424bc06bebe1dd01cae54dd108c9c1
+    pristine_git_object: 7dd33d1594881cd38a4f988012895426f6722ae8
+  docs/models/components/expirationchain.md:
+    id: 62cde162995f
+    last_write_checksum: sha1:bc764710836faa6593f6f07f53f31f5485d64d4b
+    pristine_git_object: 705e4ab5053545bd37bc54d672b74ba670c6dc2f
+  docs/models/components/expirationtype.md:
+    id: 357576a99416
+    last_write_checksum: sha1:51f6223c5ae174547bfee25dbcdaa77c237ba69d
+    pristine_git_object: 7c3e197ad6769f9f3883f158f6da44e3b7105374
+  docs/models/components/extendedmarket.md:
+    id: 07843df3b11c
+    last_write_checksum: sha1:73b51445716d7cfe4f2a5560ed96c16e68bb5291
+    pristine_git_object: 6a4a5b1242ea6eda3529456fd36e7a9d675355a8
+  docs/models/components/feeleg.md:
+    id: 5a769532885f
+    last_write_checksum: sha1:1df44e675916f2d8b334dfe62eb299791a602b21
+    pristine_git_object: 159fbf34d702ca90c32b19a8a9d20fe8338b3774
+  docs/models/components/fees.md:
+    id: 2a8eb6718f82
+    last_write_checksum: sha1:b837df7a8e3909519d898e064319dee63fb2f62b
+    pristine_git_object: beec6098c1913e99183fbdd2c6be5b822f0b78d4
+  docs/models/components/feetype.md:
+    id: 178b3e12d663
+    last_write_checksum: sha1:e94e98af8903f363a28e20f8301c02102c6acb1b
+    pristine_git_object: af0f562f96692e072ca160155a787e98d48370b5
+  docs/models/components/feevalue.md:
+    id: c7d902bb0c51
+    last_write_checksum: sha1:5d9ad455642ba07a113cb6e727e20257f687277c
+    pristine_git_object: 22842179d4d3d95aa1a8d251d21b997dd3541d96
+  docs/models/components/forex.md:
+    id: e86ade3403d3
+    last_write_checksum: sha1:647e3ef5d7ef95ef9fa1a32866e5a3c48efe3793
+    pristine_git_object: f9a01f2fdba3b16f7e07fa79d08bdc1977ae85bd
+  docs/models/components/forexassettype.md:
+    id: 19e09b56c8a3
+    last_write_checksum: sha1:8b64fc01b323a71ece7d646e7d32f61383a45b5e
+    pristine_git_object: 70c0194fc530d5a768505013e4fe5631c450b985
+  docs/models/components/forexresponse.md:
+    id: 3dc3f5d2f2dc
+    last_write_checksum: sha1:e080671577e64736272c4a76dfa43e2c21f4cfdb
+    pristine_git_object: 0ed2efd8866dcc5cb9743aa551aefab40c23abb9
+  docs/models/components/forextype.md:
+    id: 08150bccbfb1
+    last_write_checksum: sha1:50b0b0204e590ab766c7bf78a2a509649afacfaa
+    pristine_git_object: 120c47036af447ee62d52125fde2ad239f7970f8
+  docs/models/components/fundamental.md:
+    id: 291856c49d1c
+    last_write_checksum: sha1:5cfb5f4d5e71a6ca77b78a7996660e7b6605b05a
+    pristine_git_object: 3818a777c985d0c35394c757fdd5eed62598d001
+  docs/models/components/fundamentalinst.md:
+    id: f232717acb9c
+    last_write_checksum: sha1:ed2d42b2b03aaec359105b3befdf0b29b0ca9b87
+    pristine_git_object: 434266e940df015d575f0a83f72969e174d82ddf
+  docs/models/components/fundstrategy.md:
+    id: 0dc86a59f660
+    last_write_checksum: sha1:599614b902e8ab0b82c0c96fed3522c603f5ab03
+    pristine_git_object: 05e887b402eeaa1e7950d7792f52cf78969e57e3
+  docs/models/components/future.md:
+    id: 7c4737991ed9
+    last_write_checksum: sha1:2be715dc138e8a488e734ac052d9b7d89ecbe430
+    pristine_git_object: 2f9cb1e1c2b41e0dd7ab028fdd01ca6593e1e5b9
+  docs/models/components/futureassettype.md:
+    id: b3583675906e
+    last_write_checksum: sha1:a696c8661f25041f147b37ed5c3d6a6860d88829
+    pristine_git_object: 525a3f8448e0e70250b741ec9975612dbdc8b9cd
+  docs/models/components/futureoptionresponse.md:
+    id: 06fe5ee4529b
+    last_write_checksum: sha1:178079eda5b2a8515ce902ea3467f65b8f62440c
+    pristine_git_object: 118ba04a351fb6d13c3ad91355147db27503919d
+  docs/models/components/futureresponse.md:
+    id: fa30d206b026
+    last_write_checksum: sha1:c9616dba6fe05c23d5ae5ee0ce95b1c2e81bae82
+    pristine_git_object: 7ec77adae0b2eabbbc9a6a4a1d5e0c45e83e8eac
+  docs/models/components/futuretype.md:
+    id: 68e1a9d4d878
+    last_write_checksum: sha1:81271299250e5291b5e6214aa3c73e9ffd653f15
+    pristine_git_object: b73cae4f9c79f1a96456d48d503d0ef663dd3e92
+  docs/models/components/hours.md:
+    id: 8db41234d0e3
+    last_write_checksum: sha1:bfe2b4ad8ef311a1964bf074f4b5987f4c4db1b9
+    pristine_git_object: 977f5d376181ece751a1fd43f12177cbafec5e79
+  docs/models/components/httpmetadata.md:
+    id: 728948c70168
+    last_write_checksum: sha1:7c40945dac218ce5e5e11e7c907d27a3ea14c417
+    pristine_git_object: df1fdd59f3c85e4ba70573ff7954b12ac1d33d08
+  docs/models/components/index.md:
+    id: df3a7b3dde6a
+    last_write_checksum: sha1:c218d716b40afa5dc9d6bb73621637a974cdd892
+    pristine_git_object: 87f3bb78097fb903337fe66c18a6c9f074e10aac
+  docs/models/components/indexassettype.md:
+    id: f809125a7758
+    last_write_checksum: sha1:c2ce3f102f1e9f0679d8fe200941054a835f81d8
+    pristine_git_object: 3c0773a7a53937d035295f570e2d806ecb717f59
+  docs/models/components/indexresponse.md:
+    id: 0866330cd734
+    last_write_checksum: sha1:f921cbd350cdb138a40a41365c403cd497ea2edc
+    pristine_git_object: 602f3e95b3ae46f0b94f83ac033d66e97fd91bff
+  docs/models/components/indextype.md:
+    id: 5eb86ba7b47e
+    last_write_checksum: sha1:a988e234fcf0e1bb52774a3c0c949a87fcbcccc3
+    pristine_git_object: 677f3920c607159ae62f9c416241d072aedf031a
+  docs/models/components/instruction.md:
+    id: 8dc71b33a7d9
+    last_write_checksum: sha1:68998c25c453c4b9a0d57bc25dd86c503339a15e
+    pristine_git_object: c236d20fbfa832738745dc831ae2054cc1c4d3ce
+  docs/models/components/instrument.md:
+    id: 492ac149c60d
+    last_write_checksum: sha1:3d8f28791d69a880bb5beb1c9cc37f527b4e5bfb
+    pristine_git_object: aa1cf4f524675527af2311d4f2f482ee7ea994a3
+  docs/models/components/instrumentassettype.md:
+    id: 9535ba551ba4
+    last_write_checksum: sha1:e9b9ae723b9604eda2a9e6a267479a07a13297c2
+    pristine_git_object: 3550da0dc8ab421660d498b83af1e5fefc8568ec
+  docs/models/components/instrumentresponse.md:
+    id: 222001b34c38
+    last_write_checksum: sha1:91d2e0d79658e6a5ef6c7b32fb4d5e34192b841a
+    pristine_git_object: d06f7db7d7e9b0662c6695b3d48e0dae6559c73e
+  docs/models/components/instrumentresponseassettype.md:
+    id: 287af9e0c7ef
+    last_write_checksum: sha1:ad2805268fa839ca3ad2aafe9637759d7141edd6
+    pristine_git_object: 9d1d7ece938cf6667e6ddb2bbbbdb3ecac7e6f7b
+  docs/models/components/interval.md:
+    id: 1f14281098d7
+    last_write_checksum: sha1:d5f7f1507ae07e919496fb1bb47d4a9b4eae8c1d
+    pristine_git_object: 10fee25fbb11417eb0b8caf5e35b5daee2fae0cb
+  docs/models/components/marginaccount.md:
+    id: 7038ccfe1014
+    last_write_checksum: sha1:fc05a244ce79e5be56c4ab34b873e57d31737627
+    pristine_git_object: 7ddeec9838e83127e45df6226474209f537f36bf
+  docs/models/components/marginaccounttype.md:
+    id: d5ebde2a6dbb
+    last_write_checksum: sha1:d6490f24fb90bbd89f1eac9f756f144708dba92e
+    pristine_git_object: 905c36496d873e6c0f38b2a167cc73e584dbf836
+  docs/models/components/marginbalance.md:
+    id: 0397bdca3b7c
+    last_write_checksum: sha1:19b7b6388b18de18d5d3dd2d8e19379251fe60ee
+    pristine_git_object: d348e3e8c04f7ed07a88d7a550fcb1eacb9a9a32
+  docs/models/components/margininitialbalance.md:
+    id: bdb76d09ef53
+    last_write_checksum: sha1:0ace38c7c9c2eb4ec9d8dedc276b9217873261f4
+    pristine_git_object: fced7bb42dac797fb68d091f4f44a1ef1a0b499d
+  docs/models/components/markettype.md:
+    id: 1e60aefdc7bf
+    last_write_checksum: sha1:fdfede41424c0b1b59c4b600644d1f105701ce10
+    pristine_git_object: 9638a728de04ca0b572410e73f08c433b0a8def8
+  docs/models/components/mutualfundassetsubtype.md:
+    id: 12f20e7b2dbf
+    last_write_checksum: sha1:aa8194ac79037af3e06aacfb1867bdff9d14062e
+    pristine_git_object: aba488fc71e6a7b4ed6a8235ff82d73bc1e6b811
+  docs/models/components/mutualfundresponse.md:
+    id: 85a6627d168b
+    last_write_checksum: sha1:9b42c3b8c402176344e914afa817c60507c56ebe
+    pristine_git_object: cf01457fe5ffa7d669a16dc81498d8cd81d3650b
+  docs/models/components/offer.md:
+    id: 6a9d5952b0a1
+    last_write_checksum: sha1:2955c59758d61b2699a8bc3984ec60f3bb6f67cd
+    pristine_git_object: 7bb2fddea0d9114e45f9e8488510fe80c5342283
+  docs/models/components/optionchain.md:
+    id: f3ae2501f8d5
+    last_write_checksum: sha1:6037752002f66b42a6580552c1d40e38127e1b94
+    pristine_git_object: a3512e7b14a035c8efc95d959a000ba7aad2a16d
+  docs/models/components/optioncontract.md:
+    id: b65051480921
+    last_write_checksum: sha1:14a4abed0ce8cb26af9ecdf54cab5b9ea0fc991d
+    pristine_git_object: 7a1f14139afa38197bf65509219e958ff8101803
+  docs/models/components/optioncontractobject.md:
+    id: 3716012eafe6
+    last_write_checksum: sha1:27ab54cc065af589a11eb5a8c0a8f8cd556e5d17
+    pristine_git_object: b8e4ed2c0444e116129e6ed66210dcaaaa90cbdf
+  docs/models/components/optioncontractobjectputcall.md:
+    id: dc55ef94ee02
+    last_write_checksum: sha1:e5965fc6c18db461837a641f98ea2ad5c8f8e2e1
+    pristine_git_object: 162c3283cddbfeac4aa4cf8d08c4e2201f0432a8
+  docs/models/components/optiondeliverables.md:
+    id: 2aec78c856cb
+    last_write_checksum: sha1:f6e856c7589326603750705010047253564be060
+    pristine_git_object: b22bae4319e983a50a945e912503c3b9eef98996
+  docs/models/components/optionresponse.md:
+    id: 783879ac9bf3
+    last_write_checksum: sha1:b9de9332d326ef9473c52221fcf98fbde82892bd
+    pristine_git_object: bf28f4d1dfe87beec556678b3991429388eea164
+  docs/models/components/order.md:
+    id: 6e3d74da5756
+    last_write_checksum: sha1:8db154dc8ea7be6fc9bd50905e3a53fefc23aea0
+    pristine_git_object: d63759c91a5e69c65df1be91e66a799dd2412271
+  docs/models/components/orderactivity.md:
+    id: 1b776356bd1b
+    last_write_checksum: sha1:2357a9eb995282a2ba62a2a8cd7a291c6824b0a6
+    pristine_git_object: 740894923ba5eb63d76857ab1e21916afe15a1d2
+  docs/models/components/orderactivityactivitytype.md:
+    id: 39965ddad354
+    last_write_checksum: sha1:78fdf516109586cfe0f0db8acdf8ef91a2e1f2a5
+    pristine_git_object: 4584e6ae52e1eb6cf52e90cd14bb9e00eef8ed60
+  docs/models/components/orderbalance.md:
+    id: be76eed656e2
+    last_write_checksum: sha1:77f0843839bb7c057c265ba72b934a01c51f026a
+    pristine_git_object: 7b43743bffacece92896c85ea13a786f48855e2a
+  docs/models/components/orderleg.md:
+    id: c053e11e1efb
+    last_write_checksum: sha1:f6461fa24e088c69be11b08b15d29c7e1f4f0e5a
+    pristine_git_object: 13f06d994e58fe05fc8cedcf9a32ec06fd3aa517
+  docs/models/components/orderlegcollection.md:
+    id: c3d69ad3e64c
+    last_write_checksum: sha1:82edb1ecbab47c62a6ebc01674ebf906400faa19
+    pristine_git_object: 88d21fc4d5f939f1a50167df0848d4316a448951
+  docs/models/components/orderlegcollectionpositioneffect.md:
+    id: 025f25c80f15
+    last_write_checksum: sha1:2552f83358ad78720fbcff019ed410dfee45d0a9
+    pristine_git_object: 027e3a17ef62840616511229c201e5a4f3a32362
+  docs/models/components/orderlegtype.md:
+    id: 0b3777428512
+    last_write_checksum: sha1:37bbd177f8c2f6b2e0d051b2d128f7169398105c
+    pristine_git_object: e377c98f3c2da060f1c1ee5f7b82238559a4baac
+  docs/models/components/orderrequest.md:
+    id: 4fd997233bfa
+    last_write_checksum: sha1:f79a00735d4a90ab629112ca821d2f61823ef3a3
+    pristine_git_object: 8481056ccf8ffefa16f94281d7ba78a07c0a76a2
+  docs/models/components/orderstrategy.md:
+    id: 1238c566b226
+    last_write_checksum: sha1:03cda642771e05a9ae7cbf222c39a66ce2ae583b
+    pristine_git_object: f783e813e683be196531e76e0ea9d26fadf169e9
+  docs/models/components/orderstrategytype.md:
+    id: e2f8c2d31487
+    last_write_checksum: sha1:24e6307130a6c469b4a0a9a8d4afc6cd59685824
+    pristine_git_object: 17974cf0c4d50313e46ad649a21a48904f5cc4b5
+  docs/models/components/ordertype.md:
+    id: 5e1706c049cf
+    last_write_checksum: sha1:755b27a107c5b41abd5f63f495e68207398eddf0
+    pristine_git_object: 4c892d62ef07619ad095db8ff0b0f4f6c7ad4ed1
+  docs/models/components/ordertyperequest.md:
+    id: 973072b9cf70
+    last_write_checksum: sha1:ab47e5d29bbd1a973b08d2ac1113feff3414b950
+    pristine_git_object: 0224b259eb25d539780f772e1f8b743cab02c5f2
+  docs/models/components/ordervalidationdetail.md:
+    id: 5cc750c05927
+    last_write_checksum: sha1:2842fa4dfa327c60034fa7c6ff28769924c02d94
+    pristine_git_object: bc0ea878e46859eb8b2dd8cd2df76a60dc773f8e
+  docs/models/components/ordervalidationresult.md:
+    id: 0504573dbc60
+    last_write_checksum: sha1:decb5fc6f710c5505d60c708280bd2b11e8b2aee
+    pristine_git_object: 3a0d0f5680da62ff1261465d1eea1a0914d059f1
+  docs/models/components/pathparammarket.md:
+    id: 95f1ab740223
+    last_write_checksum: sha1:3da923984ab98d64f87ecab28c60ef62b080cdc1
+    pristine_git_object: 5295b0d03f94fc4c37872b57bde91489645e9575
+  docs/models/components/pathparamsymbol.md:
+    id: d661f8afe61c
+    last_write_checksum: sha1:3cc70a5b560c1698a9eb448974f0dab3934e324e
+    pristine_git_object: 1134d370e19ba2aae055a4f2139fea8928c26582
+  docs/models/components/position.md:
+    id: 5a4ce9f60b6b
+    last_write_checksum: sha1:99eb62c4a157ac4165c724e13a8a76969360d266
+    pristine_git_object: b7ec83b8e2ad687b58f3d1eaec08d3b4533a3a41
+  docs/models/components/previeworder.md:
+    id: 200b08467a1e
+    last_write_checksum: sha1:e7905afab90114e4d31c76742bb88bfeddf1b603
+    pristine_git_object: 84158978aa26bd2e57610c903746a391f66909cb
+  docs/models/components/pricelinkbasis.md:
+    id: 519626eb5714
+    last_write_checksum: sha1:dcf990ca7c831f8ec960052650a5882a480a8d2b
+    pristine_git_object: a086b0c2e2622108c996456155137b3f07d13ed7
+  docs/models/components/pricelinktype.md:
+    id: c2dbe7d27430
+    last_write_checksum: sha1:c94f254d48dece719a40511686a48560b9d46b7e
+    pristine_git_object: 86711d5d66ccd8ebb9ca07e82334b3a583be2dd2
+  docs/models/components/product.md:
+    id: ba34ccd38ab6
+    last_write_checksum: sha1:02fab23cebe52add1fc1d6b474061b6a81e28946
+    pristine_git_object: b5324090a80d4e265183ab837338466c8c92fcd4
+  docs/models/components/productassettype.md:
+    id: 417cd72e30c3
+    last_write_checksum: sha1:14a193fdd0f5ddca4099db31a49f18af9d04185e
+    pristine_git_object: 60cfacbf9191211674f14a66fd178cd58f3ad99b
+  docs/models/components/producttype.md:
+    id: 3f5ae5b7bd3c
+    last_write_checksum: sha1:30ce339de12702187fdf9fbc8b4cf68f2052f234
+    pristine_git_object: 48475f56db100de54366c0d0d9306263f966920b
+  docs/models/components/quantitytype.md:
+    id: 43e06659afe9
+    last_write_checksum: sha1:2ec70458b719d227042d21d99560683edbf713ff
+    pristine_git_object: a597640f0f4ddc2294a74a8e26fc0b7716c46477
+  docs/models/components/queryparamcontracttype.md:
+    id: d0280e9910c5
+    last_write_checksum: sha1:e1d5397e4bd38875d417bddcd22170cd7e370ae8
+    pristine_git_object: ffbab83fe9f22b501889f619fb1d711644d9f4f9
+  docs/models/components/queryparamentitlement.md:
+    id: f6a6fec30477
+    last_write_checksum: sha1:6c56f4cca2c9286252c3489abdf904f012900452
+    pristine_git_object: ce62a9090d60e5f5d8f87c9e7fe813d2a3a5451d
+  docs/models/components/queryparamexpmonth.md:
+    id: ed8c15e3f3a0
+    last_write_checksum: sha1:29ba6c4dce0031cada4a747fa77eaa94a1ea973e
+    pristine_git_object: c26ba2b5ed68d24e362db8bec1630c15402d94cb
+  docs/models/components/queryparamfrequency.md:
+    id: 10d5b48aa040
+    last_write_checksum: sha1:489564b4f0d146f5d69c36ecc32ae1e823f86e30
+    pristine_git_object: 94da0f182cf25306af35f8035ccf085aeaaca5af
+  docs/models/components/queryparamfrequencytype.md:
+    id: 1859084379b6
+    last_write_checksum: sha1:c6c050dd1253efd0f31c0b86e53aa3207a6fc7e2
+    pristine_git_object: b1970c9aee0422337c0a6d2b9b678100151e5ed6
+  docs/models/components/queryparammarkets.md:
+    id: 31939787eac7
+    last_write_checksum: sha1:109da88968ecaff60526090521ac259f966a820e
+    pristine_git_object: 8f77dd35883a5df7163c218cb603f49003af3349
+  docs/models/components/queryparamperiodtype.md:
+    id: dfb203fd5447
+    last_write_checksum: sha1:da5bc2766108c9f3369b75b0f561507b5233051d
+    pristine_git_object: 3d3fc47adbf479febf3c8be75b59a1aad343191e
+  docs/models/components/queryparamprojection.md:
+    id: 1039702ce628
+    last_write_checksum: sha1:f362d8315c8e41b25d5a0ac25bbfdf5d774b3715
+    pristine_git_object: 8112f0d2e1839c4c9dd5fb2f0492df9d159c169b
+  docs/models/components/queryparamsort.md:
+    id: 78c5b30dd5ee
+    last_write_checksum: sha1:d7a4dbdb7040096de4f2f3b4aa0f935811c0414e
+    pristine_git_object: c5d3cd76ce0bd98b1989b302b1f3414083b7c09a
+  docs/models/components/queryparamstrategy.md:
+    id: "569444072374"
+    last_write_checksum: sha1:d75b8ff611f3dca746c487508e0891b144f04ea3
+    pristine_git_object: 831e6feb5b3bf4416d7c6287d6f77f10db940355
+  docs/models/components/quoteequity.md:
+    id: c53eefca5c32
+    last_write_checksum: sha1:2953369e4dc7db95ca848e8b6e88306a6bebe05f
+    pristine_git_object: 7d5dd41a12a00676c304d97ce24794fd848b2d71
+  docs/models/components/quoteerror.md:
+    id: 6dc0c232e80b
+    last_write_checksum: sha1:c00f95f2ff9c09898a76ec961f05222de92c2c16
+    pristine_git_object: c194abd08b6325d22bfe37c30ff8032f83ae48f2
+  docs/models/components/quoteforex.md:
+    id: aba9f0bf22df
+    last_write_checksum: sha1:1a2657b91b920f271eb72f128ef0ea783a8578c4
+    pristine_git_object: 45be733c3d50b9e25a6fb98a17dfe248b2f23bec
+  docs/models/components/quotefuture.md:
+    id: 95e1733e14df
+    last_write_checksum: sha1:20342cb176566e2577c6218ca20efd4fb47e69d5
+    pristine_git_object: 6f2ab480cb81a74f65a981b0addc7997b0288545
+  docs/models/components/quotefutureoption.md:
+    id: 1f2eda605c2a
+    last_write_checksum: sha1:0403111f0c55dab48b5e4ea5f8a3a1761157c89e
+    pristine_git_object: fc1d0e6d0174cc1d9ce75c176adf6ea44051cb17
+  docs/models/components/quoteindex.md:
+    id: fee1e4880e6f
+    last_write_checksum: sha1:eb0c37e8730e5bc16e6101b4eccb6ea36f499633
+    pristine_git_object: 8e556401bd8d4f6ad78d25478a8c58dc766caa54
+  docs/models/components/quotemutualfund.md:
+    id: 2557972d6182
+    last_write_checksum: sha1:6673cefba6364d21d6ff868c03681e0f55c099bb
+    pristine_git_object: 45baec04578c8c559acbd6287a7b5255fa20966f
+  docs/models/components/quoteoption.md:
+    id: d930ac3cd512
+    last_write_checksum: sha1:ad7e6152545a01b8c9fc961027d85d08ecba7154
+    pristine_git_object: 43e9bb87595316efc960e2ae0961a872655a5408
+  docs/models/components/quoteresponseobject.md:
+    id: d0a85ab7d9de
+    last_write_checksum: sha1:cf8d5f6dc3aa68e771238009cf4ee91eeae0a7c5
+    pristine_git_object: 82679e3ecf378982b540bd65faf3fad1b464cf90
+  docs/models/components/quotetype.md:
+    id: a7ca575519bd
+    last_write_checksum: sha1:6bd9acc6a8e2ae0da5ff99396d02cf70d0fe23fa
+    pristine_git_object: 0ee9ac135f980007b1ff871ce015cfcb1f62f632
+  docs/models/components/referenceequity.md:
+    id: e38b31fd2c27
+    last_write_checksum: sha1:efe48442f7fd545d805d25db7e6c18dcb8c99798
+    pristine_git_object: 472775945227f4556fa0e86f5a85011d593bcb8d
+  docs/models/components/referenceforex.md:
+    id: 027f8b43fdc1
+    last_write_checksum: sha1:9a653c57e9f0de840d9af0266ee769066e06e28f
+    pristine_git_object: 40a8233c3ef4708c48932e592fb340d040b834dd
+  docs/models/components/referencefuture.md:
+    id: 163031fb0954
+    last_write_checksum: sha1:ab3063ae4e9d4e2668472da696b3eaf12fdb1a7b
+    pristine_git_object: 1e50f515733526d31e9bf4dd17ea0d2d99de051a
+  docs/models/components/referencefutureoption.md:
+    id: 9b6faca74a10
+    last_write_checksum: sha1:a807a8b74ab2105fc636e65311b3a761cd9c82e3
+    pristine_git_object: f8da1d8bd6cae973adf54534ed0fe2ff18dfe3f4
+  docs/models/components/referenceindex.md:
+    id: 7dd744c36a5f
+    last_write_checksum: sha1:32744d2d0cacfd2c06a692d3f8a7b913b30b01fe
+    pristine_git_object: 51efa438cac5e22ec6784ca6bc1d4324f2c27105
+  docs/models/components/referencemutualfund.md:
+    id: 392e85136952
+    last_write_checksum: sha1:466a54ec65d133d45ae3dbe1e70a77a0004826e1
+    pristine_git_object: dfe095abeb2e76ba4c4b319d0b8a49d2da613e56
+  docs/models/components/referenceoption.md:
+    id: aa385bd54158
+    last_write_checksum: sha1:df97cad1d86de189813ac95c7b39fcbe58f9a483
+    pristine_git_object: 884c8432ac1859990083bab00f6b4eaaf0536050
+  docs/models/components/regularmarket.md:
+    id: 5847f2eb9826
+    last_write_checksum: sha1:2b9d6f8ce6b2bcbfbb6348414cb651e6e615d929
+    pristine_git_object: 2d5d9f4cc4dfd5c458a2055346289ab58c0cc137
+  docs/models/components/requesteddestination.md:
+    id: f19d5c54fd89
+    last_write_checksum: sha1:2ce8d06ae25bda8de0f640403e36d61e2e26cc73
+    pristine_git_object: c47e0d9e77ae4addf29269067ee3ffa1a4d9ad90
+  docs/models/components/screener.md:
+    id: 04c463a930e4
+    last_write_checksum: sha1:03abea03723f4c956bbca0d65a6319b077a68806
+    pristine_git_object: b583264d2e24fac57d3e67bb222f1fe1e78e2e6d
+  docs/models/components/securitiesaccount.md:
+    id: e678d249e50a
+    last_write_checksum: sha1:7f05b0342612555fdf046be6db204a46a6504076
+    pristine_git_object: 99a0307a55a502a583acd9fc795a5883d2adee51
+  docs/models/components/security.md:
+    id: 54906b49ea28
+    last_write_checksum: sha1:c9e5fe8ec71f70cc7d8f83fadd1128261d0c7355
+    pristine_git_object: b220fb207ce9eb20dd8c1a37c8a2087bba47ca76
+  docs/models/components/session.md:
+    id: 0af1ad73cf6c
+    last_write_checksum: sha1:7ecf71c7be503cf1eb1d1c37fa0bac6c92fec566
+    pristine_git_object: 09c0fd7db4bfc43d323df45cc997a070d3394ac3
+  docs/models/components/settlementinstruction.md:
+    id: f1c4d8d3a678
+    last_write_checksum: sha1:15644c4167989273680f04703d6e1c0c903c3521
+    pristine_git_object: e5644de05014eb1cd6c48b3fd5d9dac277b863a9
+  docs/models/components/settlementtype.md:
+    id: f1bf8b705b83
+    last_write_checksum: sha1:f37d73a02b55f93dcb68739f53f45177adbbf2ab
+    pristine_git_object: b46cdb233694fd6006007c2a72b42677f96bcfa9
+  docs/models/components/specialinstruction.md:
+    id: 092828ffebb4
+    last_write_checksum: sha1:d59bae2714d39b8730d5c7626730d9369891a578
+    pristine_git_object: 4742a5490a9bcf883dd8e85432a3a0772c5248a8
+  docs/models/components/status.md:
+    id: e26b2fe7f53e
+    last_write_checksum: sha1:e8cbce94937a04b8ce310d04aa47aafbb65d7ec3
+    pristine_git_object: c666abeb87ff04de2302011cea9ab45e33a53e96
+  docs/models/components/stoppricelinkbasis.md:
+    id: 44426618c604
+    last_write_checksum: sha1:5527d3a497fa2516d44c9bc3eed85b3d9eed1cdf
+    pristine_git_object: 631c91c8f87a936bbb632d6fa9811079b948a6e0
+  docs/models/components/stoppricelinktype.md:
+    id: 2675a74b482d
+    last_write_checksum: sha1:6058d792f86e76622c3f3975fce12cf38195acea
+    pristine_git_object: b7c37021cf0a56614a30ebeba8cc7cb519519f2a
+  docs/models/components/stoptype.md:
+    id: 37b3e0b6b779
+    last_write_checksum: sha1:df80a0edbb46ded20388600ddf48f8f47b7ddb2a
+    pristine_git_object: 70792457b2e6b758acbd354c4b8358904f9b2678
+  docs/models/components/strategy.md:
+    id: 2ea7eae54196
+    last_write_checksum: sha1:0ce012322c73bede1eb98bd6bc7f9e8e02b27146
+    pristine_git_object: 6a54cee133af510662d8079cee487355cc917beb
+  docs/models/components/streamerinfo.md:
+    id: 513d0ae8b2fc
+    last_write_checksum: sha1:611e0da80a88f1bfa88c35987e1293cec727f3a6
+    pristine_git_object: 776e6bc0762b27915eeea114dc46724e5ef348f6
+  docs/models/components/subaccount.md:
+    id: dc151782d188
+    last_write_checksum: sha1:8bc155dec44b59525661df0a2cf046fd922377bc
+    pristine_git_object: 65d247c263c8680d22ddd52b42fd212bff358f6c
+  docs/models/components/taxlotmethod.md:
+    id: 90b0a26d8730
+    last_write_checksum: sha1:6b6a80eff88ae72892398c368a20ec3eaa968223
+    pristine_git_object: ae23b9ad22ecf419408273ac81c10a0b1d089176
+  docs/models/components/transaction.md:
+    id: 8c92ca082bdd
+    last_write_checksum: sha1:e628b5b93fff87facf346e86c018a1932e86fbe7
+    pristine_git_object: cc9160c7f06d84cf0b6301aa11e5670a17c50c11
+  docs/models/components/transactionactivitytype.md:
+    id: 22b1a569daea
+    last_write_checksum: sha1:cfc51e1c6de13a4b7844ed5fc9265f741a3d5fb5
+    pristine_git_object: f980a827006fee8c96b8666741c60a3626848ccb
+  docs/models/components/transactionapioptiondeliverable1.md:
+    id: 4a757f9d78bb
+    last_write_checksum: sha1:10e9b497d767432b52cbc2e358f50e3f7f370be5
+    pristine_git_object: c7d8dc25a7a96ebb89c4b514305bcd8bb413657d
+  docs/models/components/transactionbaseinstrument.md:
+    id: 0685b5c60557
+    last_write_checksum: sha1:d3cd51532dfca3e25f8bc4bd58e4e28aed0f5b0a
+    pristine_git_object: 402d47acc7c5bfdc078dcae344275bfd320216d6
+  docs/models/components/transactionbaseinstrumentassettype.md:
+    id: e0a00bc7c2da
+    last_write_checksum: sha1:3a72f97a6d8c6ddb3f179a73e1110709ecf9f587
+    pristine_git_object: 28067994c1ee119a55077c12a511208098a3333f
+  docs/models/components/transactioncashequivalent.md:
+    id: 34d4810840b7
+    last_write_checksum: sha1:d216a5c657da67ed90be2e0cbef1b030c8595b0d
+    pristine_git_object: 5b39fcbc24c7d8c0ebe270c3c57ba223f11fd383
+  docs/models/components/transactioncashequivalentassettype.md:
+    id: f866784d9c40
+    last_write_checksum: sha1:b1590350c4e12bbaf4d3559a5ff219dbf455ac2e
+    pristine_git_object: fd5e0a3e60e928ee381b63265e688fa780344649
+  docs/models/components/transactioncashequivalenttype.md:
+    id: fe93cbf1058e
+    last_write_checksum: sha1:9281783e0a7305802fd26954fc6d1dcb98966f29
+    pristine_git_object: f13476a1cf4718d4a724ed493ba5f1e4e1449378
+  docs/models/components/transactionequity.md:
+    id: 2219d73479ee
+    last_write_checksum: sha1:3cfcef5693a727ba4cf495eb836a779d82e5a573
+    pristine_git_object: 3f2d40079ac0a6d111039d692d9609a145b4b6e2
+  docs/models/components/transactionequityassettype.md:
+    id: b091e582b879
+    last_write_checksum: sha1:0c727911a94820bc9af2096cb81801f88f23ca85
+    pristine_git_object: f90dc6ded5f15278c48589f56ae70513a021e3bd
+  docs/models/components/transactionequitytype.md:
+    id: ef278656dc39
+    last_write_checksum: sha1:70c023040d85c7284befc0b1241c9032b8717e63
+    pristine_git_object: ef85514bc1027c9d46992a33bf1c39c156a0f9b7
+  docs/models/components/transactionfixedincome.md:
+    id: 7ec29bfb309f
+    last_write_checksum: sha1:588d7166a0cf2f451bc1f028380e6cf17f2568a5
+    pristine_git_object: c3246d8627193e90cf4285cef1e40798ee23e2da
+  docs/models/components/transactionfixedincomeassettype.md:
+    id: 4191b1d21c06
+    last_write_checksum: sha1:f3091d38dfc7cd61a66ca7998621a7dc97357f7a
+    pristine_git_object: d35a65cb972c0ce7712f7b1ca5c89d920ffb3598
+  docs/models/components/transactionfixedincometype.md:
+    id: 26d057d77365
+    last_write_checksum: sha1:45bcc18db73b7337ba6c5a6fecb1c691dfafd302
+    pristine_git_object: fcad86c071a59378ebce366c61a94c54c14db0da
+  docs/models/components/transactioninstrument.md:
+    id: a7ffee97953c
+    last_write_checksum: sha1:101587ce79960d8ed30412caf5bec8158653bbbb
+    pristine_git_object: a2cc8b5ebc58fd271bd82898546aeef7edd44828
+  docs/models/components/transactionmutualfund.md:
+    id: 890405cffd8e
+    last_write_checksum: sha1:fca20720128de57d4dae31c79d8374cec14f3378
+    pristine_git_object: 33f10aced2b0c8ea25f28262f152c18014725b5c
+  docs/models/components/transactionmutualfundassettype.md:
+    id: 79e453d4e0b3
+    last_write_checksum: sha1:a7db2dc8eb9871998b9fddd3610ab46b0002cde1
+    pristine_git_object: 6cbabb468350e2df0b6ae972fc2c56b776024d0c
+  docs/models/components/transactionmutualfundtype.md:
+    id: 699a80a64db9
+    last_write_checksum: sha1:e08040c1446d4d87d6af338f008b3585e64e3647
+    pristine_git_object: b3646d213081dd1b99b9af8027a7eaaec5583bd9
+  docs/models/components/transactionoption1.md:
+    id: aa0e1f5fff2e
+    last_write_checksum: sha1:6d960ddebbc09205fb2c2a45774588fb483a6724
+    pristine_git_object: fb7c3693d4285112bb3a8d0b820c89f37f9570c6
+  docs/models/components/transactionoptionassettype.md:
+    id: 4e164041304c
+    last_write_checksum: sha1:87c34846f325f91d00f394c05c6c4546b0d5720e
+    pristine_git_object: ab0b66f939d882875bce7ceef27618802c7184cf
+  docs/models/components/transactionoptionputcall.md:
+    id: fc66eba69b6c
+    last_write_checksum: sha1:f692d2ad19871a8aa0717109af6cf3f1d4aaea20
+    pristine_git_object: 4341f4dbecea9b0acdb10f378d42b0fcaa2c8461
+  docs/models/components/transactionoptiontype.md:
+    id: a2fdd1f3bd54
+    last_write_checksum: sha1:f3ba3a79e7694b3d9251d5f1eede914b0cd09796
+    pristine_git_object: 00cee5db4991159e6869d11f252360b0fb5328c6
+  docs/models/components/transactionstatus.md:
+    id: 079083f4cb34
+    last_write_checksum: sha1:4136ade97f7a003abb3f999f9dcef030832799d1
+    pristine_git_object: 9ce1d2c7776185c16e98b6a222305abf50707dc7
+  docs/models/components/transactiontype.md:
+    id: 48cd8e184ec8
+    last_write_checksum: sha1:415eda251109bb361c8d5653e1742211b1e0e7b6
+    pristine_git_object: de64185af72c7cc0ce4af4e21e8892faeb8ef4b1
+  docs/models/components/transferitem.md:
+    id: c25c12eda257
+    last_write_checksum: sha1:4609226febb2bcaca34d5cf10f03ca6959e91891
+    pristine_git_object: ba68e0f9764347e6bc9821e5743c71fd72a12bf7
+  docs/models/components/transferitemfeetype.md:
+    id: 909bb777674c
+    last_write_checksum: sha1:34881fc5c63dc408631b6a9d40af8541a76c4173
+    pristine_git_object: 63a164a75db91e5f59a9550bd5ee27e85bdcf523
+  docs/models/components/transferitempositioneffect.md:
+    id: c5e7454e2e2c
+    last_write_checksum: sha1:93e815df698c8f51d8503a7efd177a7010ed21fc
+    pristine_git_object: dc4d3b32cdb914f4c2f2fcf65084135f16854886
+  docs/models/components/underlying.md:
+    id: 36315de86fb2
+    last_write_checksum: sha1:87b12a8906a4835c8df6a4b6bc4db4e23e690590
+    pristine_git_object: eeb59c4f015c25ed1655e033a18b1a14698d8050
+  docs/models/components/userdetails.md:
+    id: ef57b3acb0d3
+    last_write_checksum: sha1:5f0d14979cefb0e489880a2d48ef2e95980f02a8
+    pristine_git_object: 443c25a1031438c613bb1e8dd424956ac019dac1
+  docs/models/components/userdetailstype.md:
+    id: 127a21904c3c
+    last_write_checksum: sha1:beda4ef85466e1d550c309492fb3ca2f8c2c28b7
+    pristine_git_object: 912f888aeb085d00ce8054b272d10e092c785639
+  docs/models/components/userpreference.md:
+    id: 95be98e448c0
+    last_write_checksum: sha1:dd7b989072c169ba504462fd16e80f06cc64a044
+    pristine_git_object: 618782efd96739f561bd5623e2cc9a5a7a46a38c
+  docs/models/components/userpreferenceaccount.md:
+    id: 8b24e2d61a1a
+    last_write_checksum: sha1:aa8bdb930e3fa499585ec78b3a80c21c97be6fd4
+    pristine_git_object: a9fd8c379d9b5fb037f545bb3a22331e1762f188
+  docs/models/operations/cancelorderrequest.md:
+    id: 698f09d3dc35
+    last_write_checksum: sha1:a9c4a05863ca71595be7afe20afcb991f6047a3c
+    pristine_git_object: 57510fac2afa79051947c6ddc788f9f6a63f0955
+  docs/models/operations/cancelorderresponse.md:
+    id: 013ce3c925f6
+    last_write_checksum: sha1:94cf5a32eb5d174e36d38da3dab60e446b6403a8
+    pristine_git_object: 8029c423e508e2833c1ce03c31c594156e6255b4
+  docs/models/operations/getaccountnumbersresponse.md:
+    id: 598a99ccd3dd
+    last_write_checksum: sha1:c6b5925707678a8991cd5241d04c8dbba920559c
+    pristine_git_object: b1a8115c7165f2c8f883f18e6b08f860c51b70d7
+  docs/models/operations/getaccountrequest.md:
+    id: 130a6f0dfa6a
+    last_write_checksum: sha1:c5dc88eea9f82488c6cb2bb8f678c3b5b7052d41
+    pristine_git_object: c1159f5a95a06275c48d014c9ab456c7fa381d03
+  docs/models/operations/getaccountresponse.md:
+    id: fe07e5086216
+    last_write_checksum: sha1:808d2d52272180d1a89d1f20958b4d0887a81509
+    pristine_git_object: e22ff5e98dbdbef8d8fd91684b686ddddba3255d
+  docs/models/operations/getaccountsrequest.md:
+    id: 2dd32d914bc4
+    last_write_checksum: sha1:fdd09695b4d0828b25db396b0b235b50ccddb8d9
+    pristine_git_object: 78bfc7031c9b5e7f6c518172b71949754a1696c2
+  docs/models/operations/getaccountsresponse.md:
+    id: 0619476dcc2b
+    last_write_checksum: sha1:8a46a667c334bb46d18d17d4d98be8c33555d059
+    pristine_git_object: 5cc735089f90614cfae7cbb06b949495e1866887
+  docs/models/operations/getchainrequest.md:
+    id: 7adaf844cd32
+    last_write_checksum: sha1:bc4a8c63a69a12e32df8dc7eef83e12f5d4e6b2f
+    pristine_git_object: 7e5c66a83968f2b63885bd6f8bac57b180b1f7b2
+  docs/models/operations/getchainresponse.md:
+    id: 14be1b86c1ff
+    last_write_checksum: sha1:9763f5469d56f358ee3afde01dc4edbefbdad3db
+    pristine_git_object: 214379756f81fbc0246f19eab61aef9731777925
+  docs/models/operations/getexpirationchainrequest.md:
+    id: 8f5eb802407d
+    last_write_checksum: sha1:eab21e8f4102b5c861a69171c996d37c3b6cd839
+    pristine_git_object: b36743834504ee5e03be974ced35bf980617ec6a
+  docs/models/operations/getexpirationchainresponse.md:
+    id: 6a6c0557bc2b
+    last_write_checksum: sha1:4055118fbd3d1cec1c25a4183e8149c861f548bc
+    pristine_git_object: 8169f33befe324f8545e97462e0073866922c437
+  docs/models/operations/getinstrumentsbycusiprequest.md:
+    id: bfe0244501c6
+    last_write_checksum: sha1:4d1fc0e6eb7727539bee89879499cf9aa155e67e
+    pristine_git_object: b6130fe4614922b16aecae68ba83d88410ee26d2
+  docs/models/operations/getinstrumentsbycusipresponse.md:
+    id: 8044489de0ef
+    last_write_checksum: sha1:4be182bf69c5154e57d36d3cbaeff45b78e70490
+    pristine_git_object: 5f904f92c46941e11508c721ac871d0e6c8d701d
+  docs/models/operations/getinstrumentsrequest.md:
+    id: 269567782ab4
+    last_write_checksum: sha1:50db1d5420b27bcf84cedda074b21a80454b3537
+    pristine_git_object: c8387f57327ead6cf6edd1f9751c16e6154b14cb
+  docs/models/operations/getinstrumentsresponse.md:
+    id: 092adf250994
+    last_write_checksum: sha1:3a8d971b2f4608522f9da4c62127fff2ecf7f585
+    pristine_git_object: 674b288f588905c6f1465b336984e50fdf9a32ec
+  docs/models/operations/getinstrumentsresponsebody.md:
+    id: ea5514562442
+    last_write_checksum: sha1:6b01cb6f4b46e09c4d67cf02b12669ecc8355b98
+    pristine_git_object: 638a72d6e2972432ce994202f8a16ab1cb7c4225
+  docs/models/operations/getmarkethourrequest.md:
+    id: 00c82805e360
+    last_write_checksum: sha1:a2589c5f9bab5e0dde31722ff0b63d450d3e6354
+    pristine_git_object: 6d4e25a763c4547520469b2a9464e3d4184d5bd1
+  docs/models/operations/getmarkethourresponse.md:
+    id: c493806ea41f
+    last_write_checksum: sha1:888a52c2a53dba258c7e6c7ac89c5da7e5a62428
+    pristine_git_object: 966efb758127e72dda23d547e6a7ba32d3757c28
+  docs/models/operations/getmarkethoursrequest.md:
+    id: bb417a711e2f
+    last_write_checksum: sha1:585f36ebafc7576af7c178e881b82cd89f6631b9
+    pristine_git_object: f8aa10d067ad462482ebbd687f81458fa91c3b14
+  docs/models/operations/getmarkethoursresponse.md:
+    id: 3ea034d2bd78
+    last_write_checksum: sha1:39b3271596a60a5ecaf1be623cfe1526b960b543
+    pristine_git_object: 2d25040ca4d4b2f4c3f255f8f667c45b75646a83
+  docs/models/operations/getmoversrequest.md:
+    id: 01eec8fc609b
+    last_write_checksum: sha1:2bbfe669ffe5dcaf3ee4ecd88ab631c2322e3a9e
+    pristine_git_object: 0cbc69d4fcf76569cd3a9b284c4f104003824057
+  docs/models/operations/getmoversresponse.md:
+    id: c395c693f555
+    last_write_checksum: sha1:6551e288b9212c7a1759c28fc86336ef62e7b9ba
+    pristine_git_object: 419386fe63fdb6f9cb3d1415230dcf93e43b94af
+  docs/models/operations/getmoversresponsebody.md:
+    id: 0adca80b5312
+    last_write_checksum: sha1:db12f23b11c671b787f525fac0558a112fa640ca
+    pristine_git_object: fecf8e1c930ec9f7f62d0c6815d09f59b7b70b74
+  docs/models/operations/getorderrequest.md:
+    id: 27923df83f19
+    last_write_checksum: sha1:8e0d66488f350002987a07b721cf3ef399ee8109
+    pristine_git_object: e0368bddc112640a9e61e12bcde8b6235e6ead1f
+  docs/models/operations/getorderresponse.md:
+    id: c33ffcc49a9d
+    last_write_checksum: sha1:f5ed5681a05669992132e1fa493373dc8a34447f
+    pristine_git_object: 51c5d63f81a4c526ed177fb5999b23602c694137
+  docs/models/operations/getordersbypathparamrequest.md:
+    id: 7cb88d352b5c
+    last_write_checksum: sha1:a317016e47dfb5171be5bfe892d39015ab8aeabc
+    pristine_git_object: 791298d0837579d06b36e6bf34456fbe35ad9d00
+  docs/models/operations/getordersbypathparamresponse.md:
+    id: 91ccc363c079
+    last_write_checksum: sha1:d3784c2d3a7aeee96e3a3bab4f2ecc3b902e986c
+    pristine_git_object: 455de7bca62d83e73c870119bb2816986296e6e6
+  docs/models/operations/getordersbyqueryparamrequest.md:
+    id: ab10cc5f0929
+    last_write_checksum: sha1:4abad31b52b2ea8a5ac6c8e44d74bb40671803d3
+    pristine_git_object: 1b895e2a5495ae40f7f78f8e3ca52242d0f3451a
+  docs/models/operations/getordersbyqueryparamresponse.md:
+    id: 4d08e1569798
+    last_write_checksum: sha1:941c4a0ee6aa00386f611354b5a5b655afb61356
+    pristine_git_object: 550a691d137b5eb954604854b59ce4ec2337e7a2
+  docs/models/operations/getpricehistoryrequest.md:
+    id: 6cdbf939ee14
+    last_write_checksum: sha1:50e1c44b769b18597639ac63b5a597c8f60f638a
+    pristine_git_object: bfefb825251543815ad0cb02c35480eccc187696
+  docs/models/operations/getpricehistoryresponse.md:
+    id: 0e03d92d8764
+    last_write_checksum: sha1:0ddbd7cd0517d52f1ead6d4dca3f2e27056f1e0d
+    pristine_git_object: d85a452337e7865d0c519cb3b537fc7a9c74bb7b
+  docs/models/operations/getquoterequest.md:
+    id: 23cdae316621
+    last_write_checksum: sha1:17f0a5d558e8b90750ca63c2dc9b76dbfcf94d39
+    pristine_git_object: 0622c19491e70a396d364625d48d21614e1f5c86
+  docs/models/operations/getquoteresponse.md:
+    id: 7796dccc9d05
+    last_write_checksum: sha1:35c261c633dd7c70a12b8b13c620726343822dc7
+    pristine_git_object: d343706b089178320b1d5d58b2f37c621e282da6
+  docs/models/operations/getquotesrequest.md:
+    id: d961f1ad1e38
+    last_write_checksum: sha1:a48ebfd8082c23870b1337abc79bb5364af18b7d
+    pristine_git_object: d3badfb58d21726038dea1f7267cdeed8ab3c357
+  docs/models/operations/getquotesresponse.md:
+    id: 444efb2eed7c
+    last_write_checksum: sha1:2ad152f04d5a7f2ca5c6f015e51228a69ef47f0b
+    pristine_git_object: 1bfb5d40b6ca38f5a4a41ab6ef36cb5a83d26903
+  docs/models/operations/gettransactionsbyidrequest.md:
+    id: 120c3f8ccc04
+    last_write_checksum: sha1:f5d87d4ac57efa61e63c56d86c67a09cec7c0f9c
+    pristine_git_object: 2c9917898d55b64e905f89648aeebbcf0d96c9f0
+  docs/models/operations/gettransactionsbyidresponse.md:
+    id: accc3b6835e5
+    last_write_checksum: sha1:59f5fe737e30aa01e87405f5d3467dc27075397a
+    pristine_git_object: becdc4a5539ce3ef4aaedebc2909326c68390605
+  docs/models/operations/gettransactionsbypathparamrequest.md:
+    id: cd5b888d4b58
+    last_write_checksum: sha1:c64cf39fcb224f4316312c19474ed569f4e01fa7
+    pristine_git_object: a46be49bfd8b577e946ff854421b3dea1fc8e48c
+  docs/models/operations/gettransactionsbypathparamresponse.md:
+    id: 91964903a7f1
+    last_write_checksum: sha1:b3b387576ce811b13d5bc5bb0159e077cf89860c
+    pristine_git_object: e7b985dfd1280d79f34590ff216d0dbb376d8327
+  docs/models/operations/getuserpreferenceresponse.md:
+    id: 91977ec64191
+    last_write_checksum: sha1:d459aa32af613ffc99958b9d2e185ba0da38e40f
+    pristine_git_object: bea24488aa6a4003f520a4f83bad1fd30b311f2d
+  docs/models/operations/option.md:
+    id: 2ac1bd52a5fb
+    last_write_checksum: sha1:08cfee5d266c9d82987e448f6c98a143aa42c5f8
+    pristine_git_object: 35d8a1e2ad48a64702c6a654ac8880dabec053b0
+  docs/models/operations/placeorderrequest.md:
+    id: f4dfcfa3e923
+    last_write_checksum: sha1:0791fe481be29d8bcec323a67308f1025fd77ee0
+    pristine_git_object: ac4b412824075cbcc3b8a5dedbf97ec80b37cc1e
+  docs/models/operations/placeorderresponse.md:
+    id: 484201e300ff
+    last_write_checksum: sha1:485d8e3b7982897074a1104c78294bfa02203c5e
+    pristine_git_object: 0574625e0698df14ce28056ceb4c814d914ef322
+  docs/models/operations/previeworderrequest.md:
+    id: b45e03f27e7d
+    last_write_checksum: sha1:f5f00e105cef57a6a2ea33148116dcabc3ffc960
+    pristine_git_object: e9f92f1c6b4096fd306053d7ee8eb7bed8cefea0
+  docs/models/operations/previeworderresponse.md:
+    id: 80324a819097
+    last_write_checksum: sha1:9148c8c85ca046ceb181bdbb59690844a234bcf4
+    pristine_git_object: c70930adaa51ccfed1a8db7c92eea1f744befe4c
+  docs/models/operations/replaceorderrequest.md:
+    id: "707012019041"
+    last_write_checksum: sha1:4ad5e4ba564f9bb929e60ec6bc6eb93f73f4b2c8
+    pristine_git_object: 2b04b983f7ddc34d190664bf51abd7f610b3d845
+  docs/models/operations/replaceorderresponse.md:
+    id: cb7f3bba083f
+    last_write_checksum: sha1:52c75ad6bfaf5777a297533698cd9a7f9b7ac7ec
+    pristine_git_object: 6065673f22d76fff287fbbecf3789554bdeff6d4
+  docs/sdks/accounts/README.md:
+    id: d6c754b1ca96
+    last_write_checksum: sha1:2859d75141df5ff4ab0abe9ff01c5b5b869123f9
+    pristine_git_object: 89efc2a16576f02f15b7e9f5072c12130e4c6964
+  docs/sdks/instruments/README.md:
+    id: b23698d5511d
+    last_write_checksum: sha1:79a8eca0f06767928d214fc611e1fef771e306c9
+    pristine_git_object: d80ff39615f3009464822527ea04115ca97114e2
+  docs/sdks/markethours/README.md:
+    id: 78944ca0d078
+    last_write_checksum: sha1:ea8dfd2293df4534bee5bfafb74a08503fbf6afa
+    pristine_git_object: 0cc94660e46ae15afe38f336f6e96b55d4e81133
+  docs/sdks/movers/README.md:
+    id: 303aa27b97f6
+    last_write_checksum: sha1:45813b296913a52d044f9c3527a850c19f8be8bc
+    pristine_git_object: 8d87d97ddca2deb1fdda416ad68abed7367239cb
+  docs/sdks/optionchains/README.md:
+    id: af07086937dd
+    last_write_checksum: sha1:ba12ec6f0f3f28a4843486c33bd13662f05cf551
+    pristine_git_object: 04536a425908004cbc41a34f022edae8aa3d42b1
+  docs/sdks/optionexpirationchain/README.md:
+    id: 1873a58975c9
+    last_write_checksum: sha1:2aa72b1eb4abfe4501377930eb7947f8b5ef610a
+    pristine_git_object: e3be2fc53d475cd800f3c34682f469254720954b
+  docs/sdks/orders/README.md:
+    id: fc5b2caf3cb2
+    last_write_checksum: sha1:40a78ebab52a7145eb611762640f0303027a8530
+    pristine_git_object: 23d5948bd0f05370aa9bd92675422f896830b12e
+  docs/sdks/pricehistory/README.md:
+    id: 79d408e549c0
+    last_write_checksum: sha1:f8ed1681a2c9530673040a6bb93f2a9f39b9edc6
+    pristine_git_object: 9c22da860bb29907634b418f5abb4bff3db40a15
+  docs/sdks/quotes/README.md:
+    id: 05d5cafc463e
+    last_write_checksum: sha1:63fb13ed20e51aff79aaacc93edce3ec356aacf6
+    pristine_git_object: e275c8ea4230100aaeb9959b57d76d1b824578f6
+  docs/sdks/transactions/README.md:
+    id: 85592abe3c6b
+    last_write_checksum: sha1:db7b99ba752b83abb20a678afa3a93e1e871728b
+    pristine_git_object: cfcf83d19cbc73634df56d3633a24163d93a1795
+  docs/sdks/userpreference/README.md:
+    id: 208d47711db2
+    last_write_checksum: sha1:0f84e6c358ce2d3dbee12f31976611a06e922c80
+    pristine_git_object: c710b2d08f6d6955af530678da760ead2499a3a3
+  docs/types/date.md:
+    id: 3a10eb495943
+    last_write_checksum: sha1:45ab0675ea1c52ce29e9b5c70c4ef5c0ae29f2bf
+    pristine_git_object: 3d83ed2f48ff36968042694693ec08d892ef94fe
+  go.mod:
+    id: c47645c391ad
+    last_write_checksum: sha1:d137e2cbf7a1ea468032e1e9c6d62034592fe7ac
+    pristine_git_object: 361476c7726dda62fcbe1595adab72bf7792611b
+  instruments.go:
+    id: b00f1d6b5a1f
+    last_write_checksum: sha1:04780337b0df8ca12cf654ff1d8bdecc7ec55ff1
+    pristine_git_object: 017e9458b9ebd0394e09d68cccd2b682f2bb5284
+  internal/config/sdkconfiguration.go:
+    id: 33b8bfac5265
+    last_write_checksum: sha1:6efb699c0b2bce0f72530f80034b0e26c27f893d
+    pristine_git_object: 05f8491909317739f57dc6a9eb4f429806619d0d
+  internal/hooks/hooks.go:
+    id: 336be70ed5c0
+    last_write_checksum: sha1:5766c23fea5f322df8da759d67e03e09c730e5ed
+    pristine_git_object: 4fe6824c852ec64c334ac1c2fc59124b455b2e57
+  internal/utils/contenttype.go:
+    id: 928a56fe6755
+    last_write_checksum: sha1:ab5cfd860d02c6e6a37f89e2b5649a9859947fb1
+    pristine_git_object: f6487e01eb987c0aa49e7aa50b5ff24830314c63
+  internal/utils/env.go:
+    id: ac8bab30c73d
+    last_write_checksum: sha1:1e0bcb2d2caed9f3657f1dbc99b55811bed0298c
+    pristine_git_object: 110d464eacf2387b347bad1cb903666354a339e9
+  internal/utils/form.go:
+    id: 8ea133d76535
+    last_write_checksum: sha1:d425cc75002047af7534de85f29ee1263e29b9b8
+    pristine_git_object: 4be38f6a033130b19362dad44cff5fce53653604
+  internal/utils/headers.go:
+    id: 90d4f18d4adf
+    last_write_checksum: sha1:ef6411feb20b57a17ed050ef97d3f00ef8bb0265
+    pristine_git_object: 70dda9274f74aaaa18e45830a401d01dd5d71ee3
+  internal/utils/json.go:
+    id: ad03e3c502d8
+    last_write_checksum: sha1:fedce05d5cfe99024370fcd69692ecd2f13dfb8e
+    pristine_git_object: 96e3e1ba510ca76e8e8c34a0b564d3098c844297
+  internal/utils/pathparams.go:
+    id: 1f3e0c30fd90
+    last_write_checksum: sha1:6390be9f9920d6014b71508b62f62d42c62cc13a
+    pristine_git_object: e04694b97c01bf4de2b98b57f3dcef6d6cedf572
+  internal/utils/queryparams.go:
+    id: e7f604e65a58
+    last_write_checksum: sha1:49dc8af2540ed667e79fc8fdc485bcec1a80aa59
+    pristine_git_object: 04f9035903d2a189fb954eca6d397f00bc7d430c
+  internal/utils/requestbody.go:
+    id: 22445ec1c044
+    last_write_checksum: sha1:919ee41c9c880346d3e1e71f6a84d169ad4eb92e
+    pristine_git_object: 56ba38e0408a101a9c40cc5c12b1f45b2e4a2a94
+  internal/utils/retries.go:
+    id: b5e011d15c2d
+    last_write_checksum: sha1:f4528034e0429676ddc368fd1252253c0be776f3
+    pristine_git_object: 41fabfa63e5c3ca3195ead26a5fe178ee87e1b3c
+  internal/utils/security.go:
+    id: eeb54c55241b
+    last_write_checksum: sha1:bb9cc1870101f6d2a990766f3eb0ea37292f7507
+    pristine_git_object: 19dfa6f4607dea64b1dd61c211e072212e7a3cb2
+  internal/utils/union.go:
+    id: db86c85746b6
+    last_write_checksum: sha1:be3edd286a0b007120f668b89a674bb9d583d8c2
+    pristine_git_object: 22a15fe636c178b83384a2e77fe3c16efae5dac5
+  internal/utils/union_test.go:
+    id: 4b56247171bd
+    last_write_checksum: sha1:83ac73c1901de4c6db90f65cf5879163f3d47a00
+    pristine_git_object: f66814c73ace94d8e71d785fd6161fb405745754
+  internal/utils/utils.go:
+    id: 1133b2a27019
+    last_write_checksum: sha1:d88d96cc244301d137581432095043f27a3e17b0
+    pristine_git_object: 0415b536598baa76c5d1a8fc32816ed1b83f9137
+  markethours.go:
+    id: 9cc4e7719845
+    last_write_checksum: sha1:4f067daa148dc08fd622d43a08f726abff56d7be
+    pristine_git_object: 15bf429630c99640a5f39e22052fa5462e7f884a
+  models/apierrors/apierror.go:
+    id: 4cecf27a5a54
+    last_write_checksum: sha1:e699d3325ea82ea2b0d29656396210f0513c3391
+    pristine_git_object: 61a9628a6533548245be5af929f1d4f96dd780b5
+  models/apierrors/errorresponse.go:
+    id: 182eb0b81d4c
+    last_write_checksum: sha1:202b89ede50a062b6ba8d9483c89cf63ab045632
+    pristine_git_object: 35ea19af4f2d7c6eca6925fff3ffb000cf0578e7
+  models/apierrors/serviceerror.go:
+    id: f97515956c10
+    last_write_checksum: sha1:39dbb93c28418e73c283851c47a8b6b853b8753c
+    pristine_git_object: dd62d45ad3d6c20b2b8c8f1e29c365fa3c3a6552
+  models/components/account.go:
+    id: 5117546ac57a
+    last_write_checksum: sha1:024ff57e52c105527dd65fefac3e1466983686a9
+    pristine_git_object: ae29ac0fcbb09e14eb26af48cac49e9cb4909a92
+  models/components/accountapioptiondeliverable.go:
+    id: 5f56b52e87e6
+    last_write_checksum: sha1:5d00a7c5e4591de8fd93fec4d35288fb622a3825
+    pristine_git_object: cd6df28d4a977cdcae582d9a94d1ea62d54ae60f
+  models/components/accountcashequivalent.go:
+    id: e0fadbd6ce82
+    last_write_checksum: sha1:8650e8b52ba92fac52be4c3f1e6efa7d15a600c4
+    pristine_git_object: a9ee9253d6f53867f813474f16f42ac97a45bbcb
+  models/components/accountequity.go:
+    id: 634388c5507d
+    last_write_checksum: sha1:0bfacd3784d2b153a8d05873b72c03c8975e8703
+    pristine_git_object: 22086b205fb20e84e88f7ff8966a7833285ff25d
+  models/components/accountfixedincome.go:
+    id: a00b60264ac4
+    last_write_checksum: sha1:f7e0fdc5463ca820efce7658ebfaeec8179cf624
+    pristine_git_object: f5efb16c8652d18f2888a6d39a7c46c722adc715
+  models/components/accountmutualfund.go:
+    id: cbe80db159f6
+    last_write_checksum: sha1:71626dc6530aebdc13749a2006266db2383c6d91
+    pristine_git_object: 62ea8476d957421d7ed6ae4a6858f8e4dd295030
+  models/components/accountnumberhash.go:
+    id: 9b07693e7625
+    last_write_checksum: sha1:602f7f919f5311c120dd7d729ed2b6c6e88a1785
+    pristine_git_object: a2fcfd8b410fd42ec4a7199ab3859fed2109af5c
+  models/components/accountoption.go:
+    id: 91f51afe65b1
+    last_write_checksum: sha1:5e139437dcf307da62d71f9478db531efa3c74fe
+    pristine_git_object: 94614116290d8b18cdc99b317b48bac853be54b3
+  models/components/accountsinstrument.go:
+    id: 93bff31e7b7b
+    last_write_checksum: sha1:5a327d39d569e82172efe1f104f3b326d9fb4d16
+    pristine_git_object: b5de876a2cc3d53f82e51ebcdea874f0ae5a1bbf
+  models/components/amountindicator.go:
+    id: 51befd89c39d
+    last_write_checksum: sha1:265dd21175844dd7fcdc2faa006efa2098b1af81
+    pristine_git_object: 78cf4538bc615e0c86951f8512e3597fbbf62ad5
+  models/components/apiorderstatus.go:
+    id: a422c9f0d8f6
+    last_write_checksum: sha1:683955adc13fff5ead754102fe1647fee6b38684
+    pristine_git_object: af9cddb4e3f6b45613b522993e060404024d6ec9
+  models/components/apiruleaction.go:
+    id: 01f23a065ea1
+    last_write_checksum: sha1:c1b14c6caf83ed9a622c1a1d4bf127d5c3f0f055
+    pristine_git_object: fd884699883bf68fbd9ceb9020d02041f8dd3517
+  models/components/assetmaintype.go:
+    id: 30647b594b22
+    last_write_checksum: sha1:9050197aee9ac4b50430bc7535eda03c670eab9b
+    pristine_git_object: 9a34da7141f82a562d7904dc5373c890495f2e47
+  models/components/assettype.go:
+    id: 0dea58096349
+    last_write_checksum: sha1:ad03e7a21eb5b2a45981703e879c1cc93298911d
+    pristine_git_object: 3b08f4363edfc74ab37c74ae2e147f93c03e9bc9
+  models/components/bond.go:
+    id: dde7de27a7bc
+    last_write_checksum: sha1:b2ba5e877e14426ca1e70d3e558984f0e3eb3f34
+    pristine_git_object: 787964d42002ed88fe8dd5bb4c332a6c5c10baf4
+  models/components/candle.go:
+    id: db17f30fbddb
+    last_write_checksum: sha1:63986e55a1a5228dc813416698c6716bbf23e5dc
+    pristine_git_object: 0d1ab57f2598cf6aed78cb68a280fecf7761a1dd
+  models/components/candlelist.go:
+    id: 380fdaa9a7dd
+    last_write_checksum: sha1:41aa0c27652a8ccc5ae976cc4a58fac05771ba7e
+    pristine_git_object: ab1c3de9005c1a66747c351f55bd1dca3cdadd7d
+  models/components/cashaccount.go:
+    id: ab5bddf48e48
+    last_write_checksum: sha1:1312104e7c26047675b5c44d1ec53639fa8c9f8f
+    pristine_git_object: 9f04533583070f553865292f8bd0ef62fba46efd
+  models/components/cashbalance.go:
+    id: e717094ee267
+    last_write_checksum: sha1:99c5a4ed7a4a274e79fb271a057698c1028f402b
+    pristine_git_object: 9a7813b78ffd4338c0e23e2ea6e267b1c70a7307
+  models/components/cashinitialbalance.go:
+    id: c09372d9e19c
+    last_write_checksum: sha1:706e439c921adc90979a98b9c785b360ec53424e
+    pristine_git_object: c9517534ed61bcbf4cb5c5d09dae7fd4fd4f4ba0
+  models/components/collectiveinvestment.go:
+    id: bc83f34ff9fd
+    last_write_checksum: sha1:4dafeaaea34dd44d7d7a6f0b54c11e25798556ca
+    pristine_git_object: 1e0eb378f0c9e8be4fc1fbc0a96bf8f56b80cf58
+  models/components/commission.go:
+    id: 312ddb060209
+    last_write_checksum: sha1:c897b49fcaf474c01a7b17665675574a27f49269
+    pristine_git_object: ed6b33514d9cb56d666c140c5434652796c43fa7
+  models/components/commissionandfee.go:
+    id: f2249e0cb6cd
+    last_write_checksum: sha1:eb3b062f34e81744f0b4a458f6c0cbe3d6767a13
+    pristine_git_object: 84543348b7cb9a39adb2ca18ad685288bb4f7353
+  models/components/commissionleg.go:
+    id: b0ca54b5a049
+    last_write_checksum: sha1:8356f35ceb149d606c79f22cd5476ad9f4f6fa2e
+    pristine_git_object: fb3dd22e4399e1e45a7eea494e5291d2befc40d0
+  models/components/commissionvalue.go:
+    id: 0c785dbf81a8
+    last_write_checksum: sha1:c14031259f087f8a2c6da1bb8ebacf8abd199374
+    pristine_git_object: f96a4d16beacda9cdb301a378e60b5f499151e08
+  models/components/complexorderstrategytype.go:
+    id: 7443e54d5b50
+    last_write_checksum: sha1:12a82ddc120fd9dd0bd5a84e08bd4ac8e9fe4d48
+    pristine_git_object: 739ad715c0fb664e3f03308770520e9b5895ef14
+  models/components/contracttype.go:
+    id: 69773af645bf
+    last_write_checksum: sha1:8061c6eae193db6fe8995e9894c2786476f43bc6
+    pristine_git_object: 3b87d45eed894d2be20d682fc037d3855156a95a
+  models/components/divfreq.go:
+    id: 0e18c5f06296
+    last_write_checksum: sha1:ce58975d266ddf9de637d7dd355f01491c3b7da4
+    pristine_git_object: 17b587071196bbc45f2be0b17c6700259e603abe
+  models/components/duration.go:
+    id: 4b45fa8f5b11
+    last_write_checksum: sha1:00e8c119a50b2a12be926e9d038eedee02b49e7d
+    pristine_git_object: 5841e4b68b14be1c54b9d8601d14922ab5fdac6e
+  models/components/equityassetsubtype.go:
+    id: 63cea2410c67
+    last_write_checksum: sha1:c6ef3c3d41ed9d110f023bb54e7369d55cc0d26a
+    pristine_git_object: 897075e1c1de33a192153f7a2e5d936dbb6b86e2
+  models/components/equityresponse.go:
+    id: f9a23e1c0403
+    last_write_checksum: sha1:e4249970e2d3c918837f2782bdb09d03b064d3ad
+    pristine_git_object: 696c05a8eccc5b6e2f18c50dcb76b1daf1b1eca0
+  models/components/error.go:
+    id: 101a721ad2e7
+    last_write_checksum: sha1:063897f78032b0c1a44c33d0c94c4f955b823efe
+    pristine_git_object: e71fbbc3bcde93dce7a242b98f7aa2ee4ac5aadd
+  models/components/errorsource.go:
+    id: abdf8218355e
+    last_write_checksum: sha1:a3256ff6785bb14f64d8a9a62e297981a9d3290e
+    pristine_git_object: 5629ce8589f1a9bcc2f95a0cac178a06c6c70440
+  models/components/executionleg.go:
+    id: c45a8546cd57
+    last_write_checksum: sha1:23d311bcd4e08d8e27a7f19ed2e2f44afbca6097
+    pristine_git_object: ed21253b5b1a771608ad5e4c15ac4cfddc8a4ff8
+  models/components/exercisetype.go:
+    id: eb89a7868174
+    last_write_checksum: sha1:6394b5e99057012e2c005bff2f3c5676d79febe6
+    pristine_git_object: ef27f6257204b0b471a8909144c957edebe5cbdb
+  models/components/expiration.go:
+    id: 65aee2867725
+    last_write_checksum: sha1:baeb89282aa63cf7f209030474871294c15ba3d3
+    pristine_git_object: bac5bf8bf10ac9bf058ac63ebd158b22e3df68bf
+  models/components/expirationchain.go:
+    id: 1c7a643f0daf
+    last_write_checksum: sha1:d65ed04fb2cdc44019d4214bd809eb4e4d1c205d
+    pristine_git_object: d1d07b220cd1be02ead34abf4a4d06ee038bc3d0
+  models/components/expirationtype.go:
+    id: cb111b3d2057
+    last_write_checksum: sha1:e5ca2c13adfa592f33df270547e5679575e5e14c
+    pristine_git_object: 9729bcb8aafef1eb43e6451ff2cbe9f678189ea7
+  models/components/extendedmarket.go:
+    id: ceeb841ebcf4
+    last_write_checksum: sha1:a06671f4f901e281e4d2ed4adc29ebbe375094bd
+    pristine_git_object: cbc96c069e9767e46236ee29b58d971522bdcfc5
+  models/components/feeleg.go:
+    id: 03e848fb425f
+    last_write_checksum: sha1:36b1d4ac74d6c17d5e702d303ec2d5d1dcb7d9ff
+    pristine_git_object: 71dc0ec0652e08db6727c320d653b5b0bfc9cdfd
+  models/components/fees.go:
+    id: 81a58d889bb0
+    last_write_checksum: sha1:cac2f4db2e1f7e92242d5c1dcc66c5c6e276a4c4
+    pristine_git_object: 016bed107d9cd9a9e2e315105b784e58de491dff
+  models/components/feetype.go:
+    id: 3dc64704d73a
+    last_write_checksum: sha1:21ea1d7b4aa60947c0b9747cf130baac6948c2db
+    pristine_git_object: 4c7df93ce776ef866e5165ecbbc38e9eb7c2467f
+  models/components/feevalue.go:
+    id: ad7d62185302
+    last_write_checksum: sha1:7539cbe0d8ff8e04d090eb0a9963f5f4a32b0fa4
+    pristine_git_object: 6714d17a868feb809483230af1c07478ce9b0274
+  models/components/forex.go:
+    id: 768887c2e148
+    last_write_checksum: sha1:5f50e720a3f48925ea8e6311ec7e959c7a4ded50
+    pristine_git_object: 6e4ace4a0f1e471ba90c2ba54619667ed6780fe7
+  models/components/forexresponse.go:
+    id: 303343ca30d2
+    last_write_checksum: sha1:bca350628f9317d245fb0f062ac8a9a5685cb877
+    pristine_git_object: 5f464be809774795d6a10a7bb25a3baf9b0962d0
+  models/components/fundamental.go:
+    id: 3c99e1f9a023
+    last_write_checksum: sha1:9f6cf65520e7c7dd3b4b3dc58a942809e36d64d3
+    pristine_git_object: 40c31c40710e31b122643493d7b2d4a0843eaa5f
+  models/components/fundamentalinst.go:
+    id: d9d181daa40d
+    last_write_checksum: sha1:4aae1e561593713411783c3d5343d7b5b231f545
+    pristine_git_object: 0c5ae2a71ca80a3e3c0728cd6294d2f742f425c3
+  models/components/fundstrategy.go:
+    id: 81153396fe98
+    last_write_checksum: sha1:6123ed9db37b21ae2054fb918578101ea4e66dab
+    pristine_git_object: d7bb877b0ed46a672c217bf7160a75db1c78b3a6
+  models/components/future.go:
+    id: 790fab3dd6ab
+    last_write_checksum: sha1:f7924d6472c73d10d15043f67718f23e2201c293
+    pristine_git_object: ed86247b5f48dcc60700f50e8a6823ab2aafbf5f
+  models/components/futureoptionresponse.go:
+    id: 5a58c4b7c529
+    last_write_checksum: sha1:4fc51022761c8e61b67bb4cb7dd2db665503598a
+    pristine_git_object: a40627751f6ff0e39b07e60289b0c0a4baeee6a7
+  models/components/futureresponse.go:
+    id: 90b810314cf0
+    last_write_checksum: sha1:b2b3559132a5d54491bca54d458f16dadf47f468
+    pristine_git_object: 925e7e40c44c60cb2d9e179fcf6d1bae0e3a3aec
+  models/components/hours.go:
+    id: d60e7063b1b5
+    last_write_checksum: sha1:7e5914222d11f199bf626be4ca13165ba005332d
+    pristine_git_object: 79091131f3cfa6383082505ebb8de54d0fef1a40
+  models/components/httpmetadata.go:
+    id: 790bad4a7abb
+    last_write_checksum: sha1:01a20fcff33179809ff9920ee431c7adabbd98f1
+    pristine_git_object: 148ec47fb2dea6c188ec68eb3532d93169608168
+  models/components/index.go:
+    id: 73b95c0af68b
+    last_write_checksum: sha1:8086acf1da3554d8d1ae4ffa55d2e1936b929cc7
+    pristine_git_object: b51fe5ada524968615fb4ebf903f43db66bf5cc7
+  models/components/indexresponse.go:
+    id: a9da967c2f81
+    last_write_checksum: sha1:d98803200fa7c744cf480c5d52470b3ff9dac362
+    pristine_git_object: 0a27bb93aa2c58b4381337646691d9194da00473
+  models/components/instruction.go:
+    id: cbb50312f666
+    last_write_checksum: sha1:727efbcd2b3a4ce3195e878826474bfa4bef63cd
+    pristine_git_object: 111737e864b0a89096abf7b9024415ef829ac9c7
+  models/components/instrument.go:
+    id: a81300b0ec86
+    last_write_checksum: sha1:09fd83a48a96152173aac16da3e25464bdaad641
+    pristine_git_object: 6ef9d4fcf8ee98699c9aa5f4c3f76bea821b5158
+  models/components/instrumentresponse.go:
+    id: 9c9b3b2a5ae0
+    last_write_checksum: sha1:1891ace72a3b5433eedf0c5e89689d7d9ea357f9
+    pristine_git_object: 4808e040109b40fbd46ab627a3103b60506a1bd8
+  models/components/interval.go:
+    id: ebedd02fd6ee
+    last_write_checksum: sha1:22e273dd0431792672b35ae17d047af51e1d14fc
+    pristine_git_object: 9b6088d6638846c7f64457c22f702afa7e9d9c6c
+  models/components/marginaccount.go:
+    id: fc8d63f63045
+    last_write_checksum: sha1:c7d6eed658fa75ffc1840a45517c933593178f2b
+    pristine_git_object: 236ec08848a00cf37d61ebb7f2669b0df56281d7
+  models/components/marginbalance.go:
+    id: 6a9c05a6f086
+    last_write_checksum: sha1:db473351b2102b6682ae447e4c40e5d5c3b1dd35
+    pristine_git_object: b1d59efe2233f8b0fa20884b22b7b3ebe5b077b4
+  models/components/margininitialbalance.go:
+    id: 1682f0c14e6c
+    last_write_checksum: sha1:8e58d98a4f5ad998e64d68f1281ef6009f5c7b6b
+    pristine_git_object: 2305ba0dd68e2a9ac058bcf1e2073ce4ebbba3c2
+  models/components/mutualfundassetsubtype.go:
+    id: 616d241cbfa2
+    last_write_checksum: sha1:236a67a2d66156c90c452aaf1af7bbf7bc2a5029
+    pristine_git_object: 0054556977c549c450da0d40ff4d36a6c65cfe7d
+  models/components/mutualfundresponse.go:
+    id: 4d54462a2b62
+    last_write_checksum: sha1:c7294d77f306b9f0e34fe6eb7c73f08fe4d60138
+    pristine_git_object: 90563dfc3347120c04dc4b104c57151cd52eb00a
+  models/components/offer.go:
+    id: c86dc2c0612e
+    last_write_checksum: sha1:db43be64f419aaa200a2c53f8c8bd467da1fac14
+    pristine_git_object: a239e7e6eee891ec1ca28cf0c33adc35981d5df1
+  models/components/optionchain.go:
+    id: e3a82d231d3a
+    last_write_checksum: sha1:269408be0d3dddfbbbb12feb264150b15f49efee
+    pristine_git_object: 322cff025a93ebd619c9a69d640a421c499f9574
+  models/components/optioncontract.go:
+    id: fbee6d990e66
+    last_write_checksum: sha1:43b52d56978618acb8277434a9c24f7d086ab8a5
+    pristine_git_object: 5812f6faae902686c245492d6ec4426220ce3d43
+  models/components/optioncontractobject.go:
+    id: 4cbd07809bf7
+    last_write_checksum: sha1:ead4dfa676cd0f07de966349dc1dab0dbf914b67
+    pristine_git_object: 23e038e941194d853eb3308a90b90058984ab07b
+  models/components/optiondeliverables.go:
+    id: f5947ae71932
+    last_write_checksum: sha1:12c8e0faac0287ba029b531d5fda5bcd221776bb
+    pristine_git_object: f81c402e87d8e1b7bd277ecbf637d538f15a7c97
+  models/components/optionresponse.go:
+    id: 3104adc30e66
+    last_write_checksum: sha1:300660995ff2342e13252f62c95cf9078cefd6ea
+    pristine_git_object: 615f3dcbcc45ee4912860220050c08eb13060ecf
+  models/components/order.go:
+    id: a88f176b88cc
+    last_write_checksum: sha1:e682fbe4f2df3cc092d1d93e10bfb7edaadf4585
+    pristine_git_object: c21e8fb3bedaabcdf7e2c227ec5fc4cd54daaf3e
+  models/components/orderactivity.go:
+    id: a90583713b83
+    last_write_checksum: sha1:606a9b6a73b43e169261cba4002d5bdbc97184ee
+    pristine_git_object: d21b877d9c149dfa7b291062d6eb17db30ec22db
+  models/components/orderbalance.go:
+    id: 260723a16cc2
+    last_write_checksum: sha1:c7faacbdd022c6b00226aa6e9534aa77fd6943d5
+    pristine_git_object: 07a52042d316b2f78977c599b826e170c43f3ab2
+  models/components/orderleg.go:
+    id: 4e3085753794
+    last_write_checksum: sha1:e71ce1bb891bca70bf129d6ae931890979c6ce9a
+    pristine_git_object: 76213bcad5c07e1109775ed25de93da5ad4fefff
+  models/components/orderlegcollection.go:
+    id: 30982383ae6a
+    last_write_checksum: sha1:fa85cc83f1ff606d34d248c40e0e6fb704f20c73
+    pristine_git_object: 3cc5875d5b06a4f8bea173b741e60a3066d8e109
+  models/components/orderrequest.go:
+    id: 3b2986587e34
+    last_write_checksum: sha1:f7d3efd4df780e7a13000db7643e03ddb02a844f
+    pristine_git_object: 615566c0f8dfcdfd1a8127ee1303930bb46f8e3e
+  models/components/orderstrategy.go:
+    id: 40cd692a0bd6
+    last_write_checksum: sha1:e909e6880e7d454c993ce02e4293a2ccfbdeba98
+    pristine_git_object: 0d8ef93d96845fe1b63fecd2d42314d748ac9dc4
+  models/components/orderstrategytype.go:
+    id: 9155e4e3a858
+    last_write_checksum: sha1:a23ea39e6bf71cc177443def5dc9cc9e9f2032d0
+    pristine_git_object: 7e7b44fd1c61108f4d4f0a3c1c5147f34c5b9ec7
+  models/components/ordertype.go:
+    id: 1175adcdb40b
+    last_write_checksum: sha1:57d55e75a6cf8056fa229ee0669b3621b4b202a9
+    pristine_git_object: d9429114ccf3e83de9084ca2f37c5c12cda4ffed
+  models/components/ordertyperequest.go:
+    id: 1bdcbd19927f
+    last_write_checksum: sha1:148527fedc156f53e2c6c158bfba0bbfc5a61c8c
+    pristine_git_object: 836d51158de18684f466102f8a77fb0e2188fad8
+  models/components/ordervalidationdetail.go:
+    id: 2af00ed7e23e
+    last_write_checksum: sha1:72acbb348e923ec1ee12cd165293d1e392c3d1d9
+    pristine_git_object: 1d1cf4029e1c8d4cc2498852ae70799476171b08
+  models/components/ordervalidationresult.go:
+    id: 00b60d94da7d
+    last_write_checksum: sha1:d9199f0916776d9d37deec4ea93f41ebe7fb9cb5
+    pristine_git_object: 216923662733884e4ea4bd1b0fd48c00413e17f8
+  models/components/pathparammarket.go:
+    id: 9673e96eafa7
+    last_write_checksum: sha1:17bb1540994170defd1291baeff8f94011a548dd
+    pristine_git_object: 718d3c365bb68691d1c4285fdc7f80c54b43ffa9
+  models/components/pathparamsymbol.go:
+    id: fb60bae1d75a
+    last_write_checksum: sha1:599425ec7b715636d7edf04b8064c01862872431
+    pristine_git_object: 9125f9fdd230ac352787a37ceb8d42fffebe0d89
+  models/components/position.go:
+    id: 7d33a9a721c8
+    last_write_checksum: sha1:6258339e513b7d548c16a632a50f8eaf3fc9bcfc
+    pristine_git_object: 87c296af3bfa9e2e2f3086a46f5c83f848d8d322
+  models/components/previeworder.go:
+    id: f4558fd5f1be
+    last_write_checksum: sha1:1ce9002bf77185f20effc6abb0ca1c38b46e8d12
+    pristine_git_object: 462a20eab9e6050418dd799690538a97ab9840db
+  models/components/pricelinkbasis.go:
+    id: d6f1d56e02df
+    last_write_checksum: sha1:2f6f94832f2c9653313eae27f210af21194392cc
+    pristine_git_object: 19285f098740a0237ade6f2ac251f91b94bdcdc0
+  models/components/pricelinktype.go:
+    id: fc76dfdd2f1f
+    last_write_checksum: sha1:c8a76e5413e43905cde5facfb76ea593cd40a77a
+    pristine_git_object: adaef54290ee99740be87a1e12885dec8a512eff
+  models/components/product.go:
+    id: f2cd775c6c02
+    last_write_checksum: sha1:48042238718a3e4a7420e560c5f81cf5461d91b0
+    pristine_git_object: afa73e530f4b69b78dd93b989190e85dee17fad8
+  models/components/queryparamcontracttype.go:
+    id: de667c5085ed
+    last_write_checksum: sha1:d1ff6210119b8ba6027b0df30f8db67eb342a03d
+    pristine_git_object: 340691dae0b72ea5a7c851ab652070dcad7a6bd6
+  models/components/queryparamentitlement.go:
+    id: 8688287ecbd8
+    last_write_checksum: sha1:43cda8eed790d8bb1248df012353a0ab82786c7f
+    pristine_git_object: f540ac20788962f4024a97df0c5b66d982e7a7b2
+  models/components/queryparamexpmonth.go:
+    id: 7c6c5754c9aa
+    last_write_checksum: sha1:430b1c45f2b1569fe6193875206f672f51886f52
+    pristine_git_object: 24d1639e77374990d42137266d5711c9cf45ee86
+  models/components/queryparamfrequency.go:
+    id: 149cf316e05b
+    last_write_checksum: sha1:4bf967ef27bebafb132265aacd7eaac6e7b33778
+    pristine_git_object: 95ea538570005110dfe480db6bc6149e677829ba
+  models/components/queryparamfrequencytype.go:
+    id: a49f8d2168cf
+    last_write_checksum: sha1:cc8b36f4130381d7d40bac5fb8bb4a0490c3e0c6
+    pristine_git_object: bc773cd79c473a13abb5bc0aa9cd26306438d5c6
+  models/components/queryparammarkets.go:
+    id: 5bed5d8f9c89
+    last_write_checksum: sha1:be75b0d12d2cf2cfa9978428a8d13aa06132bbad
+    pristine_git_object: 968fdbade9543296459fb3dd18b3ce5bf2f23cf9
+  models/components/queryparamperiodtype.go:
+    id: 5eaeeb25ac18
+    last_write_checksum: sha1:8815f670528bc20ad67eff0381319fbf570ee4f8
+    pristine_git_object: 3430b529953bbfde961c9dc8899ac7d082814e06
+  models/components/queryparamprojection.go:
+    id: 82756a0e970c
+    last_write_checksum: sha1:b63810eb0fde4ddac1356bd1f06a268ce3a0a2ff
+    pristine_git_object: fb613117488a136636d7950d6dd77a3ff0480aaa
+  models/components/queryparamsort.go:
+    id: 0dd49bd094d2
+    last_write_checksum: sha1:cc96ac33682be415247b823a23ea2dbc58143f36
+    pristine_git_object: d66b35d497b5ccf2081455749b26d497182566f7
+  models/components/queryparamstrategy.go:
+    id: 02705893e888
+    last_write_checksum: sha1:59b4f3f8831e9446d7510f6d069f72a2ca657dc7
+    pristine_git_object: 3d88138bd68a01001f96c29d8547722899496515
+  models/components/quoteequity.go:
+    id: cfdc4cc4aed1
+    last_write_checksum: sha1:d5917b291376dbed16c72d4623f194e46ac683a9
+    pristine_git_object: d42c4f8e85e45fe6a419b123196415ce3b133958
+  models/components/quoteerror.go:
+    id: 3adf08ff251d
+    last_write_checksum: sha1:398318eb3241ce77730b3ef674a86dbf4b4eca24
+    pristine_git_object: 94f13f2be8b5fd53812d3d8bafa050eddebe38c7
+  models/components/quoteforex.go:
+    id: 1b9028d20750
+    last_write_checksum: sha1:c22bf45661bcbb8d3f8968deea4bf5f33bce972e
+    pristine_git_object: bcb5995280540dc3283438fbef9036de92c88c26
+  models/components/quotefuture.go:
+    id: 12ad5d6aaede
+    last_write_checksum: sha1:9da1bf6f124b56f8c1a7a2951a11ce90d572ea88
+    pristine_git_object: 0a2ed7f0d52498a071f671019a7fbed80362b56a
+  models/components/quotefutureoption.go:
+    id: 21d55fe3ce8c
+    last_write_checksum: sha1:9b96e0bcf7321fdb23d8ddda859afdf71ab7be0e
+    pristine_git_object: 56409e55283056aff312f2d9621c1d69b6796f8c
+  models/components/quoteindex.go:
+    id: 2bcd54ab4523
+    last_write_checksum: sha1:c7848e19a0144d05d2845df55d5e2448189540ee
+    pristine_git_object: c524eeb7665f43ecb7cbd43f5178c0a83ed261a6
+  models/components/quotemutualfund.go:
+    id: 154344f93c52
+    last_write_checksum: sha1:a9a72ea22769e92f9e2e8f470e9ac11c6af3c7d4
+    pristine_git_object: daf2dddf5a80f4177554b0aeb89bca8ee99c13e9
+  models/components/quoteoption.go:
+    id: a0ff85e30ce5
+    last_write_checksum: sha1:1b3f9fa048291cddfc0f77344b4b138562f189fc
+    pristine_git_object: f38a71d4470a8a31a23588ee031b813350755c7c
+  models/components/quoteresponseobject.go:
+    id: 38f9b06e43ba
+    last_write_checksum: sha1:944169e3c2d6ff172f706dd62cea35bf483b3d00
+    pristine_git_object: e771b627e313e95a8b059aaf631d466960178aae
+  models/components/quotetype.go:
+    id: 99c47b0fd3e3
+    last_write_checksum: sha1:7c21582db01796bf751cdc96f905bffe847e0490
+    pristine_git_object: d2af6324deb73e11f4ca33ddb45fd19deb8fd26e
+  models/components/referenceequity.go:
+    id: 6cf94f56499e
+    last_write_checksum: sha1:3c6cb3fb5f6014ab76da4f05634dd5872f6e63a8
+    pristine_git_object: 66343b2608339993501717c49c2e17dba0214fd7
+  models/components/referenceforex.go:
+    id: c2a09f82a72a
+    last_write_checksum: sha1:6f768deec92b8577ceac331298a6265cf109cac7
+    pristine_git_object: 798e8924afcdbd36a90681b7bb1d2fcb413e61f4
+  models/components/referencefuture.go:
+    id: a8d5af83c81a
+    last_write_checksum: sha1:2fcdd153c11a11370980b78789b10edd65dd6720
+    pristine_git_object: 8ae5f6a3cd0adae2fd495ff62ac4f0f49d361121
+  models/components/referencefutureoption.go:
+    id: 9baf733c9192
+    last_write_checksum: sha1:3799aaed997d822852b88dd4c4f7cd5cf78d3e52
+    pristine_git_object: 67e6f75dc2c132555bc0ae250555cfe6504a1f4e
+  models/components/referenceindex.go:
+    id: 2f254057a5bb
+    last_write_checksum: sha1:cc565f897c360eadbfad7128f2b01b3db1b702e5
+    pristine_git_object: 82ba6bef2bd865a3cdbb2e96769870967f04bf60
+  models/components/referencemutualfund.go:
+    id: 6f1d2b926ff7
+    last_write_checksum: sha1:f397c754fa2d32150561cdbb049b0201aafc32e9
+    pristine_git_object: 65c025865d314d089324647375ffb8a34618f0c1
+  models/components/referenceoption.go:
+    id: aa90f5800cf9
+    last_write_checksum: sha1:b5959b45ed13e18a16b7eaa56a3b5d0db134e637
+    pristine_git_object: d98d5f086f57fec11baf8bb2706a557b7633f9dc
+  models/components/regularmarket.go:
+    id: c6b79277dbcc
+    last_write_checksum: sha1:4fef885c7c8acd711eb20edb034aaa47cbbb9987
+    pristine_git_object: 3409e1f3285d2d4e99b5b324723cbc49fb9a2b46
+  models/components/requesteddestination.go:
+    id: b96ee5f386bc
+    last_write_checksum: sha1:dbba0055ce6e3c5b29c71279be49fead81e296fb
+    pristine_git_object: 575f6e8e8f634e058910549ee6252ad76d67a52f
+  models/components/screener.go:
+    id: b69fd477bf1e
+    last_write_checksum: sha1:40f3b3c92acbe50c940afaf51f4ff9cd543a1f41
+    pristine_git_object: f0e6e21c199959c5880f38ba914b2b30d55f9b83
+  models/components/securitiesaccount.go:
+    id: 08e672acce41
+    last_write_checksum: sha1:2265dddad6e955a4756210f365b7a3468b8043ff
+    pristine_git_object: ead0c9ba4fa4babf27acf73f393b20aef52f7f06
+  models/components/security.go:
+    id: 3a5eba5fe9e0
+    last_write_checksum: sha1:fcefc6c7d885898bb7d66b96e3b92dc6172a1776
+    pristine_git_object: a18095039dc17ff01ec0f39eb49db6a9f4907083
+  models/components/session.go:
+    id: 37f2618e84a3
+    last_write_checksum: sha1:5dcdb5b5d5774de97ee5afb6ab0bfe9e9344feb0
+    pristine_git_object: 677195b6b632e491a72a95baa7cf7e539e9a0bf1
+  models/components/settlementinstruction.go:
+    id: 1a9e0939e75e
+    last_write_checksum: sha1:be8aa8c2ee3b7e9e4abfef09dd82bced7521a0c8
+    pristine_git_object: 46cb5a4f5faf363181509bc15220a16d5659d977
+  models/components/settlementtype.go:
+    id: a82b317b8db3
+    last_write_checksum: sha1:0cf540dfbd4aedd1100eea9dc454caa5cef0ca0c
+    pristine_git_object: d15c58671ad161df4301d5197dc46d4c47b177c0
+  models/components/specialinstruction.go:
+    id: 307af4acbbb9
+    last_write_checksum: sha1:65d5b21d5d2aa13d24f44563b8eda4496ac2f513
+    pristine_git_object: 4a2b06b4e2177fdb75ff6fe62b98e789e5e1a627
+  models/components/status.go:
+    id: 3931e1b1e90a
+    last_write_checksum: sha1:c639937331e700dda0f2b5382dcdfcae14887d50
+    pristine_git_object: 8f8cc6425d88d09dbdf5266dd8522c6bdf842acc
+  models/components/stoppricelinkbasis.go:
+    id: 72e75bc623a3
+    last_write_checksum: sha1:a80074161a988a6aa448f58b94466c8171277843
+    pristine_git_object: 9c96fa2e0292868afeb015143328f0bae036eb47
+  models/components/stoppricelinktype.go:
+    id: d84216a4700d
+    last_write_checksum: sha1:f69c9c281e1e1225c4012b6de69a212af18c5016
+    pristine_git_object: 759e162238c33e4df27f84d7544a6ff5cb763680
+  models/components/stoptype.go:
+    id: 6e927b9aff6f
+    last_write_checksum: sha1:55889e06397c7e5fd1f428fd6e0ad30dfefd7fee
+    pristine_git_object: 602df95fed0f52f7b1cb47deb97c61605ad28403
+  models/components/streamerinfo.go:
+    id: 85c59c78b560
+    last_write_checksum: sha1:a47f49e423dbf6a74a407bbee50ed239187a5d9c
+    pristine_git_object: c142fc01ed0b85e9ea0c5cbbcd8746fcbd156157
+  models/components/taxlotmethod.go:
+    id: 398c7c36b142
+    last_write_checksum: sha1:134696e204dfbd1bef712cb3db2e240e6e1cb558
+    pristine_git_object: 87735ca2d4ec325216dcf88864d4c1eb6c7e1cee
+  models/components/transaction.go:
+    id: b5e609d96e9d
+    last_write_checksum: sha1:2cfc1cde7aaff5c594a7325ed9887abb50f36afa
+    pristine_git_object: 18ca5014af01c34819ff822829b5a398efc9d975
+  models/components/transactionapioptiondeliverable1.go:
+    id: "363385556279"
+    last_write_checksum: sha1:dbbb08b429bdb2d067336f8d054fea9aeaf05254
+    pristine_git_object: da05f710f7cc79d1f8076fb752320c58dccf69f8
+  models/components/transactionbaseinstrument.go:
+    id: 80d96271e9cc
+    last_write_checksum: sha1:890cb1e59532bf3c0adc0cf4b95c7a3a559ceb9b
+    pristine_git_object: 73034eed804950f4b868ce39c3cd42d7dcc0ae35
+  models/components/transactioncashequivalent.go:
+    id: 80a83c985290
+    last_write_checksum: sha1:bdc5372d40064d6db7366e392338c2370db0676e
+    pristine_git_object: c44c8f0040e4b630c16db8ec6e96051bf1b151b9
+  models/components/transactionequity.go:
+    id: 21bc7be4a216
+    last_write_checksum: sha1:f559cea06eea77e07f20a79f3377bfdd29156578
+    pristine_git_object: 8c85bf40c41c9c7527beac8fdcab8794c930e5de
+  models/components/transactionfixedincome.go:
+    id: be33764c7879
+    last_write_checksum: sha1:39599a9ddfa5199b8a42a60daae1bb9021fdd7fb
+    pristine_git_object: bf67918c26c946c634d6b839eb99ee488a40447f
+  models/components/transactioninstrument.go:
+    id: 5a906a68afce
+    last_write_checksum: sha1:56a68c93fc81b00baf58702bb1af858b8f992f2c
+    pristine_git_object: 942e61c91fafa6ebd88cecb10eaaee2f833abbec
+  models/components/transactionmutualfund.go:
+    id: f6f634052c96
+    last_write_checksum: sha1:93924b826c0629bf4297f66585f11526d6568e98
+    pristine_git_object: 790b3a94dcf35def157c7729bce40a20b9b32ecd
+  models/components/transactionoption1.go:
+    id: 085da63548f1
+    last_write_checksum: sha1:57e92e47192e2855441418141533c133a286f150
+    pristine_git_object: 3914140a7124fadf3db256cb0f71040d3988809d
+  models/components/transactiontype.go:
+    id: 97262f03a766
+    last_write_checksum: sha1:6a6e3854c4ede236e0feea6450b9a446d16ac522
+    pristine_git_object: 44b602830b075d46d6d995f8cf83421571a78444
+  models/components/transferitem.go:
+    id: c0b4181a2285
+    last_write_checksum: sha1:8f0c35604b9e090d82c8bafd72da5c846ab7e638
+    pristine_git_object: 4d774f035d663cca2d87a06d1e0f70af64baa1a5
+  models/components/underlying.go:
+    id: 39e01f60860d
+    last_write_checksum: sha1:02896b2c9bb9f3ff91c9a10854a711efbb71e5e1
+    pristine_git_object: 4afb32f925c448582abf4ad7c75945381f7a0fd0
+  models/components/userdetails.go:
+    id: 3536d71f5447
+    last_write_checksum: sha1:df9350cc7ce36fb02015865fae47369b8498a02f
+    pristine_git_object: 722d5cc093c8d58dc30343e58413dd340aa41ece
+  models/components/userpreference.go:
+    id: f525806ed372
+    last_write_checksum: sha1:e8bec452308bd2889a6f5dc04e18721bba0d35b8
+    pristine_git_object: 4488d4364b6b35b9eab2fe67a4d032d3c9486f87
+  models/components/userpreferenceaccount.go:
+    id: 29625e10f33f
+    last_write_checksum: sha1:99998effe76d88da7ec895a0ba5fae88c4b7774d
+    pristine_git_object: faf370481e932ad24b61aa8b3a20e7a4f418319c
+  models/operations/cancelorder.go:
+    id: a99e9f9c867c
+    last_write_checksum: sha1:790ecb91202346059118671fe0a21daf32ccc366
+    pristine_git_object: e9db746530c80b7108c900e9357017101ff3e971
+  models/operations/getaccount.go:
+    id: 69b832924a29
+    last_write_checksum: sha1:82d88d63d468bbf97b83e2f547e76d4065b2775d
+    pristine_git_object: c28ace4e7b3081a99367b22379f5bf97c65c7a1f
+  models/operations/getaccountnumbers.go:
+    id: 5a76caae2ff7
+    last_write_checksum: sha1:7a210397ac7f54fe9e33f99890535e90346dd0ac
+    pristine_git_object: c391da05b7c340090b09d00c664480f30beabab1
+  models/operations/getaccounts.go:
+    id: ab9ebd3f1581
+    last_write_checksum: sha1:f4fa604b7160a7c6f3d2a68d6c5b959f328957fc
+    pristine_git_object: 645ea69c7a0004b289822d47b7f90ae3b7b644a4
+  models/operations/getchain.go:
+    id: 1bce62f04d5a
+    last_write_checksum: sha1:f5a7b98863fbd9980ade9001efebf38ea14e3de5
+    pristine_git_object: e06f516854c9b03db2a7f819c3298434b8c737c3
+  models/operations/getexpirationchain.go:
+    id: 8ca0e704f726
+    last_write_checksum: sha1:461b7cb61fa2d2800e4e651371889ecd3fe24760
+    pristine_git_object: 521053a9a0988f293938e99c938a15e9ced50b71
+  models/operations/getinstruments.go:
+    id: 020afab0fd5e
+    last_write_checksum: sha1:023b3e45f4edb87b85d532a7655c3f785c2bae8b
+    pristine_git_object: 4101251dcf8bbc36f7097ee7a09135df69ff5fab
+  models/operations/getinstrumentsbycusip.go:
+    id: 470d5e3b02c3
+    last_write_checksum: sha1:c48015098f0edd56eb59948b764c094165cd204f
+    pristine_git_object: 2e1034594f5985f819935ad74b4ffe8616c3c1eb
+  models/operations/getmarkethour.go:
+    id: 736ae06f09bf
+    last_write_checksum: sha1:5da97ccd7a8d801ad38d6fbd933b6f34b7ff53ae
+    pristine_git_object: da101fb913709e1a2dd1a6722ea2f4dcec4ff0fb
+  models/operations/getmarkethours.go:
+    id: a39b1133115f
+    last_write_checksum: sha1:ef2609fd1512af7452eab8c943ead18e015e83d1
+    pristine_git_object: 50ea7e8367b298ee60fb652face8d3ee2d6a3472
+  models/operations/getmovers.go:
+    id: 2b7d5169559f
+    last_write_checksum: sha1:c720a05340f4e8a8c02596531f95311c5e7a6ee8
+    pristine_git_object: b426a3b7d3e81f6f904bc21b581a09805e70b133
+  models/operations/getorder.go:
+    id: e326131e5dcc
+    last_write_checksum: sha1:2b0e8516dcdd0bfb11bc9d8fe487641fc335ee3a
+    pristine_git_object: 51a8074fdcf9a5dc7ae111ad2fc05369632701a0
+  models/operations/getordersbypathparam.go:
+    id: 683ef70b88f0
+    last_write_checksum: sha1:a258c4be706ee54c554fc6f28e80e96aee0e0034
+    pristine_git_object: 1406af38793d860323da688d48b99096930b8d56
+  models/operations/getordersbyqueryparam.go:
+    id: a011436c1653
+    last_write_checksum: sha1:ba2cd8fdb3455ef5b873be73fb907d160257ee40
+    pristine_git_object: 2a7e9facf120061647ea2b4ac0a9fc212d8edd3d
+  models/operations/getpricehistory.go:
+    id: ed403fc4ef3e
+    last_write_checksum: sha1:8acfc87401094dddcd3136988dba5f424a534840
+    pristine_git_object: de43410866ba859675983e9ace77eb8dd4b4e4e0
+  models/operations/getquote.go:
+    id: 3d8186903bfe
+    last_write_checksum: sha1:4d8715c3a58b92cdd0d4561fde6c7e8f7990b013
+    pristine_git_object: c2c6fd8ab97b1790a78e492962c704898f17a5d5
+  models/operations/getquotes.go:
+    id: bd5a28484543
+    last_write_checksum: sha1:b8d50c78094a014ed60c60e3e480787cd90c1422
+    pristine_git_object: 729a7fd3812deac60ced3020ad25fa429f03c144
+  models/operations/gettransactionsbyid.go:
+    id: ad62d7c27af8
+    last_write_checksum: sha1:9446f399c9d604a80d962dc2af0601714887866c
+    pristine_git_object: 5e9606bba831c91720156abfe44dd9a76beb0082
+  models/operations/gettransactionsbypathparam.go:
+    id: 28ee75271134
+    last_write_checksum: sha1:17fe0501bd9dc5a6c563dba8ea0027aa7757b7b5
+    pristine_git_object: 1a5b03668aa69ee713df7606528eca09d2ac2e13
+  models/operations/getuserpreference.go:
+    id: 2cd7cdadc6e2
+    last_write_checksum: sha1:4b7b4080c73bc2e5f2d8bbb9596fc54fc3148e0f
+    pristine_git_object: 090503098c03a76a4fb83204dc9aa145dabd6746
+  models/operations/options.go:
+    id: d20dd4db9865
+    last_write_checksum: sha1:1cf1bf07b04036cde35cc54bdb7a7e6059c822df
+    pristine_git_object: 6bc6b25f97f528fa558b7c229eefefea42b6019f
+  models/operations/placeorder.go:
+    id: 37bbdbfb057e
+    last_write_checksum: sha1:985515d93e8186abf92632ff1add3d81a61c081a
+    pristine_git_object: cebed646594263da6e576390985666a4d8d50cac
+  models/operations/previeworder.go:
+    id: 54b19e0eb0b2
+    last_write_checksum: sha1:7c1d0ca53df92e26db63fbf0cc89aaab337dd89c
+    pristine_git_object: 2a382565989e10c24f23528ad0f981013a60976d
+  models/operations/replaceorder.go:
+    id: fcfc6c304d4e
+    last_write_checksum: sha1:aca1637c5d9f62d677906f5796b9562cb47b793b
+    pristine_git_object: 04f628dde606e9c71d4c94419e34cdc9c1cbbc61
+  movers.go:
+    id: 4a9cb5d88269
+    last_write_checksum: sha1:c01c2a87048f6d55dcf87c48500837bd17b27b15
+    pristine_git_object: b82090c0f11de13900a7ebb74897eda986f3ef53
+  optionalnullable/optionalnullable.go:
+    id: ce60f259ead3
+    last_write_checksum: sha1:d6aff1a420c31e025ea21d46cf056e305ae76fe8
+    pristine_git_object: c6739be0619b6726565e0f11855ffe44b0e5607e
+  optionalnullable/optionalnullable_test.go:
+    id: ad67101ebca3
+    last_write_checksum: sha1:2e9433eff1651ac77d6678ea76880d9a4980cbc2
+    pristine_git_object: e6e5a01c6e721e879e24a38a1f97e3e27d4686d4
+  optionchains.go:
+    id: 3a644a141be1
+    last_write_checksum: sha1:a42bbb14d893187c38498e22a3ecbd67f36b32dc
+    pristine_git_object: 50e5072928d812f38caa69b3a648c1c7716a0cc1
+  optionexpirationchain.go:
+    id: 2ab2f394a2bd
+    last_write_checksum: sha1:3c53c33f8b9d7573d17c41408c186408444fc8be
+    pristine_git_object: ff42e6c6d5beccef84793f844fd051575ca9380e
+  orders.go:
+    id: 1b73efd3b2ef
+    last_write_checksum: sha1:8d4625a0f6e274f772823bc31f7c1ba4f9e45fe3
+    pristine_git_object: 3e4ef7b0b3969e8e3b7cac30ffdf9861aa0eaf51
+  pricehistory.go:
+    id: 09844141d3b3
+    last_write_checksum: sha1:9d15be07309ec205d78829dbd12927f083440261
+    pristine_git_object: 5f9a3b92a3a3a9f596380f756a3e3908dde4b232
+  quotes.go:
+    id: 6d39d96c5baf
+    last_write_checksum: sha1:24089ef7031ca97c00dfa53cafff6ebe8a4fef6a
+    pristine_git_object: 270bb3b4ae429307412f213aabc12f2fd39337bd
+  retry/config.go:
+    id: 82d673cb0389
+    last_write_checksum: sha1:f565273be789ffe0e3c160de1ac72a63cfe67fbe
+    pristine_git_object: aa809fccb3445b1e2530a979dad620512f50e70f
+  sdk.go:
+    id: 8db9b9536b0a
+    last_write_checksum: sha1:010af2aee0174d853013ffe4ef0d2746713a3411
+    pristine_git_object: 9b9ddd5f8449eff75cf878909028a3169e376b96
+  transactions.go:
+    id: e48bd0c328ca
+    last_write_checksum: sha1:0b72b1be675edfcaa383180f01e4ce22a2a75071
+    pristine_git_object: 18cd7fffddb0d14b0ef10646ea54e34fb2477164
+  types/bigint.go:
+    id: 6f911e1a03c3
+    last_write_checksum: sha1:49b004005d0461fb04b846eca062b070b0360b31
+    pristine_git_object: 9c6a086d51595888a6ff787ebcb8693559afee95
+  types/date.go:
+    id: 231a623ce1b7
+    last_write_checksum: sha1:3036a2e1ed15a1d484c093367eba000c38f384d0
+    pristine_git_object: 5b2782f219efe6bfbce46fc2dec68998eb759438
+  types/datetime.go:
+    id: 5023aac30a47
+    last_write_checksum: sha1:196d050af6450669214e9ae4fd28e56263ae2b5d
+    pristine_git_object: 3eff332daa04e34cec5ffb10add670bafd8ac454
+  types/pointers.go:
+    id: 6d0d0a6cb6f3
+    last_write_checksum: sha1:fc2275ea006257ba9ba4ff6f2a2cdb6205371eef
+    pristine_git_object: 35c439d2661e08fcb6a854096fd7b9a8561b3938
+  userpreference.go:
+    id: f610718e0022
+    last_write_checksum: sha1:b62161cd9c0bc011707fead398fda9c8dce80075
+    pristine_git_object: 94bf8d0793226824c91cf43ff286087d7e4298cf
+examples:
+  getAccountNumbers:
+    speakeasy-default-get-account-numbers:
+      responses:
+        "200":
+          application/json: [{}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getAccounts:
+    speakeasy-default-get-accounts:
+      responses:
+        "200":
+          application/json: [{}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getAccount:
+    speakeasy-default-get-account:
+      parameters:
+        path:
+          accountNumber: "<value>"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getOrdersByPathParam:
+    speakeasy-default-get-orders-by-path-param:
+      parameters:
+        path:
+          accountNumber: "<value>"
+        query:
+          fromEnteredTime: "<value>"
+          toEnteredTime: "<value>"
+      responses:
+        "200":
+          application/json: [{"cancelable": false, "editable": false}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  placeOrder:
+    speakeasy-default-place-order:
+      parameters:
+        path:
+          accountNumber: "<value>"
+      requestBody:
+        application/json: {"cancelable": false, "editable": false}
+      responses:
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getOrder:
+    speakeasy-default-get-order:
+      parameters:
+        path:
+          accountNumber: "<value>"
+          orderId: 550049
+      responses:
+        "200":
+          application/json: {"cancelable": false, "editable": false}
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  cancelOrder:
+    speakeasy-default-cancel-order:
+      parameters:
+        path:
+          accountNumber: "<value>"
+          orderId: 325883
+      responses:
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  replaceOrder:
+    speakeasy-default-replace-order:
+      parameters:
+        path:
+          accountNumber: "<value>"
+          orderId: 786311
+      requestBody:
+        application/json: {"cancelable": false, "editable": false}
+      responses:
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getOrdersByQueryParam:
+    speakeasy-default-get-orders-by-query-param:
+      parameters:
+        query:
+          fromEnteredTime: "<value>"
+          toEnteredTime: "<value>"
+      responses:
+        "200":
+          application/json: [{"cancelable": false, "editable": false}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  previewOrder:
+    speakeasy-default-preview-order:
+      parameters:
+        path:
+          accountNumber: "<value>"
+      requestBody:
+        application/json: {}
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getTransactionsByPathParam:
+    speakeasy-default-get-transactions-by-path-param:
+      parameters:
+        path:
+          accountNumber: "<value>"
+        query:
+          startDate: "<value>"
+          endDate: "<value>"
+          types: "CASH_DISBURSEMENT"
+      responses:
+        "200":
+          application/json: [{}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getTransactionsById:
+    speakeasy-default-get-transactions-by-id:
+      parameters:
+        path:
+          accountNumber: "<value>"
+          transactionId: 923773
+      responses:
+        "200":
+          application/json: [{}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getUserPreference:
+    speakeasy-default-get-user-preference:
+      responses:
+        "200":
+          application/json: [{}]
+        "400":
+          application/json: {}
+        "500":
+          application/json: {}
+  getQuotes:
+    speakeasy-default-get-quotes:
+      parameters:
+        query:
+          symbols: "MRAD,EATOF,EBIZ,AAPL,BAC,AAAHX,AAAIX,$DJI,$SPX,MVEN,SOBS,TOITF,CNSWF,AMZN  230317C01360000,DJX   231215C00290000,/ESH23,./ADUF23C0.55,AUD/CAD"
+          fields: "quote,reference"
+          indicative: false
+      responses:
+        "200":
+          application/json: {"key": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "closePrice": 126.27, "highPrice": 126.99, "lastPrice": 122.3, "lowPrice": 52.74, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "DOW JONES 30 INDUSTRIALS", "exchange": "q"}}}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+    MultiCriteriaSearch:
+      parameters:
+        query:
+          symbols: "MRAD,EATOF,EBIZ,AAPL,BAC,AAAHX,AAAIX,$DJI,$SPX,MVEN,SOBS,TOITF,CNSWF,AMZN  230317C01360000,DJX   231215C00290000,/ESH23,./ADUF23C0.55,AUD/CAD"
+          fields: "quote,reference"
+          indicative: false
+      responses:
+        "200":
+          application/json: {"AAPL": {}, "AAAIX": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "closePrice": 126.27, "highPrice": 126.99, "lastPrice": 122.3, "lowPrice": 52.74, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "DOW JONES 30 INDUSTRIALS", "exchange": "q"}}, "AAAHX": {}, "BAC": {"assetMainType": "EQUITY", "ssid": 851234497, "symbol": "BAC", "realtime": true, "quoteType": "NBBO", "fundamental": {"avg10DaysVolume": 43411957, "avg1YearVolume": 40653250, "declarationDate": "2021-07-21T05:00:00Z", "divAmount": 0.75, "divExDate": "2021-09-02T05:00:00Z", "divFreq": 4, "divPayAmount": 0.75, "divPayDate": "2021-09-24T05:00:00Z", "divYield": 1.77, "eps": 2.996, "fundLeverageFactor": 0, "nextDivExDate": "2021-12-27T06:00:00Z", "nextDivPayDate": "2021-12-27T06:00:00Z", "peRatio": 13.50133}, "quote": {"52WeekHigh": 48.185, "52WeekLow": 22.95, "askMICId": "XNYS", "askPrice": 47.2, "askSize": 2100, "askTime": 1644854683639, "bidMICId": "XNYS", "bidPrice": 47.19, "bidSize": 3700, "bidTime": 1644854683640, "closePrice": 44.49, "highPrice": 48.185, "lastMICId": "ARCX", "lastPrice": 47.195, "lastSize": 200, "lowPrice": 47.06, "mark": 47.195, "markChange": 2.7049999999999983, "markPercentChange": 6.080017981568888, "netChange": 2.705, "netPercentChange": 6.080017981568888, "openPrice": 48.02, "quoteTime": 1644854683640, "securityStatus": "Normal", "totalVolume": 13573182, "tradeTime": 1644854683638, "volatility": 0.0206}, "reference": {"cusip": "060505104", "description": "Bank Of America Corp", "exchange": "N", "exchangeName": "NYSE"}, "regular": {"regularMarketLastPrice": 47.195, "regularMarketLastSize": 2, "regularMarketNetChange": 2.705, "regularMarketPercentChange": 6.080017981568888, "regularMarketTradeTime": 1644854683638}}, "$SPX": {"assetMainType": "INDEX", "ssid": 1819771877, "symbol": "$SPX", "realtime": true, "quote": {"52WeekHigh": 4423.46, "52WeekLow": 4385.52, "closePrice": 4766.18, "highPrice": 4423.46, "lastPrice": 4396.2, "lowPrice": 4385.52, "netChange": -369.98, "netPercentChange": -7.762610728088331, "openPrice": 4412.61, "securityStatus": "Unknown", "totalVolume": 628009977, "tradeTime": 1644854683056}, "reference": {"description": "S&P DOW JONES INDEX            S&P 500", "exchange": "0", "exchangeName": "Index"}}, "MRAD": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "extended": {"askPrice": 124.85, "askSize": 51771, "bidPrice": 124.85, "bidSize": 51771, "lastPrice": 124.85, "lastSize": 51771, "mark": 1.1246, "quoteTime": 1621368000400, "totalVolume": 12345, "tradeTime": 1621368000400}, "fundamental": {"declarationDate": "2021-04-28T00:00:00Z", "divAmount": 0.88, "divExDate": "2021-05-07T00:00:00Z", "divPayAmount": 0.22, "divPayDate": "2021-05-13T00:00:00Z", "divYield": 0.7, "eps": 4.45645, "fundLeverageFactor": -1, "nextDivExDate": "2021-02-12T00:00:00Z", "nextDivPayDate": "2021-02-12T00:00:00Z", "peRatio": 28.599}, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "askMICId": "XNYS", "askPrice": 124.63, "askSize": 700, "askTime": 1621376892336, "bidMICId": "XNYS", "bidPrice": 124.6, "bidSize": 300, "bidTime": 1621376892336, "closePrice": 126.27, "highPrice": 126.99, "lastMICId": "XNYS", "lastPrice": 122.3, "lastSize": 100, "mark": 52.93, "markChange": -0.01, "markPercentChange": -0.0189, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "quoteTime": 1621376892336, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304, "volatility": 0.0094}, "reference": {"cusip": "A23456789", "description": "Apple Inc. - Common Stock", "exchange": "q", "htbQuantity": 100, "htbRate": 4.5, "isHardToBorrow": false, "isShortable": false}, "regular": {"regularMarketLastPrice": 124.85, "regularMarketLastSize": 51771, "regularMarketNetChange": -1.42, "regularMarketPercentChange": -1.1246, "regularMarketTradeTime": 1621368000400}}, "EBIZ": {"assetMainType": "EQUITY", "assetSubType": "ETF", "ssid": 52313178, "symbol": "EBIZ", "realtime": true, "quoteType": "NBBO", "fundamental": {"avg10DaysVolume": 0, "avg1YearVolume": 0, "declarationDate": "2020-12-29T06:00:00Z", "divAmount": 0, "divExDate": "2020-12-30T06:00:00Z", "divFreq": 1, "divPayAmount": 0.26641, "divPayDate": "2021-01-08T06:00:00Z", "divYield": 0.88276, "eps": 0, "fundLeverageFactor": 0, "fundStrategy": "P", "nextDivExDate": "2022-01-10T06:00:00Z", "nextDivPayDate": "2022-01-10T06:00:00Z", "peRatio": 0}, "quote": {"52WeekHigh": 37.9754, "52WeekLow": 24.52, "askMICId": "XNAS", "askPrice": 24.85, "askSize": 200, "askTime": 1644854683318, "bidMICId": "XNAS", "bidPrice": 24.79, "bidSize": 200, "bidTime": 1644854683318, "closePrice": 27.45, "highPrice": 24.8303, "lastMICId": "XADF", "lastPrice": 24.8303, "lastSize": 100, "lowPrice": 24.52, "mark": 24.8303, "markChange": -2.619699999999998, "markPercentChange": -9.543533697632052, "netChange": -2.6197, "netPercentChange": -9.543533697632052, "openPrice": 24.55, "quoteTime": 1644854683318, "securityStatus": "Normal", "totalVolume": 1626, "tradeTime": 1644850278470, "volatility": 0}, "reference": {"cusip": "37954Y467", "description": "GLOBAL X E-COMMERCE ETF", "exchange": "Q", "exchangeName": "NASDAQ"}, "regular": {"regularMarketLastPrice": 24.8303, "regularMarketLastSize": 1, "regularMarketNetChange": -2.6197, "regularMarketPercentChange": -9.543533697632052, "regularMarketTradeTime": 1644850278470}}, "$DJI": {"assetMainType": "INDEX", "ssid": 0, "symbol": "$DJI", "realtime": true, "quote": {"52WeekHigh": 34744.56, "52WeekLow": 34364.39, "closePrice": 34738.06, "highPrice": 34744.56, "lastPrice": 34436.13, "lowPrice": 34364.39, "netChange": -301.93, "netPercentChange": -0.8691619508976618, "openPrice": 34694.5, "securityStatus": "Unknown", "totalVolume": 106647543, "tradeTime": 1644854683055}, "reference": {"description": "Dow Jones Industrial Average", "exchange": "0", "exchangeName": "Index"}}, "AMZN  220617C03170000": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "askPrice": 124.63, "askSize": 700, "bidPrice": 124.6, "bidSize": 300, "closePrice": 126.27, "highPrice": 126.99, "lastPrice": 122.3, "lastSize": 100, "lowPrice": 52.74, "mark": 52.93, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "quoteTime": 1621376892336, "securityStatus": "Normal", "tick": 0, "tickAmount": 0, "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "Euro/USDollar Spot", "exchange": "q", "isTradable": true, "product": "Generic Wooden Bike"}}, "DJX   231215C00290000": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "extended": {"askPrice": 124.85, "askSize": 51771, "bidPrice": 124.85, "bidSize": 51771, "lastPrice": 124.85, "lastSize": 51771, "mark": 1.1246, "quoteTime": 1621368000400, "totalVolume": 12345, "tradeTime": 1621368000400}, "fundamental": {"declarationDate": "2021-04-28T00:00:00Z", "divAmount": 0.88, "divExDate": "2021-05-07T00:00:00Z", "divPayAmount": 0.22, "divPayDate": "2021-05-13T00:00:00Z", "divYield": 0.7, "eps": 4.45645, "fundLeverageFactor": -1, "nextDivExDate": "2021-02-12T00:00:00Z", "nextDivPayDate": "2021-02-12T00:00:00Z", "peRatio": 28.599}, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "askMICId": "XNYS", "askPrice": 124.63, "askSize": 700, "askTime": 1621376892336, "bidMICId": "XNYS", "bidPrice": 124.6, "bidSize": 300, "bidTime": 1621376892336, "closePrice": 126.27, "highPrice": 126.99, "lastMICId": "XNYS", "lastPrice": 122.3, "lastSize": 100, "mark": 52.93, "markChange": -0.01, "markPercentChange": -0.0189, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "quoteTime": 1621376892336, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304, "volatility": 0.0094}, "reference": {"cusip": "A23456789", "description": "Apple Inc. - Common Stock", "exchange": "q", "htbQuantity": 100, "htbRate": 4.5, "isHardToBorrow": false, "isShortable": false}, "regular": {"regularMarketLastPrice": 124.85, "regularMarketLastSize": 51771, "regularMarketNetChange": -1.42, "regularMarketPercentChange": -1.1246, "regularMarketTradeTime": 1621368000400}}, "TOITF": {"assetMainType": "EQUITY", "ssid": 68444487, "symbol": "TOITF", "realtime": true, "quoteType": "NBBO", "quote": {"52WeekHigh": 75.702, "52WeekLow": 45.3933, "askPrice": 75.978, "askSize": 10000, "askTime": 1644849000209, "bidPrice": 72.5951, "bidSize": 10000, "bidTime": 1644849000209, "closePrice": 92.7, "highPrice": 75.702, "lastPrice": 75.702, "lastSize": 100, "lowPrice": 72.5478, "mark": 75.702, "netChange": -16.998, "openPrice": 74.8977, "quoteTime": 1644854676927, "securityStatus": "Normal", "totalVolume": 4274, "tradeTime": 1644854585000, "volatility": 0}, "reference": {"cusip": "89072T102", "description": "TOPICUS COM INC", "exchange": "9", "exchangeName": "OTC Markets", "otcMarketTier": "PC"}, "regular": {"regularMarketLastPrice": 75.702, "regularMarketLastSize": 1, "regularMarketNetChange": -16.998, "regularMarketTradeTime": 1644854585000}}, "EATOF": {"assetMainType": "EQUITY", "assetSubType": "ETF", "ssid": 43253301, "symbol": "EATOF", "realtime": true, "quoteType": "NBBO", "quote": {"52WeekHigh": 47.1993, "52WeekLow": 24.2835, "askPrice": 33.1512, "askSize": 400000, "askTime": 1644849000044, "bidPrice": 33.0487, "bidSize": 250000, "bidTime": 1644849000044, "closePrice": 40.198, "highPrice": 33.1196, "lastPrice": 33.1196, "lastSize": 200, "lowPrice": 32.82, "mark": 33.1196, "netChange": -7.0784, "openPrice": 32.82, "quoteTime": 1644854660496, "securityStatus": "Normal", "totalVolume": 1017, "tradeTime": 1644850274000, "volatility": 0}, "reference": {"cusip": "30052J102", "description": "EVOLVE AUTMBL INVTN INDX ETF", "exchange": "9", "exchangeName": "OTC Markets", "otcMarketTier": "EM"}, "regular": {"regularMarketLastPrice": 33.1196, "regularMarketLastSize": 2, "regularMarketNetChange": -7.0784, "regularMarketTradeTime": 1644850274000}}, "CNSWF": {"assetMainType": "EQUITY", "ssid": 807850646, "symbol": "CNSWF", "realtime": true, "quoteType": "NBBO", "quote": {"52WeekHigh": 1709.738, "52WeekLow": 904.0901, "askPrice": 1693.4699, "askSize": 30000, "askTime": 1644849000567, "bidPrice": 1688.4547, "bidSize": 20000, "bidTime": 1644849000567, "closePrice": 1856.4626, "highPrice": 1709.738, "lastPrice": 1693.4541, "lastSize": 100, "lowPrice": 1680.1511, "mark": 1693.4541, "netChange": -163.0084, "openPrice": 1682.0121, "quoteTime": 1644854655233, "securityStatus": "Normal", "totalVolume": 13901, "tradeTime": 1644854560000, "volatility": 0}, "reference": {"cusip": "21037X100", "description": "Constellation Softwr", "exchange": "9", "exchangeName": "OTC Markets", "otcMarketTier": "PC"}, "regular": {"regularMarketLastPrice": 1693.4541, "regularMarketLastSize": 1, "regularMarketNetChange": -163.0084, "regularMarketTradeTime": 1644854560000}}, "MVEN": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "extended": {"askPrice": 124.85, "askSize": 51771, "bidPrice": 124.85, "bidSize": 51771, "lastPrice": 124.85, "lastSize": 51771, "mark": 1.1246, "quoteTime": 1621368000400, "totalVolume": 12345, "tradeTime": 1621368000400}, "fundamental": {"declarationDate": "2021-04-28T00:00:00Z", "divAmount": 0.88, "divExDate": "2021-05-07T00:00:00Z", "divPayAmount": 0.22, "divPayDate": "2021-05-13T00:00:00Z", "divYield": 0.7, "eps": 4.45645, "fundLeverageFactor": -1, "nextDivExDate": "2021-02-12T00:00:00Z", "nextDivPayDate": "2021-02-12T00:00:00Z", "peRatio": 28.599}, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "askMICId": "XNYS", "askPrice": 124.63, "askSize": 700, "askTime": 1621376892336, "bidMICId": "XNYS", "bidPrice": 124.6, "bidSize": 300, "bidTime": 1621376892336, "closePrice": 126.27, "highPrice": 126.99, "lastMICId": "XNYS", "lastPrice": 122.3, "lastSize": 100, "mark": 52.93, "markChange": -0.01, "markPercentChange": -0.0189, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "quoteTime": 1621376892336, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304, "volatility": 0.0094}, "reference": {"cusip": "A23456789", "description": "Apple Inc. - Common Stock", "exchange": "q", "htbQuantity": 100, "htbRate": 4.5, "isHardToBorrow": false, "isShortable": false}, "regular": {"regularMarketLastPrice": 124.85, "regularMarketLastSize": 51771, "regularMarketNetChange": -1.42, "regularMarketPercentChange": -1.1246, "regularMarketTradeTime": 1621368000400}}, "SOBS": {"assetMainType": "EQUITY", "ssid": 561081427, "symbol": "SOBS", "realtime": true, "quoteType": "NBBO", "fundamental": {"avg10DaysVolume": 1296, "avg1YearVolume": 0, "declarationDate": "2021-09-21T05:00:00Z", "divAmount": 1.48, "divExDate": "2021-09-30T05:00:00Z", "divFreq": 4, "divPayAmount": 1.47, "divPayDate": "2021-10-29T05:00:00Z", "divYield": 3.869, "eps": 0, "fundLeverageFactor": 0, "nextDivExDate": "2022-01-31T06:00:00Z", "nextDivPayDate": "2022-01-31T06:00:00Z", "peRatio": 0}, "quote": {"52WeekHigh": 43, "52WeekLow": 30.28, "askPrice": 45, "askSize": 200, "askTime": 0, "bidPrice": 39, "bidSize": 100, "bidTime": 0, "closePrice": 38.219, "highPrice": 0, "lastPrice": 38.219, "lastSize": 0, "lowPrice": 0, "mark": 38.219, "markChange": 0, "markPercentChange": 0, "netChange": 0, "netPercentChange": 0, "openPrice": 0, "quoteTime": 1644613200189, "securityStatus": "Normal", "totalVolume": 0, "tradeTime": 0, "volatility": 0}, "reference": {"cusip": "83441Q105", "description": "Solvay Bank Corp Sol", "exchange": "9", "exchangeName": "OTC Markets", "otcMarketTier": "PC"}, "regular": {"regularMarketLastPrice": 38.219, "regularMarketLastSize": 0, "regularMarketNetChange": 0, "regularMarketPercentChange": 0, "regularMarketTradeTime": 0}}, "/ESZ21": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "closePrice": 126.27, "highPrice": 126.99, "lastPrice": 122.3, "lowPrice": 52.74, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "DOW JONES 30 INDUSTRIALS", "exchange": "q"}}, "EUR/USD": {"assetMainType": "FOREX", "ssid": 1, "symbol": "EUR/USD", "realtime": true, "quote": {"52WeekHigh": 1.135, "52WeekLow": 1.1331, "askPrice": 1.13456, "askSize": 1000000, "bidPrice": 1.13434, "bidSize": 1000000, "closePrice": 1.13191, "highPrice": 1.135, "lastPrice": 1.13445, "lastSize": 0, "lowPrice": 1.1331, "mark": 1.13445, "netChange": 0.00254, "netPercentChange": 0, "openPrice": 1.13324, "quoteTime": 1637236739892, "securityStatus": "Unknown", "tick": 0, "tickAmount": 0, "totalVolume": 0, "tradeTime": 1637236739892}, "reference": {"description": "Euro/USDollar Spot", "exchange": "T", "exchangeName": "GFT", "isTradable": false, "marketMaker": "", "product": "", "tradingHours": ""}}}
+  getQuote:
+    speakeasy-default-get-quote:
+      parameters:
+        path:
+          symbol_id: "TSLA"
+        query:
+          fields: "quote,reference"
+      responses:
+        "200":
+          application/json: {"key": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "closePrice": 126.27, "highPrice": 126.99, "lastPrice": 122.3, "lowPrice": 52.74, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "securityStatus": "Normal", "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "DOW JONES 30 INDUSTRIALS", "exchange": "q"}}}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+    SingleCriteriaSearch:
+      parameters:
+        path:
+          symbol_id: "TSLA"
+        query:
+          fields: "quote,reference"
+      responses:
+        "200":
+          application/json: {"symbol": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"askMICId": "XNYS", "askPrice": 124.63, "askSize": 700, "bidMICId": "XNYS", "bidPrice": 124.6, "bidSize": 300, "closePrice": 126.27, "highPrice": 126.99, "lastMICId": "XNYS", "lastPrice": 122.3, "lastSize": 100, "lowPrice": 52.74, "mark": 52.93, "markChange": -0.04, "netChange": -0.04, "netPercentChange": -0.0756, "openInterest": 317, "openPrice": 52.8, "quoteTime": 1621376892336, "securityStatus": "Normal", "settlemetPrice": 52.8, "tick": 0, "tickAmount": 0, "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "AMZN Aug 20 2021 2300 Put", "exchange": "q", "multiplier": 100, "strikePrice": 2300, "underlying": "AMZN Aug 20 2021 2300 Put"}}, "empty": {}, "previousClose": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"askMICId": "XNYS", "askPrice": 4083.25, "askSize": 36, "askTime": 1621376892336, "bidMICId": "XNYS", "bidPrice": 4083, "bidSize": 18, "bidTime": 1621376892336, "closePrice": 4123, "futurePercentChange": -0.0756, "highPrice": 4123, "lastMICId": "XNYS", "lastPrice": 4083, "lastSize": 7, "lowPrice": 4075.5, "mark": 4083, "netChange": -40, "openInterest": 2517139, "openPrice": 4114, "quoteTime": 1621427004585, "quotedInSession": false, "securityStatus": "Normal", "settleTime": 1621376892336, "tick": 0.25, "tickAmount": 12.5, "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "E-mini S&P 500 Index Futures,Jun-2021,ETH", "exchange": "q", "futureActiveSymbol": "/ESM21", "futureExpirationDate": 1623988800000, "futureIsActive": true, "futureMultiplier": 50, "futurePriceFormat": "D,D", "futureSettlementPrice": 4123, "futureTradingHours": "GLBX(de=1640;0=-1700151515301600;1=r-17001515r15301600d-15551640;7=d-16401555)", "product": "/ES"}}, "previousCloseDate": {"ssid": 1234567890, "symbol": "AAPL", "realtime": true, "quote": {"52WeekHigh": 145.09, "52WeekLow": 77.581, "askPrice": 124.63, "askSize": 700, "bidPrice": 124.6, "bidSize": 300, "closePrice": 126.27, "highPrice": 126.99, "lastPrice": 122.3, "lastSize": 100, "lowPrice": 52.74, "mark": 52.93, "netChange": -0.04, "netPercentChange": -0.0756, "openPrice": 52.8, "quoteTime": 1621376892336, "securityStatus": "Normal", "tick": 0, "tickAmount": 0, "totalVolume": 20171188, "tradeTime": 1621376731304}, "reference": {"description": "Euro/USDollar Spot", "exchange": "q", "isTradable": true, "product": "Rustic Plastic Shirt"}}, "candles": {}}
+  getChain:
+    speakeasy-default-get-chain:
+      parameters:
+        query:
+          symbol: "AAPL"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+  getExpirationChain:
+    speakeasy-default-get-expiration-chain:
+      parameters:
+        query:
+          symbol: "AAPL"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+    GetExpirationChain:
+      parameters:
+        query:
+          symbol: "AAPL"
+      responses:
+        "200":
+          application/json: {"expirationList": [{"daysToExpiration": 2, "expirationType": "W", "standard": true}, {"daysToExpiration": 9, "expirationType": "W", "standard": true}, {"daysToExpiration": 16, "expirationType": "S", "standard": true}, {"daysToExpiration": 23, "expirationType": "W", "standard": true}, {"daysToExpiration": 30, "expirationType": "W", "standard": true}, {"daysToExpiration": 37, "expirationType": "W", "standard": true}, {"daysToExpiration": 44, "expirationType": "S", "standard": true}, {"daysToExpiration": 72, "expirationType": "S", "standard": true}, {"daysToExpiration": 99, "expirationType": "S", "standard": true}, {"daysToExpiration": 135, "expirationType": "S", "standard": true}, {"daysToExpiration": 163, "expirationType": "S", "standard": true}, {"daysToExpiration": 191, "expirationType": "S", "standard": true}, {"daysToExpiration": 254, "expirationType": "S", "standard": true}, {"daysToExpiration": 380, "expirationType": "S", "standard": true}, {"daysToExpiration": 436, "expirationType": "S", "standard": true}, {"daysToExpiration": 527, "expirationType": "S", "standard": true}, {"daysToExpiration": 618, "expirationType": "S", "standard": true}, {"daysToExpiration": 744, "expirationType": "S", "standard": true}]}
+  getPriceHistory:
+    speakeasy-default-get-price-history:
+      parameters:
+        query:
+          symbol: "AAPL"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+    SingleSymbolCriteriaSearch:
+      parameters:
+        query:
+          symbol: "AAPL"
+      responses:
+        "200":
+          application/json: {"candles": [{"close": 175.04, "datetime": 1639137600000, "high": 175.15, "low": 175.01, "open": 175.01, "volume": 10719}, {"close": 175.05, "datetime": 1639137660000, "high": 175.09, "low": 175.05, "open": 175.08, "volume": 500}, {"close": 176.25, "datetime": 1640307300000, "high": 176.27, "low": 176.22, "open": 176.22, "volume": 3395}, {"close": 176.26, "datetime": 1640307360000, "high": 176.27, "low": 176.26, "open": 176.26, "volume": 2174}, {"close": 176.3, "datetime": 1640307420000, "high": 176.31, "low": 176.26, "open": 176.26, "volume": 15401}, {"close": 176.3, "datetime": 1640307480000, "high": 176.3, "low": 176.3, "open": 176.3, "volume": 1700}, {"close": 176.32, "datetime": 1640307540000, "high": 176.5, "low": 176.3, "open": 176.3, "volume": 5941}], "empty": false, "previousClose": 174.56, "previousCloseDate": 1639029600000, "symbol": "AAPL"}
+  getMovers:
+    speakeasy-default-get-movers:
+      parameters:
+        path:
+          symbol_id: "$DJI"
+        query:
+          sort: "VOLUME"
+          frequency: 0
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+    SearchMoversByIndexSymbol:
+      parameters:
+        path:
+          symbol_id: "$DJI"
+        query:
+          sort: "VOLUME"
+          frequency: 0
+      responses:
+        "200":
+          application/json: {"screeners": [{"change": 10, "description": "Dow jones", "direction": "up", "last": 100, "symbol": "$DJI", "totalVolume": 100}, {"change": 10, "description": "Dow jones", "direction": "up", "last": 100, "symbol": "$DJI", "totalVolume": 100}, {"change": 10, "description": "Dow jones", "direction": "up", "last": 100, "symbol": "$DJI", "totalVolume": 100}]}
+  getMarketHours:
+    GetMarketHours:
+      parameters:
+        query:
+          markets: []
+      responses:
+        "200":
+          application/json: {"equity": {"EQ": {"date": "2022-04-14", "marketType": "EQUITY", "product": "EQ", "productName": "equity", "isOpen": true, "sessionHours": {"preMarket": [{"start": "2022-04-14T07:00:00-04:00", "end": "2022-04-14T09:30:00-04:00"}], "regularMarket": [{"start": "2022-04-14T09:30:00-04:00", "end": "2022-04-14T16:00:00-04:00"}], "postMarket": [{"start": "2022-04-14T16:00:00-04:00", "end": "2022-04-14T20:00:00-04:00"}]}}}, "option": {"EQO": {"date": "2022-04-14", "marketType": "OPTION", "product": "EQO", "productName": "equity option", "isOpen": true, "sessionHours": {"regularMarket": [{"start": "2022-04-14T09:30:00-04:00", "end": "2022-04-14T16:00:00-04:00"}]}}, "IND": {"date": "2022-04-14", "marketType": "OPTION", "product": "IND", "productName": "index option", "isOpen": true, "sessionHours": {"regularMarket": [{"start": "2022-04-14T09:30:00-04:00", "end": "2022-04-14T16:15:00-04:00"}]}}}}
+    speakeasy-default-get-market-hours:
+      parameters:
+        query:
+          markets: []
+      responses:
+        "200":
+          application/json: {"key": {"key": {}}, "key1": {}, "key2": {"key": {}}}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+  getMarketHour:
+    GetMarketHour:
+      parameters:
+        path:
+          market_id: "forex"
+      responses:
+        "200":
+          application/json: {"equity": {"EQ": {"date": "2022-04-14", "marketType": "EQUITY", "exchange": "NULL", "category": "NULL", "product": "EQ", "productName": "equity", "isOpen": true, "sessionHours": {"preMarket": [{"start": "2022-04-14T07:00:00-04:00", "end": "2022-04-14T09:30:00-04:00"}], "regularMarket": [{"start": "2022-04-14T09:30:00-04:00", "end": "2022-04-14T16:00:00-04:00"}], "postMarket": [{"start": "2022-04-14T16:00:00-04:00", "end": "2022-04-14T20:00:00-04:00"}]}}}}
+    speakeasy-default-get-market-hour:
+      parameters:
+        path:
+          market_id: "future"
+      responses:
+        "200":
+          application/json: {"key": {}, "key1": {"key": {}}, "key2": {}}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+  getInstruments:
+    GetInstruments:
+      parameters:
+        query:
+          symbol: "<value>"
+          projection: "symbol-regex"
+      responses:
+        "200":
+          application/json: {"instruments": [{"cusip": "037833100", "symbol": "AAPL", "description": "Apple Inc", "exchange": "NASDAQ", "assetType": "EQUITY"}, {"cusip": "060505104", "symbol": "BAC", "description": "Bank Of America Corp", "exchange": "NYSE", "assetType": "EQUITY"}]}
+    speakeasy-default-get-instruments:
+      parameters:
+        query:
+          symbol: "<value>"
+          projection: "desc-regex"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+  getInstrumentsByCusip:
+    GetInstrumentByCusip:
+      parameters:
+        path:
+          cusip_id: "<id>"
+      responses:
+        "200":
+          application/json: {"cusip": "037833100", "symbol": "AAPL", "description": "Apple Inc", "exchange": "NASDAQ", "assetType": "EQUITY"}
+    speakeasy-default-get-instruments-by-cusip:
+      parameters:
+        path:
+          cusip_id: "<id>"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+        "500":
+          application/json: {"errors": [{"id": "9821320c-8500-4edf-bd46-a9299c13d2e0", "status": "400", "title": "Missing header", "detail": "Search combination should not exceed 500.", "source": {"pointer": ["/data/attributes/symbols", "/data/attributes/cusips", "/data/attributes/ssids"], "parameter": "fields", "header": "Schwab-Client-CorrelId"}}]}
+examplesVersion: 1.0.2

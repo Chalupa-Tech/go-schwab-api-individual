@@ -67,7 +67,6 @@ func (s *OptionExpirationChain) GetExpirationChain(ctx context.Context, symbol s
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getExpirationChain",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

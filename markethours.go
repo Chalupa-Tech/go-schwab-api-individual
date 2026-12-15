@@ -69,7 +69,6 @@ func (s *MarketHours) GetMarketHours(ctx context.Context, markets []components.Q
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getMarketHours",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -341,7 +340,6 @@ func (s *MarketHours) GetMarketHour(ctx context.Context, marketID components.Pat
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getMarketHour",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

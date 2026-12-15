@@ -61,7 +61,6 @@ func (s *Transactions) GetTransactionsByPathParam(ctx context.Context, request o
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getTransactionsByPathParam",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -339,7 +338,6 @@ func (s *Transactions) GetTransactionsByID(ctx context.Context, accountNumber st
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getTransactionsById",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

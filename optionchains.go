@@ -63,7 +63,6 @@ func (s *OptionChains) GetChain(ctx context.Context, request operations.GetChain
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getChain",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

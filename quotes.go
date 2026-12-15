@@ -68,7 +68,6 @@ func (s *Quotes) GetQuotes(ctx context.Context, symbols *string, fields *string,
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getQuotes",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 
@@ -339,7 +338,6 @@ func (s *Quotes) GetQuote(ctx context.Context, symbolID string, fields *string, 
 		BaseURL:          baseURL,
 		Context:          ctx,
 		OperationID:      "getQuote",
-		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
 

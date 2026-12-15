@@ -1,6 +1,8 @@
 # .gitignore
 .DS_Store
-.speakeasy/
+.speakeasy/*
+!.speakeasy/gen.yaml
+!.speakeasy/gen.lock
 **/.speakeasy/temp/
 **/.speakeasy/logs/
 .speakeasy/reports

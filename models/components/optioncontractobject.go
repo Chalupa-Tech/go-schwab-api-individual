@@ -33,12 +33,13 @@ type OptionContractObject struct {
 	Symbol                 *string                      `json:"symbol,omitzero"`
 	Description            *string                      `json:"description,omitzero"`
 	ExchangeName           *string                      `json:"exchangeName,omitzero"`
-	BidPrice               *float64                     `json:"bidPrice,omitzero"`
-	AskPrice               *float64                     `json:"askPrice,omitzero"`
-	LastPrice              *float64                     `json:"lastPrice,omitzero"`
-	MarkPrice              *float64                     `json:"markPrice,omitzero"`
+	Bid                    *float64                     `json:"bid,omitzero"`
+	Ask                    *float64                     `json:"ask,omitzero"`
+	Last                   *float64                     `json:"last,omitzero"`
+	Mark                   *float64                     `json:"mark,omitzero"`
 	BidSize                *int                         `json:"bidSize,omitzero"`
 	AskSize                *int                         `json:"askSize,omitzero"`
+	BidAskSize             *string                      `json:"bidAskSize,omitzero"`
 	LastSize               *int                         `json:"lastSize,omitzero"`
 	HighPrice              *float64                     `json:"highPrice,omitzero"`
 	LowPrice               *float64                     `json:"lowPrice,omitzero"`
@@ -46,8 +47,8 @@ type OptionContractObject struct {
 	ClosePrice             *float64                     `json:"closePrice,omitzero"`
 	TotalVolume            *int                         `json:"totalVolume,omitzero"`
 	TradeDate              *float64                     `json:"tradeDate,omitzero"`
-	QuoteTimeInLong        *int                         `json:"quoteTimeInLong,omitzero"`
-	TradeTimeInLong        *int                         `json:"tradeTimeInLong,omitzero"`
+	QuoteTimeInLong        *int64                       `json:"quoteTimeInLong,omitzero"`
+	TradeTimeInLong        *int64                       `json:"tradeTimeInLong,omitzero"`
 	NetChange              *float64                     `json:"netChange,omitzero"`
 	Volatility             *float64                     `json:"volatility,omitzero"`
 	Delta                  *float64                     `json:"delta,omitzero"`
@@ -57,11 +58,11 @@ type OptionContractObject struct {
 	Rho                    *float64                     `json:"rho,omitzero"`
 	TimeValue              *float64                     `json:"timeValue,omitzero"`
 	OpenInterest           *float64                     `json:"openInterest,omitzero"`
-	IsInTheMoney           *bool                        `json:"isInTheMoney,omitzero"`
+	InTheMoney             *bool                        `json:"inTheMoney,omitzero"`
 	TheoreticalOptionValue *float64                     `json:"theoreticalOptionValue,omitzero"`
 	TheoreticalVolatility  *float64                     `json:"theoreticalVolatility,omitzero"`
-	IsMini                 *bool                        `json:"isMini,omitzero"`
-	IsNonStandard          *bool                        `json:"isNonStandard,omitzero"`
+	Mini                   *bool                        `json:"mini,omitzero"`
+	NonStandard            *bool                        `json:"nonStandard,omitzero"`
 	OptionDeliverablesList []OptionDeliverables         `json:"optionDeliverablesList,omitzero"`
 	StrikePrice            *float64                     `json:"strikePrice,omitzero"`
 	ExpirationDate         *string                      `json:"expirationDate,omitzero"`
@@ -77,9 +78,15 @@ type OptionContractObject struct {
 	PercentChange     *float64        `json:"percentChange,omitzero"`
 	MarkChange        *float64        `json:"markChange,omitzero"`
 	MarkPercentChange *float64        `json:"markPercentChange,omitzero"`
-	IsPennyPilot      *bool           `json:"isPennyPilot,omitzero"`
+	PennyPilot        *bool           `json:"pennyPilot,omitzero"`
 	IntrinsicValue    *float64        `json:"intrinsicValue,omitzero"`
+	ExtrinsicValue    *float64        `json:"extrinsicValue,omitzero"`
 	OptionRoot        *string         `json:"optionRoot,omitzero"`
+	ExerciseType      *string         `json:"exerciseType,omitzero"`
+	High52Week        *float64        `json:"high52Week,omitzero"`
+	Low52Week         *float64        `json:"low52Week,omitzero"`
+	BreakEven         *float64        `json:"breakEven,omitzero"`
+	Ssid              *int64          `json:"ssid,omitzero"`
 }
 
 func (o OptionContractObject) MarshalJSON() ([]byte, error) {
@@ -121,32 +128,32 @@ func (o *OptionContractObject) GetExchangeName() *string {
 	return o.ExchangeName
 }
 
-func (o *OptionContractObject) GetBidPrice() *float64 {
+func (o *OptionContractObject) GetBid() *float64 {
 	if o == nil {
 		return nil
 	}
-	return o.BidPrice
+	return o.Bid
 }
 
-func (o *OptionContractObject) GetAskPrice() *float64 {
+func (o *OptionContractObject) GetAsk() *float64 {
 	if o == nil {
 		return nil
 	}
-	return o.AskPrice
+	return o.Ask
 }
 
-func (o *OptionContractObject) GetLastPrice() *float64 {
+func (o *OptionContractObject) GetLast() *float64 {
 	if o == nil {
 		return nil
 	}
-	return o.LastPrice
+	return o.Last
 }
 
-func (o *OptionContractObject) GetMarkPrice() *float64 {
+func (o *OptionContractObject) GetMark() *float64 {
 	if o == nil {
 		return nil
 	}
-	return o.MarkPrice
+	return o.Mark
 }
 
 func (o *OptionContractObject) GetBidSize() *int {
@@ -161,6 +168,13 @@ func (o *OptionContractObject) GetAskSize() *int {
 		return nil
 	}
 	return o.AskSize
+}
+
+func (o *OptionContractObject) GetBidAskSize() *string {
+	if o == nil {
+		return nil
+	}
+	return o.BidAskSize
 }
 
 func (o *OptionContractObject) GetLastSize() *int {
@@ -212,14 +226,14 @@ func (o *OptionContractObject) GetTradeDate() *float64 {
 	return o.TradeDate
 }
 
-func (o *OptionContractObject) GetQuoteTimeInLong() *int {
+func (o *OptionContractObject) GetQuoteTimeInLong() *int64 {
 	if o == nil {
 		return nil
 	}
 	return o.QuoteTimeInLong
 }
 
-func (o *OptionContractObject) GetTradeTimeInLong() *int {
+func (o *OptionContractObject) GetTradeTimeInLong() *int64 {
 	if o == nil {
 		return nil
 	}
@@ -289,11 +303,11 @@ func (o *OptionContractObject) GetOpenInterest() *float64 {
 	return o.OpenInterest
 }
 
-func (o *OptionContractObject) GetIsInTheMoney() *bool {
+func (o *OptionContractObject) GetInTheMoney() *bool {
 	if o == nil {
 		return nil
 	}
-	return o.IsInTheMoney
+	return o.InTheMoney
 }
 
 func (o *OptionContractObject) GetTheoreticalOptionValue() *float64 {
@@ -310,18 +324,18 @@ func (o *OptionContractObject) GetTheoreticalVolatility() *float64 {
 	return o.TheoreticalVolatility
 }
 
-func (o *OptionContractObject) GetIsMini() *bool {
+func (o *OptionContractObject) GetMini() *bool {
 	if o == nil {
 		return nil
 	}
-	return o.IsMini
+	return o.Mini
 }
 
-func (o *OptionContractObject) GetIsNonStandard() *bool {
+func (o *OptionContractObject) GetNonStandard() *bool {
 	if o == nil {
 		return nil
 	}
-	return o.IsNonStandard
+	return o.NonStandard
 }
 
 func (o *OptionContractObject) GetOptionDeliverablesList() []OptionDeliverables {
@@ -415,11 +429,11 @@ func (o *OptionContractObject) GetMarkPercentChange() *float64 {
 	return o.MarkPercentChange
 }
 
-func (o *OptionContractObject) GetIsPennyPilot() *bool {
+func (o *OptionContractObject) GetPennyPilot() *bool {
 	if o == nil {
 		return nil
 	}
-	return o.IsPennyPilot
+	return o.PennyPilot
 }
 
 func (o *OptionContractObject) GetIntrinsicValue() *float64 {
@@ -429,9 +443,51 @@ func (o *OptionContractObject) GetIntrinsicValue() *float64 {
 	return o.IntrinsicValue
 }
 
+func (o *OptionContractObject) GetExtrinsicValue() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.ExtrinsicValue
+}
+
 func (o *OptionContractObject) GetOptionRoot() *string {
 	if o == nil {
 		return nil
 	}
 	return o.OptionRoot
+}
+
+func (o *OptionContractObject) GetExerciseType() *string {
+	if o == nil {
+		return nil
+	}
+	return o.ExerciseType
+}
+
+func (o *OptionContractObject) GetHigh52Week() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.High52Week
+}
+
+func (o *OptionContractObject) GetLow52Week() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.Low52Week
+}
+
+func (o *OptionContractObject) GetBreakEven() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.BreakEven
+}
+
+func (o *OptionContractObject) GetSsid() *int64 {
+	if o == nil {
+		return nil
+	}
+	return o.Ssid
 }

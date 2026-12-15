@@ -8,15 +8,15 @@ Speakeasy-generated Go SDK for the Charles Schwab Trader API. Provides type-safe
 
 ## Regeneration
 
-The SDK is generated from OpenAPI specs using Speakeasy:
+Always regenerate with the script; never run `speakeasy generate` against the checkout yourself:
 
 ```bash
-# Specs are in docs/
-# - docs/account-access.openapispec.json
-# - docs/market-data.openapispec.json
-# Config: .speakeasy/gen.yaml
-speakeasy generate sdk -s docs/account-access.openapispec.json -o . -l go
+scripts/generate.sh   # needs a clean tree and a Speakeasy login (speakeasy auth login)
 ```
+
+It merges `docs/account-access.openapispec.json` and `docs/market-data.openapispec.json`, applies `openapi-overlay.yaml`, generates with `.speakeasy/gen.yaml` (Speakeasy pinned at 1.696.0) into a copy, puts back the `initHooks(h)` call the generator leaves out on this Speakeasy plan, runs the full test suite there, and only then copies the result over the checkout.
+To change a type, add an overlay action; `docs/OVERLAY_STRATEGY.md` has the patch catalogue and the workflow.
+`liveshape_test.go` serves recorded live responses (`testdata/live`) to the public operations and fails on any field the SDK drops, invents or retypes beyond each body's listed gaps.
 
 ## Authentication Model
 
