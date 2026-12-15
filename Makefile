@@ -9,7 +9,8 @@ build:
 
 test:
 	@echo "Running tests..."
-	go test -v -race ./...
+	# No inherited GOFLAGS (a -run=^$ would pass with nothing run), never cached.
+	GOFLAGS= go test -count=1 -v -race ./...
 
 lint:
 	@echo "Linting..."
