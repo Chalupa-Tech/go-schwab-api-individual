@@ -289,7 +289,7 @@ func TestOptionContractKeepsBidAndAsk(t *testing.T) {
 	if err := json.Unmarshal(body, &raw); err != nil {
 		t.Fatal(err)
 	}
-	n := 0
+	seen := map[string]int{}
 	check := func(side string, live map[string]map[string][]map[string]any, sdk map[string]map[string]components.OptionContract) {
 		for exp, strikes := range live {
 			for strike, contracts := range strikes {
@@ -308,7 +308,7 @@ func TestOptionContractKeepsBidAndAsk(t *testing.T) {
 						if !ok {
 							continue
 						}
-						n++
+						seen[side+" "+field]++
 						if v == nil || *v != want {
 							t.Errorf("%s %s %s: %s = %v, live %v", side, exp, strike, field, v, want)
 						}
@@ -319,8 +319,14 @@ func TestOptionContractKeepsBidAndAsk(t *testing.T) {
 	}
 	check("call", raw.Call, chain.CallExpDateMap)
 	check("put", raw.Put, chain.PutExpDateMap)
-	if n == 0 {
-		t.Fatal("the fixture holds no contract price; the test checked nothing")
+	// Every field on both sides was compared at least once, so no check can
+	// pass by never running.
+	for _, side := range []string{"call", "put"} {
+		for _, field := range []string{"bid", "ask", "last", "mark"} {
+			if seen[side+" "+field] == 0 {
+				t.Errorf("no %s contract in the fixture carries %s; that check ran on nothing", side, field)
+			}
+		}
 	}
 	if chain.IsChainTruncated == nil || chain.NumberOfContracts == nil {
 		t.Errorf("chain-level isChainTruncated and numberOfContracts not decoded")
