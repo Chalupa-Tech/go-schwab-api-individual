@@ -108,8 +108,15 @@ speakeasy overlay apply -s "$work/merged.yaml" -o "$tree/openapi-overlay.yaml" >
 	unformatted="$(gofmt -l . | grep -v '^vendor/' || true)"
 	[[ -z "$unformatted" ]] || { echo "gofmt reports: $unformatted" >&2; exit 1; }
 	go mod tidy
-	go build ./...
-	go test ./...
+	# The gate must not be bent by the caller's environment: GOFLAGS such as
+	# -run=^$ would make go test pass while running nothing. Build and test
+	# with no inherited flags, uncached, and require the tests that guard the
+	# data and the hook to report a pass by name.
+	GOFLAGS= GOENV=off go build ./...
+	GOFLAGS= GOENV=off go test -count=1 -v ./... >"$work/test.log" 2>&1 || { tail -n 40 "$work/test.log" >&2; exit 1; }
+	for name in TestLiveResponsesSurviveTheSDK TestOptionContractKeepsBidAndAsk TestOptionContractSingleObjectShape TestPublicOperationBoundsTheBody TestNewRegistersBodyLimit; do
+		grep -q -- "^--- PASS: $name " "$work/test.log" || { echo "$name did not report a pass; nothing copied back" >&2; exit 1; }
+	done
 )
 
 # The copy holds the checkout plus the generator's changes: mirror it back,
