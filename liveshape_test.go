@@ -10,6 +10,12 @@ package schwab_test
 // Schwab (session 458's probe, 2026-12-13). Account responses are not
 // recorded here: they would carry account data.
 //
+// Paths are exact: a key that is not a field name (a date, a strike, a
+// symbol) is written in brackets, so a loss on one symbol is not hidden by a
+// known gap on another. Array elements are written [] and compared one by
+// one. Numbers are compared exactly as decimals, so 1.7968824E12 equals
+// 1796882400000 and two distinct large integers never compare equal.
+//
 // Known differences are listed per body in `known`. A fix to the overlay
 // that closes one makes the test fail until the entry is removed, so the list
 // is always the SDK's current gap, never a stale one.
@@ -18,11 +24,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"math"
+	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -51,24 +58,56 @@ var liveBodies = []struct {
 		"dropped expirationList[].expirationDate",
 	}},
 	{"quotes-every-asset-type.json", roundTrip[map[string]components.QuoteResponseObject], []string{
-		"dropped *.fundamental.lastEarningsDate",
-		"dropped *.fundamental.sharesOutstanding",
-		"dropped *.quote.lastPrice",
-		"dropped *.quote.postMarketChange",
-		"dropped *.quote.postMarketPercentChange",
-		"dropped *.reference.ethOptionEligible",
-		"dropped *.reference.hasBinaryOptions",
-		"dropped *.reference.optionable",
-		"dropped *.reference.underlyingAssetType",
-		"dropped *.regular",
+		"dropped [\"$DJI\"].reference.ethOptionEligible",
+		"dropped [\"$DJI\"].reference.hasBinaryOptions",
+		"dropped [\"$DJI\"].reference.optionable",
+		"dropped [\"$SPX\"].reference.ethOptionEligible",
+		"dropped [\"$SPX\"].reference.hasBinaryOptions",
+		"dropped [\"$SPX\"].reference.optionable",
+		"dropped [\"AAPL\"].fundamental.lastEarningsDate",
+		"dropped [\"AAPL\"].fundamental.sharesOutstanding",
+		"dropped [\"AAPL\"].quote.postMarketChange",
+		"dropped [\"AAPL\"].quote.postMarketPercentChange",
+		"dropped [\"AAPL\"].reference.ethOptionEligible",
+		"dropped [\"AAPL\"].reference.optionable",
+		"dropped [\"BRK/B\"].fundamental.lastEarningsDate",
+		"dropped [\"BRK/B\"].fundamental.sharesOutstanding",
+		"dropped [\"BRK/B\"].quote.postMarketChange",
+		"dropped [\"BRK/B\"].quote.postMarketPercentChange",
+		"dropped [\"BRK/B\"].reference.ethOptionEligible",
+		"dropped [\"BRK/B\"].reference.optionable",
+		"dropped [\"KO\"].fundamental.lastEarningsDate",
+		"dropped [\"KO\"].fundamental.sharesOutstanding",
+		"dropped [\"KO\"].quote.postMarketChange",
+		"dropped [\"KO\"].quote.postMarketPercentChange",
+		"dropped [\"KO\"].reference.ethOptionEligible",
+		"dropped [\"KO\"].reference.optionable",
+		"dropped [\"SPY   261214C00707000\"].quote.postMarketChange",
+		"dropped [\"SPY   261214C00707000\"].quote.postMarketPercentChange",
+		"dropped [\"SPY   261214C00707000\"].reference.underlyingAssetType",
+		"dropped [\"SPY   261214C00707000\"].regular",
+		"dropped [\"SPY\"].fundamental.lastEarningsDate",
+		"dropped [\"SPY\"].fundamental.sharesOutstanding",
+		"dropped [\"SPY\"].quote.postMarketChange",
+		"dropped [\"SPY\"].quote.postMarketPercentChange",
+		"dropped [\"SPY\"].reference.ethOptionEligible",
+		"dropped [\"SPY\"].reference.optionable",
+		"dropped [\"TSLA\"].fundamental.lastEarningsDate",
+		"dropped [\"TSLA\"].fundamental.sharesOutstanding",
+		"dropped [\"TSLA\"].quote.postMarketChange",
+		"dropped [\"TSLA\"].quote.postMarketPercentChange",
+		"dropped [\"TSLA\"].reference.ethOptionEligible",
+		"dropped [\"TSLA\"].reference.optionable",
+		"dropped [\"VFIAX\"].fundamental.lastEarningsDate",
+		"dropped [\"VFIAX\"].quote.lastPrice",
 	}},
 	{"quote-single-aapl.json", roundTrip[map[string]components.QuoteResponseObject], []string{
-		"dropped *.fundamental.lastEarningsDate",
-		"dropped *.fundamental.sharesOutstanding",
-		"dropped *.quote.postMarketChange",
-		"dropped *.quote.postMarketPercentChange",
-		"dropped *.reference.ethOptionEligible",
-		"dropped *.reference.optionable",
+		"dropped [\"AAPL\"].fundamental.lastEarningsDate",
+		"dropped [\"AAPL\"].fundamental.sharesOutstanding",
+		"dropped [\"AAPL\"].quote.postMarketChange",
+		"dropped [\"AAPL\"].quote.postMarketPercentChange",
+		"dropped [\"AAPL\"].reference.ethOptionEligible",
+		"dropped [\"AAPL\"].reference.optionable",
 	}},
 	{"pricehistory-spy-daily.json", roundTrip[components.CandleList], nil},
 	{"pricehistory-spy-minute.json", roundTrip[components.CandleList], nil},
@@ -76,6 +115,11 @@ var liveBodies = []struct {
 	{"markets-equity.json", roundTrip[map[string]map[string]components.Hours], nil},
 	{"movers-spx.json", roundTrip[operations.GetMoversResponseBody], nil},
 	{"instruments-fundamental.json", roundTrip[operations.GetInstrumentsResponseBody], nil},
+	// GetInstrumentsByCusip decodes a bare InstrumentResponse; Schwab wraps it
+	// in {"instruments": [...]}, so the instrument is lost (action item 4).
+	{"instruments-cusip.json", roundTrip[components.InstrumentResponse], []string{
+		"dropped instruments",
+	}},
 }
 
 func TestLiveResponsesSurviveTheSDK(t *testing.T) {
@@ -139,7 +183,14 @@ func TestOptionContractKeepsBidAndAsk(t *testing.T) {
 	check := func(side string, live map[string]map[string][]map[string]any, sdk map[string]map[string]components.OptionContract) {
 		for exp, strikes := range live {
 			for strike, contracts := range strikes {
-				got := contractsOf(sdk[exp][strike])
+				oc := sdk[exp][strike]
+				if (oc.OptionContractObject != nil) == (oc.ArrayOfOptionContractObject != nil) {
+					t.Fatalf("%s %s %s: the contract union has %v and %v set, want exactly one", side, exp, strike, oc.OptionContractObject != nil, oc.ArrayOfOptionContractObject != nil)
+				}
+				if oc.Type == "" {
+					t.Fatalf("%s %s %s: the contract union has no Type", side, exp, strike)
+				}
+				got := contractsOf(oc)
 				if len(got) != len(contracts) {
 					t.Fatalf("%s %s %s: %d contracts decoded, %d live", side, exp, strike, len(got), len(contracts))
 				}
@@ -175,17 +226,18 @@ func contractsOf(c components.OptionContract) []components.OptionContractObject 
 	return c.ArrayOfOptionContractObject
 }
 
-// dataKey is a key that names data (a date, a strike, a symbol) rather than
-// a field; such keys are written `*` so that one difference is one entry.
+// fieldKey matches a key that names a field; any other key (a date, a
+// strike, a symbol) is written in brackets.
 var fieldKey = regexp.MustCompile(`^[a-z][A-Za-z0-9_]*$`)
 
 func shapeDiff(t *testing.T, live, again []byte) map[string]bool {
 	t.Helper()
-	var a, b any
-	if err := json.Unmarshal(live, &a); err != nil {
+	a, err := decodeNumbers(live)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(again, &b); err != nil {
+	b, err := decodeNumbers(again)
+	if err != nil {
 		t.Fatal(err)
 	}
 	out := map[string]bool{}
@@ -193,14 +245,32 @@ func shapeDiff(t *testing.T, live, again []byte) map[string]bool {
 	return out
 }
 
+func decodeNumbers(b []byte) (any, error) {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	var v any
+	err := d.Decode(&v)
+	return v, err
+}
+
 func join(path, key string) string {
 	if !fieldKey.MatchString(key) {
-		key = "*"
+		return path + "[" + strconv.Quote(key) + "]"
 	}
 	if path == "" {
 		return key
 	}
 	return path + "." + key
+}
+
+// sameNumber compares two JSON numbers as exact decimals.
+func sameNumber(a, b json.Number) bool {
+	x, ok1 := new(big.Rat).SetString(a.String())
+	y, ok2 := new(big.Rat).SetString(b.String())
+	if !ok1 || !ok2 {
+		return a == b
+	}
+	return x.Cmp(y) == 0
 }
 
 func walk(path string, a, b any, out map[string]bool) {
@@ -245,9 +315,8 @@ func walk(path string, a, b any, out map[string]bool) {
 			out["retyped "+path+fmt.Sprintf(" (%T, sdk %T)", a, b)] = true
 			return
 		}
-		if fa, ok := a.(float64); ok {
-			fb := b.(float64)
-			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
+		if na, ok := a.(json.Number); ok {
+			if !sameNumber(na, b.(json.Number)) {
 				out["revalued "+path] = true
 			}
 			return

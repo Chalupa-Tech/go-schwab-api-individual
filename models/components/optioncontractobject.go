@@ -47,8 +47,8 @@ type OptionContractObject struct {
 	ClosePrice             *float64                     `json:"closePrice,omitzero"`
 	TotalVolume            *int                         `json:"totalVolume,omitzero"`
 	TradeDate              *float64                     `json:"tradeDate,omitzero"`
-	QuoteTimeInLong        *int                         `json:"quoteTimeInLong,omitzero"`
-	TradeTimeInLong        *int                         `json:"tradeTimeInLong,omitzero"`
+	QuoteTimeInLong        *int64                       `json:"quoteTimeInLong,omitzero"`
+	TradeTimeInLong        *int64                       `json:"tradeTimeInLong,omitzero"`
 	NetChange              *float64                     `json:"netChange,omitzero"`
 	Volatility             *float64                     `json:"volatility,omitzero"`
 	Delta                  *float64                     `json:"delta,omitzero"`
@@ -226,14 +226,14 @@ func (o *OptionContractObject) GetTradeDate() *float64 {
 	return o.TradeDate
 }
 
-func (o *OptionContractObject) GetQuoteTimeInLong() *int {
+func (o *OptionContractObject) GetQuoteTimeInLong() *int64 {
 	if o == nil {
 		return nil
 	}
 	return o.QuoteTimeInLong
 }
 
-func (o *OptionContractObject) GetTradeTimeInLong() *int {
+func (o *OptionContractObject) GetTradeTimeInLong() *int64 {
 	if o == nil {
 		return nil
 	}

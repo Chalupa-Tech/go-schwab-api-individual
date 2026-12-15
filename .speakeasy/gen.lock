@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: ff4a6448-e230-4629-968d-73117b61dc49
 management:
-  docChecksum: e3b68e77aa82dc3f66deb7c7a4dd74be
+  docChecksum: ed12e7b3a3cea8d37ef4f0faf396ed34
   docVersion: 1.0.0
   speakeasyVersion: 1.696.0
   generationVersion: 2.799.0
-  releaseVersion: 0.2.2
-  configChecksum: 5d7380266864f85bffe127befeda7caf
+  releaseVersion: 0.2.0
+  configChecksum: 8e2018476f964fc6407a55b6ad09b074
 persistentEdits:
-  generation_id: 8190bd9c-ba77-45f3-a15b-dbe376b3f110
-  pristine_commit_hash: f1410531983c0f4129a72b1ba4afe277f8f7f3cc
-  pristine_tree_hash: 7dff96b922ca9eb688c6b93d85c665ab58d305c5
+  generation_id: 7c784d8b-9f2b-4f5f-91c3-d52bb615f7f5
+  pristine_commit_hash: efcbaa3d0e4fd1665d75f65d0656aec21ac15497
+  pristine_tree_hash: 098d9ecbeaee810244654aad484d8d19fc9872b3
 features:
   go:
     additionalDependencies: 0.1.0
@@ -439,8 +439,8 @@ trackedFiles:
     pristine_git_object: 7a1f14139afa38197bf65509219e958ff8101803
   docs/models/components/optioncontractobject.md:
     id: 3716012eafe6
-    last_write_checksum: sha1:15dfa589a0835b8079374e0b9d6f361bad58699d
-    pristine_git_object: 7edc4c511cd14f40f029de7796c2aeec3f371ecd
+    last_write_checksum: sha1:27ab54cc065af589a11eb5a8c0a8f8cd556e5d17
+    pristine_git_object: b8e4ed2c0444e116129e6ed66210dcaaaa90cbdf
   docs/models/components/optioncontractobjectputcall.md:
     id: dc55ef94ee02
     last_write_checksum: sha1:e5965fc6c18db461837a641f98ea2ad5c8f8e2e1
@@ -1447,8 +1447,8 @@ trackedFiles:
     pristine_git_object: 5812f6faae902686c245492d6ec4426220ce3d43
   models/components/optioncontractobject.go:
     id: 4cbd07809bf7
-    last_write_checksum: sha1:85e297935a70f8c2dcd1374befbeca8525633de8
-    pristine_git_object: 8ef9749c2056147e64cd92e72c6005503bf34892
+    last_write_checksum: sha1:ead4dfa676cd0f07de966349dc1dab0dbf914b67
+    pristine_git_object: 23e038e941194d853eb3308a90b90058984ab07b
   models/components/optiondeliverables.go:
     id: f5947ae71932
     last_write_checksum: sha1:12c8e0faac0287ba029b531d5fda5bcd221776bb
@@ -1895,8 +1895,8 @@ trackedFiles:
     pristine_git_object: aa809fccb3445b1e2530a979dad620512f50e70f
   sdk.go:
     id: 8db9b9536b0a
-    last_write_checksum: sha1:602e0a5ed20c0adef9224cbdea0edb4b497cae92
-    pristine_git_object: 822d8c57db0211f97b4d5b3f6750e6f0c86e5c8c
+    last_write_checksum: sha1:010af2aee0174d853013ffe4ef0d2746713a3411
+    pristine_git_object: 9b9ddd5f8449eff75cf878909028a3169e376b96
   transactions.go:
     id: e48bd0c328ca
     last_write_checksum: sha1:0b72b1be675edfcaa383180f01e4ce22a2a75071

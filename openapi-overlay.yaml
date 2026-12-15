@@ -74,10 +74,10 @@ actions:
             format: integer
           quoteTimeInLong:
             type: integer
-            format: int32
+            format: int64
           tradeTimeInLong:
             type: integer
-            format: int32
+            format: int64
           netChange:
             type: number
             format: double
