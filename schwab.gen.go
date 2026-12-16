@@ -6013,9 +6013,27 @@ type Screener struct {
 	// Last what was last quoted price
 	Last *float64 `json:"last,omitempty"`
 
+	// LastPrice Not in Schwab's spec; sent by the live API.
+	LastPrice *float64 `json:"lastPrice,omitempty"`
+
+	// MarketShare Not in Schwab's spec; sent by the live API.
+	MarketShare *float64 `json:"marketShare,omitempty"`
+
+	// NetChange The change from the previous close, in price. Not in Schwab's spec; sent by the live API.
+	NetChange *float64 `json:"netChange,omitempty"`
+
+	// NetPercentChange The change from the previous close as a fraction or percent (unit not checked). Not in Schwab's spec; sent by the live API.
+	NetPercentChange *float64 `json:"netPercentChange,omitempty"`
+
 	// Symbol schwab security symbol
 	Symbol      *string `json:"symbol,omitempty"`
 	TotalVolume *int64  `json:"totalVolume,omitempty"`
+
+	// Trades Not in Schwab's spec; sent by the live API.
+	Trades *int64 `json:"trades,omitempty"`
+
+	// Volume The mover's own volume. Not in Schwab's spec; sent by the live API.
+	Volume *int64 `json:"volume,omitempty"`
 }
 
 // ScreenerDirection defines model for Screener.Direction.
