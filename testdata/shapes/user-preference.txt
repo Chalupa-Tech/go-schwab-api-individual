@@ -1,0 +1,17 @@
+.accounts[].accountColor string
+.accounts[].accountNumber string
+.accounts[].autoPositionEffect boolean
+.accounts[].displayAcctId string
+.accounts[].hasForexAccount boolean
+.accounts[].hasFuturesAccount boolean
+.accounts[].lotSelectionMethod string
+.accounts[].nickName string
+.accounts[].primaryAccount boolean
+.accounts[].type string
+.offers[].level2Permissions boolean
+.offers[].mktDataPermission string
+.streamerInfo[].schwabClientChannel string
+.streamerInfo[].schwabClientCorrelId string
+.streamerInfo[].schwabClientCustomerId string
+.streamerInfo[].schwabClientFunctionId string
+.streamerInfo[].streamerSocketUrl string

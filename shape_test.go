@@ -23,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // unionChoice names the member of a union without a discriminator from its
@@ -263,8 +264,34 @@ func walk(path string, a, b any, out map[string]int) {
 			}
 			return
 		}
-		if a != b {
+		if a != b && !sameInstant(a, b) {
 			out["revalued "+path]++
 		}
 	}
+}
+
+// timeLayouts are the forms a timestamp takes in a response: RFC 3339, and
+// Schwab's offset without a colon (phase 42, D2), which NewTransport
+// rewrites to RFC 3339.
+var timeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999-0700"}
+
+// sameInstant reports whether a and b are both timestamps of one instant:
+// "2026-11-19T18:20:36+0000" and "2026-11-19T18:20:36Z" say the same.
+func sameInstant(a, b any) bool {
+	x, ok1 := a.(string)
+	y, ok2 := b.(string)
+	if !ok1 || !ok2 {
+		return false
+	}
+	parse := func(s string) (time.Time, bool) {
+		for _, l := range timeLayouts {
+			if t, err := time.Parse(l, s); err == nil {
+				return t, true
+			}
+		}
+		return time.Time{}, false
+	}
+	tx, ok1 := parse(x)
+	ty, ok2 := parse(y)
+	return ok1 && ok2 && tx.Equal(ty)
 }

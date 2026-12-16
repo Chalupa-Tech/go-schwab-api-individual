@@ -101,42 +101,6 @@ func (e AccountCashEquivalentType) Valid() bool {
 	}
 }
 
-// Defines values for AccountEquityAssetType.
-const (
-	AccountEquityAssetTypeCASHEQUIVALENT       AccountEquityAssetType = "CASH_EQUIVALENT"
-	AccountEquityAssetTypeCOLLECTIVEINVESTMENT AccountEquityAssetType = "COLLECTIVE_INVESTMENT"
-	AccountEquityAssetTypeCURRENCY             AccountEquityAssetType = "CURRENCY"
-	AccountEquityAssetTypeEQUITY               AccountEquityAssetType = "EQUITY"
-	AccountEquityAssetTypeFIXEDINCOME          AccountEquityAssetType = "FIXED_INCOME"
-	AccountEquityAssetTypeINDEX                AccountEquityAssetType = "INDEX"
-	AccountEquityAssetTypeMUTUALFUND           AccountEquityAssetType = "MUTUAL_FUND"
-	AccountEquityAssetTypeOPTION               AccountEquityAssetType = "OPTION"
-)
-
-// Valid indicates whether the value is a known member of the AccountEquityAssetType enum.
-func (e AccountEquityAssetType) Valid() bool {
-	switch e {
-	case AccountEquityAssetTypeCASHEQUIVALENT:
-		return true
-	case AccountEquityAssetTypeCOLLECTIVEINVESTMENT:
-		return true
-	case AccountEquityAssetTypeCURRENCY:
-		return true
-	case AccountEquityAssetTypeEQUITY:
-		return true
-	case AccountEquityAssetTypeFIXEDINCOME:
-		return true
-	case AccountEquityAssetTypeINDEX:
-		return true
-	case AccountEquityAssetTypeMUTUALFUND:
-		return true
-	case AccountEquityAssetTypeOPTION:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for AccountFixedIncomeAssetType.
 const (
 	AccountFixedIncomeAssetTypeCASHEQUIVALENT       AccountFixedIncomeAssetType = "CASH_EQUIVALENT"
@@ -167,42 +131,6 @@ func (e AccountFixedIncomeAssetType) Valid() bool {
 	case AccountFixedIncomeAssetTypeMUTUALFUND:
 		return true
 	case AccountFixedIncomeAssetTypeOPTION:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for AccountMutualFundAssetType.
-const (
-	AccountMutualFundAssetTypeCASHEQUIVALENT       AccountMutualFundAssetType = "CASH_EQUIVALENT"
-	AccountMutualFundAssetTypeCOLLECTIVEINVESTMENT AccountMutualFundAssetType = "COLLECTIVE_INVESTMENT"
-	AccountMutualFundAssetTypeCURRENCY             AccountMutualFundAssetType = "CURRENCY"
-	AccountMutualFundAssetTypeEQUITY               AccountMutualFundAssetType = "EQUITY"
-	AccountMutualFundAssetTypeFIXEDINCOME          AccountMutualFundAssetType = "FIXED_INCOME"
-	AccountMutualFundAssetTypeINDEX                AccountMutualFundAssetType = "INDEX"
-	AccountMutualFundAssetTypeMUTUALFUND           AccountMutualFundAssetType = "MUTUAL_FUND"
-	AccountMutualFundAssetTypeOPTION               AccountMutualFundAssetType = "OPTION"
-)
-
-// Valid indicates whether the value is a known member of the AccountMutualFundAssetType enum.
-func (e AccountMutualFundAssetType) Valid() bool {
-	switch e {
-	case AccountMutualFundAssetTypeCASHEQUIVALENT:
-		return true
-	case AccountMutualFundAssetTypeCOLLECTIVEINVESTMENT:
-		return true
-	case AccountMutualFundAssetTypeCURRENCY:
-		return true
-	case AccountMutualFundAssetTypeEQUITY:
-		return true
-	case AccountMutualFundAssetTypeFIXEDINCOME:
-		return true
-	case AccountMutualFundAssetTypeINDEX:
-		return true
-	case AccountMutualFundAssetTypeMUTUALFUND:
-		return true
-	case AccountMutualFundAssetTypeOPTION:
 		return true
 	default:
 		return false
@@ -3718,6 +3646,8 @@ func (e GetQuotesParamsIndicative) Valid() bool {
 
 // Account defines model for Account.
 type Account struct {
+	// AggregatedBalance Balances across the accounts the login reaches. Not in Schwab's spec; sent by the live API.
+	AggregatedBalance *AggregatedBalance `json:"aggregatedBalance,omitempty"`
 	SecuritiesAccount *SecuritiesAccount `json:"securitiesAccount,omitempty"`
 }
 
@@ -3741,6 +3671,9 @@ type AccountCashEquivalent struct {
 	NetChange    *float64                       `json:"netChange,omitempty"`
 	Symbol       *string                        `json:"symbol,omitempty"`
 	Type         *AccountCashEquivalentType     `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // AccountCashEquivalentAssetType defines model for AccountCashEquivalent.AssetType.
@@ -3750,18 +3683,7 @@ type AccountCashEquivalentAssetType string
 type AccountCashEquivalentType string
 
 // AccountEquity defines model for AccountEquity.
-type AccountEquity struct {
-	UnderscoreType *string                `json:"_type,omitempty"`
-	AssetType      AccountEquityAssetType `json:"assetType"`
-	Cusip          *string                `json:"cusip,omitempty"`
-	Description    *string                `json:"description,omitempty"`
-	InstrumentId   *int64                 `json:"instrumentId,omitempty"`
-	NetChange      *float64               `json:"netChange,omitempty"`
-	Symbol         *string                `json:"symbol,omitempty"`
-}
-
-// AccountEquityAssetType defines model for AccountEquity.AssetType.
-type AccountEquityAssetType string
+type AccountEquity = AccountsBaseInstrument
 
 // AccountFixedIncome defines model for AccountFixedIncome.
 type AccountFixedIncome struct {
@@ -3773,25 +3695,17 @@ type AccountFixedIncome struct {
 	MaturityDate *time.Time                  `json:"maturityDate,omitempty"`
 	NetChange    *float64                    `json:"netChange,omitempty"`
 	Symbol       *string                     `json:"symbol,omitempty"`
-	VariableRate *float64                    `json:"variableRate,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string  `json:"uniformSymbol,omitempty"`
+	VariableRate  *float64 `json:"variableRate,omitempty"`
 }
 
 // AccountFixedIncomeAssetType defines model for AccountFixedIncome.AssetType.
 type AccountFixedIncomeAssetType string
 
 // AccountMutualFund defines model for AccountMutualFund.
-type AccountMutualFund struct {
-	UnderscoreType *string                    `json:"_type,omitempty"`
-	AssetType      AccountMutualFundAssetType `json:"assetType"`
-	Cusip          *string                    `json:"cusip,omitempty"`
-	Description    *string                    `json:"description,omitempty"`
-	InstrumentId   *int64                     `json:"instrumentId,omitempty"`
-	NetChange      *float64                   `json:"netChange,omitempty"`
-	Symbol         *string                    `json:"symbol,omitempty"`
-}
-
-// AccountMutualFundAssetType defines model for AccountMutualFund.AssetType.
-type AccountMutualFundAssetType string
+type AccountMutualFund = AccountsBaseInstrument
 
 // AccountNumberHash defines model for AccountNumberHash.
 type AccountNumberHash struct {
@@ -3812,6 +3726,9 @@ type AccountOption struct {
 	Symbol             *string                        `json:"symbol,omitempty"`
 	Type               *AccountOptionType             `json:"type,omitempty"`
 	UnderlyingSymbol   *string                        `json:"underlyingSymbol,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // AccountOptionAssetType defines model for AccountOption.AssetType.
@@ -3831,6 +3748,9 @@ type AccountsBaseInstrument struct {
 	InstrumentId *int64                          `json:"instrumentId,omitempty"`
 	NetChange    *float64                        `json:"netChange,omitempty"`
 	Symbol       *string                         `json:"symbol,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // AccountsBaseInstrumentAssetType defines model for AccountsBaseInstrument.AssetType.
@@ -3839,6 +3759,14 @@ type AccountsBaseInstrumentAssetType string
 // AccountsInstrument defines model for AccountsInstrument.
 type AccountsInstrument struct {
 	union json.RawMessage
+}
+
+// AggregatedBalance Balances across the accounts the login reaches. Not in Schwab's spec; sent by the live API.
+type AggregatedBalance struct {
+	CurrentIntradayBuyingPowerAmount *float64 `json:"currentIntradayBuyingPowerAmount,omitempty"`
+	CurrentLiquidationValue          *float64 `json:"currentLiquidationValue,omitempty"`
+	IntradayBuyingPowerAmount        *float64 `json:"intradayBuyingPowerAmount,omitempty"`
+	LiquidationValue                 *float64 `json:"liquidationValue,omitempty"`
 }
 
 // AssetMainType Instrument's asset type
@@ -3891,11 +3819,17 @@ type CashAccount struct {
 	InitialBalances         *CashInitialBalance `json:"initialBalances,omitempty"`
 	IsClosingOnlyRestricted *bool               `json:"isClosingOnlyRestricted,omitempty"`
 	IsDayTrader             *bool               `json:"isDayTrader,omitempty"`
-	PfcbFlag                *bool               `json:"pfcbFlag,omitempty"`
-	Positions               *[]Position         `json:"positions,omitempty"`
-	ProjectedBalances       *CashBalance        `json:"projectedBalances,omitempty"`
-	RoundTrips              *int32              `json:"roundTrips,omitempty"`
-	Type                    *CashAccountType    `json:"type,omitempty"`
+
+	// IsIntradayMargin Not in Schwab's spec; sent by the live API.
+	IsIntradayMargin *bool `json:"isIntradayMargin,omitempty"`
+
+	// IsPortfolioMargin Not in Schwab's spec; sent by the live API.
+	IsPortfolioMargin *bool            `json:"isPortfolioMargin,omitempty"`
+	PfcbFlag          *bool            `json:"pfcbFlag,omitempty"`
+	Positions         *[]Position      `json:"positions,omitempty"`
+	ProjectedBalances *CashBalance     `json:"projectedBalances,omitempty"`
+	RoundTrips        *int32           `json:"roundTrips,omitempty"`
+	Type              *CashAccountType `json:"type,omitempty"`
 }
 
 // CashAccountType defines model for CashAccount.Type.
@@ -3936,13 +3870,22 @@ type CashInitialBalance struct {
 
 // CollectiveInvestment defines model for CollectiveInvestment.
 type CollectiveInvestment struct {
-	AssetType    CollectiveInvestmentAssetType `json:"assetType"`
-	Cusip        *string                       `json:"cusip,omitempty"`
-	Description  *string                       `json:"description,omitempty"`
-	InstrumentId *int64                        `json:"instrumentId,omitempty"`
-	NetChange    *float64                      `json:"netChange,omitempty"`
-	Symbol       *string                       `json:"symbol,omitempty"`
-	Type         *CollectiveInvestmentType     `json:"type,omitempty"`
+	AssetType CollectiveInvestmentAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64 `json:"closingPrice,omitempty"`
+	Cusip        *string  `json:"cusip,omitempty"`
+	Description  *string  `json:"description,omitempty"`
+	InstrumentId *int64   `json:"instrumentId,omitempty"`
+	NetChange    *float64 `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string                   `json:"status,omitempty"`
+	Symbol *string                   `json:"symbol,omitempty"`
+	Type   *CollectiveInvestmentType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // CollectiveInvestmentAssetType defines model for CollectiveInvestment.AssetType.
@@ -4077,6 +4020,9 @@ type Expiration struct {
 	DaysToExpiration *int32  `json:"daysToExpiration,omitempty"`
 	Expiration       *string `json:"expiration,omitempty"`
 
+	// ExpirationDate The expiration date (New York). Not in Schwab's spec, which names an `expiration` field no response carries; sent by the live API.
+	ExpirationDate *openapi_types.Date `json:"expirationDate,omitempty"`
+
 	// ExpirationType M for End Of Month Expiration Calendar Cycle. (To match the last business day of the month), Q for Quarterly expirations (last business day of the quarter month MAR/JUN/SEP/DEC), W for Weekly expiration (also called Friday Short Term Expirations) and S for Expires 3rd Friday of the month (also known as regular options).
 	ExpirationType *ExpirationType `json:"expirationType,omitempty"`
 	OptionRoots    *string         `json:"optionRoots,omitempty"`
@@ -4150,15 +4096,24 @@ type ExtendedMarket struct {
 
 // Forex defines model for Forex.
 type Forex struct {
-	AssetType       ForexAssetType `json:"assetType"`
-	BaseCurrency    *Currency      `json:"baseCurrency,omitempty"`
-	CounterCurrency *Currency      `json:"counterCurrency,omitempty"`
-	Cusip           *string        `json:"cusip,omitempty"`
-	Description     *string        `json:"description,omitempty"`
-	InstrumentId    *int64         `json:"instrumentId,omitempty"`
-	NetChange       *float64       `json:"netChange,omitempty"`
-	Symbol          *string        `json:"symbol,omitempty"`
-	Type            *ForexType     `json:"type,omitempty"`
+	AssetType    ForexAssetType `json:"assetType"`
+	BaseCurrency *Currency      `json:"baseCurrency,omitempty"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice    *float64  `json:"closingPrice,omitempty"`
+	CounterCurrency *Currency `json:"counterCurrency,omitempty"`
+	Cusip           *string   `json:"cusip,omitempty"`
+	Description     *string   `json:"description,omitempty"`
+	InstrumentId    *int64    `json:"instrumentId,omitempty"`
+	NetChange       *float64  `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string    `json:"status,omitempty"`
+	Symbol *string    `json:"symbol,omitempty"`
+	Type   *ForexType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // ForexAssetType defines model for Forex.AssetType.
@@ -4251,6 +4206,9 @@ type Fundamental struct {
 	// FundStrategy FundStrategy "A" - Active "L" - Leveraged "P" - Passive "Q" - Quantitative "S" - Short
 	FundStrategy *FundStrategy `json:"fundStrategy"`
 
+	// LastEarningsDate The date of the last earnings report. Not in Schwab's spec; sent by the live API.
+	LastEarningsDate *time.Time `json:"lastEarningsDate,omitempty"`
+
 	// NextDivExDate Next Dividend date
 	//
 	// Example: 2021-02-12T00:00:00Z
@@ -4265,6 +4223,9 @@ type Fundamental struct {
 	//
 	// Example: 28.599
 	PeRatio *float64 `json:"peRatio,omitempty"`
+
+	// SharesOutstanding Shares outstanding. Not in Schwab's spec; sent by the live API.
+	SharesOutstanding *float64 `json:"sharesOutstanding,omitempty"`
 }
 
 // FundamentalInst defines model for FundamentalInst.
@@ -4331,18 +4292,27 @@ type FundamentalInst struct {
 
 // Future defines model for Future.
 type Future struct {
-	ActiveContract  *bool           `json:"activeContract,omitempty"`
-	AssetType       FutureAssetType `json:"assetType"`
-	Cusip           *string         `json:"cusip,omitempty"`
-	Description     *string         `json:"description,omitempty"`
-	ExpirationDate  *time.Time      `json:"expirationDate,omitempty"`
-	FirstNoticeDate *time.Time      `json:"firstNoticeDate,omitempty"`
-	InstrumentId    *int64          `json:"instrumentId,omitempty"`
-	LastTradingDate *time.Time      `json:"lastTradingDate,omitempty"`
-	Multiplier      *float64        `json:"multiplier,omitempty"`
-	NetChange       *float64        `json:"netChange,omitempty"`
-	Symbol          *string         `json:"symbol,omitempty"`
-	Type            *FutureType     `json:"type,omitempty"`
+	ActiveContract *bool           `json:"activeContract,omitempty"`
+	AssetType      FutureAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice    *float64   `json:"closingPrice,omitempty"`
+	Cusip           *string    `json:"cusip,omitempty"`
+	Description     *string    `json:"description,omitempty"`
+	ExpirationDate  *time.Time `json:"expirationDate,omitempty"`
+	FirstNoticeDate *time.Time `json:"firstNoticeDate,omitempty"`
+	InstrumentId    *int64     `json:"instrumentId,omitempty"`
+	LastTradingDate *time.Time `json:"lastTradingDate,omitempty"`
+	Multiplier      *float64   `json:"multiplier,omitempty"`
+	NetChange       *float64   `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string     `json:"status,omitempty"`
+	Symbol *string     `json:"symbol,omitempty"`
+	Type   *FutureType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // FutureAssetType defines model for Future.AssetType.
@@ -4424,12 +4394,21 @@ type HoursMarketType string
 type Index struct {
 	ActiveContract *bool          `json:"activeContract,omitempty"`
 	AssetType      IndexAssetType `json:"assetType"`
-	Cusip          *string        `json:"cusip,omitempty"`
-	Description    *string        `json:"description,omitempty"`
-	InstrumentId   *int64         `json:"instrumentId,omitempty"`
-	NetChange      *float64       `json:"netChange,omitempty"`
-	Symbol         *string        `json:"symbol,omitempty"`
-	Type           *IndexType     `json:"type,omitempty"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64 `json:"closingPrice,omitempty"`
+	Cusip        *string  `json:"cusip,omitempty"`
+	Description  *string  `json:"description,omitempty"`
+	InstrumentId *int64   `json:"instrumentId,omitempty"`
+	NetChange    *float64 `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string    `json:"status,omitempty"`
+	Symbol *string    `json:"symbol,omitempty"`
+	Type   *IndexType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // IndexAssetType defines model for Index.AssetType.
@@ -4442,6 +4421,9 @@ type IndexType string
 type IndexResponse struct {
 	// AssetMainType Instrument's asset type
 	AssetMainType *AssetMainType `json:"assetMainType,omitempty"`
+
+	// Fundamental Fundamentals of a security
+	Fundamental *Fundamental `json:"fundamental,omitempty"`
 
 	// Quote Quote data of Index security
 	Quote *QuoteIndex `json:"quote,omitempty"`
@@ -4503,6 +4485,11 @@ type InstrumentResponseAssetType string
 // InstrumentResponseType defines model for InstrumentResponse.Type.
 type InstrumentResponseType string
 
+// InstrumentsResponse The instruments a search or CUSIP lookup found.
+type InstrumentsResponse struct {
+	Instruments *[]InstrumentResponse `json:"instruments,omitempty"`
+}
+
 // Interval defines model for Interval.
 type Interval struct {
 	End   *string `json:"end,omitempty"`
@@ -4516,11 +4503,17 @@ type MarginAccount struct {
 	InitialBalances         *MarginInitialBalance `json:"initialBalances,omitempty"`
 	IsClosingOnlyRestricted *bool                 `json:"isClosingOnlyRestricted,omitempty"`
 	IsDayTrader             *bool                 `json:"isDayTrader,omitempty"`
-	PfcbFlag                *bool                 `json:"pfcbFlag,omitempty"`
-	Positions               *[]Position           `json:"positions,omitempty"`
-	ProjectedBalances       *MarginBalance        `json:"projectedBalances,omitempty"`
-	RoundTrips              *int32                `json:"roundTrips,omitempty"`
-	Type                    *MarginAccountType    `json:"type,omitempty"`
+
+	// IsIntradayMargin Not in Schwab's spec; sent by the live API.
+	IsIntradayMargin *bool `json:"isIntradayMargin,omitempty"`
+
+	// IsPortfolioMargin Not in Schwab's spec; sent by the live API.
+	IsPortfolioMargin *bool              `json:"isPortfolioMargin,omitempty"`
+	PfcbFlag          *bool              `json:"pfcbFlag,omitempty"`
+	Positions         *[]Position        `json:"positions,omitempty"`
+	ProjectedBalances *MarginBalance     `json:"projectedBalances,omitempty"`
+	RoundTrips        *int32             `json:"roundTrips,omitempty"`
+	Type              *MarginAccountType `json:"type,omitempty"`
 }
 
 // MarginAccountType defines model for MarginAccount.Type.
@@ -4528,25 +4521,43 @@ type MarginAccountType string
 
 // MarginBalance defines model for MarginBalance.
 type MarginBalance struct {
+	AccruedInterest                  *float64 `json:"accruedInterest,omitempty"`
 	AvailableFunds                   *float64 `json:"availableFunds,omitempty"`
 	AvailableFundsNonMarginableTrade *float64 `json:"availableFundsNonMarginableTrade,omitempty"`
+	BondValue                        *float64 `json:"bondValue,omitempty"`
 	BuyingPower                      *float64 `json:"buyingPower,omitempty"`
 	BuyingPowerNonMarginableTrade    *float64 `json:"buyingPowerNonMarginableTrade,omitempty"`
-	DayTradingBuyingPower            *float64 `json:"dayTradingBuyingPower,omitempty"`
-	DayTradingBuyingPowerCall        *float64 `json:"dayTradingBuyingPowerCall,omitempty"`
-	Equity                           *float64 `json:"equity,omitempty"`
-	EquityPercentage                 *float64 `json:"equityPercentage,omitempty"`
-	IsInCall                         *bool    `json:"isInCall,omitempty"`
-	LongMarginValue                  *float64 `json:"longMarginValue,omitempty"`
-	MaintenanceCall                  *float64 `json:"maintenanceCall,omitempty"`
-	MaintenanceRequirement           *float64 `json:"maintenanceRequirement,omitempty"`
-	MarginBalance                    *float64 `json:"marginBalance,omitempty"`
-	OptionBuyingPower                *float64 `json:"optionBuyingPower,omitempty"`
-	RegTCall                         *float64 `json:"regTCall,omitempty"`
-	ShortBalance                     *float64 `json:"shortBalance,omitempty"`
-	ShortMarginValue                 *float64 `json:"shortMarginValue,omitempty"`
-	Sma                              *float64 `json:"sma,omitempty"`
-	StockBuyingPower                 *float64 `json:"stockBuyingPower,omitempty"`
+
+	// CashBalance Current cash balance. Not in Schwab's spec for current balances; sent by the live API.
+	CashBalance               *float64 `json:"cashBalance,omitempty"`
+	CashReceipts              *float64 `json:"cashReceipts,omitempty"`
+	DayTradingBuyingPower     *float64 `json:"dayTradingBuyingPower,omitempty"`
+	DayTradingBuyingPowerCall *float64 `json:"dayTradingBuyingPowerCall,omitempty"`
+	Equity                    *float64 `json:"equity,omitempty"`
+	EquityPercentage          *float64 `json:"equityPercentage,omitempty"`
+	IntradayBuyingPowerAmount *float64 `json:"intradayBuyingPowerAmount,omitempty"`
+	IsInCall                  *bool    `json:"isInCall,omitempty"`
+
+	// LiquidationValue Current liquidation value. Not in Schwab's spec for current balances; sent by the live API.
+	LiquidationValue       *float64 `json:"liquidationValue,omitempty"`
+	LongMarginValue        *float64 `json:"longMarginValue,omitempty"`
+	LongMarketValue        *float64 `json:"longMarketValue,omitempty"`
+	LongOptionMarketValue  *float64 `json:"longOptionMarketValue,omitempty"`
+	MaintenanceCall        *float64 `json:"maintenanceCall,omitempty"`
+	MaintenanceRequirement *float64 `json:"maintenanceRequirement,omitempty"`
+	MarginBalance          *float64 `json:"marginBalance,omitempty"`
+	MoneyMarketFund        *float64 `json:"moneyMarketFund,omitempty"`
+	MutualFundValue        *float64 `json:"mutualFundValue,omitempty"`
+	OptionBuyingPower      *float64 `json:"optionBuyingPower,omitempty"`
+	PendingDeposits        *float64 `json:"pendingDeposits,omitempty"`
+	RegTCall               *float64 `json:"regTCall,omitempty"`
+	Savings                *float64 `json:"savings,omitempty"`
+	ShortBalance           *float64 `json:"shortBalance,omitempty"`
+	ShortMarginValue       *float64 `json:"shortMarginValue,omitempty"`
+	ShortMarketValue       *float64 `json:"shortMarketValue,omitempty"`
+	ShortOptionMarketValue *float64 `json:"shortOptionMarketValue,omitempty"`
+	Sma                    *float64 `json:"sma,omitempty"`
+	StockBuyingPower       *float64 `json:"stockBuyingPower,omitempty"`
 }
 
 // MarginInitialBalance defines model for MarginInitialBalance.
@@ -4757,6 +4768,9 @@ type OptionResponse struct {
 	// Reference Reference data of Option security
 	Reference *ReferenceOption `json:"reference,omitempty"`
 
+	// Regular Market info of security
+	Regular *RegularMarket `json:"regular,omitempty"`
+
 	// Ssid SSID of instrument
 	//
 	// Example: 1234567890
@@ -4810,6 +4824,8 @@ type Order struct {
 
 // OrderActivity defines model for OrderActivity.
 type OrderActivity struct {
+	// ActivityId Not in Schwab's spec; sent by the live API.
+	ActivityId             *int64                      `json:"activityId,omitempty"`
 	ActivityType           *OrderActivityActivityType  `json:"activityType,omitempty"`
 	ExecutionLegs          *[]ExecutionLeg             `json:"executionLegs,omitempty"`
 	ExecutionType          *OrderActivityExecutionType `json:"executionType,omitempty"`
@@ -4874,13 +4890,22 @@ type Position struct {
 
 // Product defines model for Product.
 type Product struct {
-	AssetType    ProductAssetType `json:"assetType"`
-	Cusip        *string          `json:"cusip,omitempty"`
-	Description  *string          `json:"description,omitempty"`
-	InstrumentId *int64           `json:"instrumentId,omitempty"`
-	NetChange    *float64         `json:"netChange,omitempty"`
-	Symbol       *string          `json:"symbol,omitempty"`
-	Type         *ProductType     `json:"type,omitempty"`
+	AssetType ProductAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64 `json:"closingPrice,omitempty"`
+	Cusip        *string  `json:"cusip,omitempty"`
+	Description  *string  `json:"description,omitempty"`
+	InstrumentId *int64   `json:"instrumentId,omitempty"`
+	NetChange    *float64 `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string      `json:"status,omitempty"`
+	Symbol *string      `json:"symbol,omitempty"`
+	Type   *ProductType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // ProductAssetType defines model for Product.AssetType.
@@ -4996,6 +5021,12 @@ type QuoteEquity struct {
 	//
 	// Example: 52.8
 	OpenPrice *float64 `json:"openPrice,omitempty"`
+
+	// PostMarketChange Change in price after the regular session. Not in Schwab's spec; sent by the live API.
+	PostMarketChange *float64 `json:"postMarketChange,omitempty"`
+
+	// PostMarketPercentChange Percent change in price after the regular session. Not in Schwab's spec; sent by the live API.
+	PostMarketPercentChange *float64 `json:"postMarketPercentChange,omitempty"`
 
 	// QuoteTime Last quote time in milliseconds since Epoch
 	//
@@ -5481,6 +5512,9 @@ type QuoteMutualFund struct {
 	// Example: 126.27
 	ClosePrice *float64 `json:"closePrice,omitempty"`
 
+	// LastPrice Last price. Not in Schwab's spec; sent by the live API.
+	LastPrice *float64 `json:"lastPrice,omitempty"`
+
 	// NAV Net Asset Value
 	//
 	// Example: 126.99
@@ -5637,6 +5671,12 @@ type QuoteOption struct {
 	// Example: 52.8
 	OpenPrice *float64 `json:"openPrice,omitempty"`
 
+	// PostMarketChange Change in price after the regular session. Not in Schwab's spec; sent by the live API.
+	PostMarketChange *float64 `json:"postMarketChange,omitempty"`
+
+	// PostMarketPercentChange Percent change in price after the regular session. Not in Schwab's spec; sent by the live API.
+	PostMarketPercentChange *float64 `json:"postMarketPercentChange,omitempty"`
+
 	// QuoteTime Last quote time in milliseconds since Epoch
 	//
 	// Example: 1621376892336
@@ -5716,6 +5756,9 @@ type ReferenceEquity struct {
 	// Example: Apple Inc. - Common Stock
 	Description *string `json:"description,omitempty"`
 
+	// EthOptionEligible Not in Schwab's spec; sent by the live API. Meaning not documented.
+	EthOptionEligible *bool `json:"ethOptionEligible,omitempty"`
+
 	// Exchange Exchange Code
 	//
 	// Example: q
@@ -5746,6 +5789,9 @@ type ReferenceEquity struct {
 	//
 	// Example: false
 	IsShortable *bool `json:"isShortable,omitempty"`
+
+	// Optionable Whether options trade on the symbol. Not in Schwab's spec; sent by the live API.
+	Optionable *bool `json:"optionable,omitempty"`
 
 	// OtcMarketTier OTC Market Tier
 	OtcMarketTier *string `json:"otcMarketTier,omitempty"`
@@ -5884,6 +5930,9 @@ type ReferenceIndex struct {
 	// Example: DOW JONES 30 INDUSTRIALS
 	Description *string `json:"description,omitempty"`
 
+	// EthOptionEligible Not in Schwab's spec; sent by the live API. Meaning not documented.
+	EthOptionEligible *bool `json:"ethOptionEligible,omitempty"`
+
 	// Exchange Exchange Code
 	//
 	// Example: q
@@ -5891,6 +5940,12 @@ type ReferenceIndex struct {
 
 	// ExchangeName Exchange Name
 	ExchangeName *string `json:"exchangeName,omitempty"`
+
+	// HasBinaryOptions Not in Schwab's spec; sent by the live API. Meaning not documented.
+	HasBinaryOptions *bool `json:"hasBinaryOptions,omitempty"`
+
+	// Optionable Whether options trade on the index. Not in Schwab's spec; sent by the live API.
+	Optionable *bool `json:"optionable,omitempty"`
 }
 
 // ReferenceMutualFund Reference data of MutualFund security
@@ -5991,6 +6046,9 @@ type ReferenceOption struct {
 	//
 	// Example: AMZN Aug 20 2021 2300 Put
 	Underlying *string `json:"underlying,omitempty"`
+
+	// UnderlyingAssetType The asset type of the option's underlying (EQUITY, INDEX, ...). Not in Schwab's spec; sent by the live API.
+	UnderlyingAssetType *string `json:"underlyingAssetType,omitempty"`
 }
 
 // RegularMarket Market info of security
@@ -6048,13 +6106,19 @@ type SecuritiesAccount struct {
 
 // SecuritiesAccountBase defines model for SecuritiesAccountBase.
 type SecuritiesAccountBase struct {
-	AccountNumber           *string                    `json:"accountNumber,omitempty"`
-	IsClosingOnlyRestricted *bool                      `json:"isClosingOnlyRestricted,omitempty"`
-	IsDayTrader             *bool                      `json:"isDayTrader,omitempty"`
-	PfcbFlag                *bool                      `json:"pfcbFlag,omitempty"`
-	Positions               *[]Position                `json:"positions,omitempty"`
-	RoundTrips              *int32                     `json:"roundTrips,omitempty"`
-	Type                    *SecuritiesAccountBaseType `json:"type,omitempty"`
+	AccountNumber           *string `json:"accountNumber,omitempty"`
+	IsClosingOnlyRestricted *bool   `json:"isClosingOnlyRestricted,omitempty"`
+	IsDayTrader             *bool   `json:"isDayTrader,omitempty"`
+
+	// IsIntradayMargin Not in Schwab's spec; sent by the live API.
+	IsIntradayMargin *bool `json:"isIntradayMargin,omitempty"`
+
+	// IsPortfolioMargin Not in Schwab's spec; sent by the live API.
+	IsPortfolioMargin *bool                      `json:"isPortfolioMargin,omitempty"`
+	PfcbFlag          *bool                      `json:"pfcbFlag,omitempty"`
+	Positions         *[]Position                `json:"positions,omitempty"`
+	RoundTrips        *int32                     `json:"roundTrips,omitempty"`
+	Type              *SecuritiesAccountBaseType `json:"type,omitempty"`
 }
 
 // SecuritiesAccountBaseType defines model for SecuritiesAccountBase.Type.
@@ -6080,21 +6144,24 @@ type StreamerInfo struct {
 
 // Transaction defines model for Transaction.
 type Transaction struct {
-	AccountNumber  *string                  `json:"accountNumber,omitempty"`
-	ActivityId     *int64                   `json:"activityId,omitempty"`
-	ActivityType   *TransactionActivityType `json:"activityType,omitempty"`
-	Description    *string                  `json:"description,omitempty"`
-	NetAmount      *float64                 `json:"netAmount,omitempty"`
-	OrderId        *int64                   `json:"orderId,omitempty"`
-	PositionId     *int64                   `json:"positionId,omitempty"`
-	SettlementDate *time.Time               `json:"settlementDate,omitempty"`
-	Status         *TransactionStatus       `json:"status,omitempty"`
-	SubAccount     *TransactionSubAccount   `json:"subAccount,omitempty"`
-	Time           *time.Time               `json:"time,omitempty"`
-	TradeDate      *time.Time               `json:"tradeDate,omitempty"`
-	TransferItems  *[]TransferItem          `json:"transferItems,omitempty"`
-	Type           *TransactionType         `json:"type,omitempty"`
-	User           *UserDetails             `json:"user,omitempty"`
+	AccountNumber *string                  `json:"accountNumber,omitempty"`
+	ActivityId    *int64                   `json:"activityId,omitempty"`
+	ActivityType  *TransactionActivityType `json:"activityType,omitempty"`
+	Description   *string                  `json:"description,omitempty"`
+	NetAmount     *float64                 `json:"netAmount,omitempty"`
+	OrderId       *int64                   `json:"orderId,omitempty"`
+	PositionId    *int64                   `json:"positionId,omitempty"`
+
+	// QualifiedDividend Not in Schwab's spec; sent by the live API.
+	QualifiedDividend *bool                  `json:"qualifiedDividend,omitempty"`
+	SettlementDate    *time.Time             `json:"settlementDate,omitempty"`
+	Status            *TransactionStatus     `json:"status,omitempty"`
+	SubAccount        *TransactionSubAccount `json:"subAccount,omitempty"`
+	Time              *time.Time             `json:"time,omitempty"`
+	TradeDate         *time.Time             `json:"tradeDate,omitempty"`
+	TransferItems     *[]TransferItem        `json:"transferItems,omitempty"`
+	Type              *TransactionType       `json:"type,omitempty"`
+	User              *UserDetails           `json:"user,omitempty"`
 }
 
 // TransactionActivityType defines model for Transaction.ActivityType.
@@ -6118,12 +6185,21 @@ type TransactionAPIOptionDeliverable struct {
 
 // TransactionBaseInstrument defines model for TransactionBaseInstrument.
 type TransactionBaseInstrument struct {
-	AssetType    TransactionBaseInstrumentAssetType `json:"assetType"`
-	Cusip        *string                            `json:"cusip,omitempty"`
-	Description  *string                            `json:"description,omitempty"`
-	InstrumentId *int64                             `json:"instrumentId,omitempty"`
-	NetChange    *float64                           `json:"netChange,omitempty"`
-	Symbol       *string                            `json:"symbol,omitempty"`
+	AssetType TransactionBaseInstrumentAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64 `json:"closingPrice,omitempty"`
+	Cusip        *string  `json:"cusip,omitempty"`
+	Description  *string  `json:"description,omitempty"`
+	InstrumentId *int64   `json:"instrumentId,omitempty"`
+	NetChange    *float64 `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string `json:"status,omitempty"`
+	Symbol *string `json:"symbol,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // TransactionBaseInstrumentAssetType defines model for TransactionBaseInstrument.AssetType.
@@ -6131,13 +6207,22 @@ type TransactionBaseInstrumentAssetType string
 
 // TransactionCashEquivalent defines model for TransactionCashEquivalent.
 type TransactionCashEquivalent struct {
-	AssetType    TransactionCashEquivalentAssetType `json:"assetType"`
-	Cusip        *string                            `json:"cusip,omitempty"`
-	Description  *string                            `json:"description,omitempty"`
-	InstrumentId *int64                             `json:"instrumentId,omitempty"`
-	NetChange    *float64                           `json:"netChange,omitempty"`
-	Symbol       *string                            `json:"symbol,omitempty"`
-	Type         *TransactionCashEquivalentType     `json:"type,omitempty"`
+	AssetType TransactionCashEquivalentAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64 `json:"closingPrice,omitempty"`
+	Cusip        *string  `json:"cusip,omitempty"`
+	Description  *string  `json:"description,omitempty"`
+	InstrumentId *int64   `json:"instrumentId,omitempty"`
+	NetChange    *float64 `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string                        `json:"status,omitempty"`
+	Symbol *string                        `json:"symbol,omitempty"`
+	Type   *TransactionCashEquivalentType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // TransactionCashEquivalentAssetType defines model for TransactionCashEquivalent.AssetType.
@@ -6148,13 +6233,22 @@ type TransactionCashEquivalentType string
 
 // TransactionEquity defines model for TransactionEquity.
 type TransactionEquity struct {
-	AssetType    TransactionEquityAssetType `json:"assetType"`
-	Cusip        *string                    `json:"cusip,omitempty"`
-	Description  *string                    `json:"description,omitempty"`
-	InstrumentId *int64                     `json:"instrumentId,omitempty"`
-	NetChange    *float64                   `json:"netChange,omitempty"`
-	Symbol       *string                    `json:"symbol,omitempty"`
-	Type         *TransactionEquityType     `json:"type,omitempty"`
+	AssetType TransactionEquityAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64 `json:"closingPrice,omitempty"`
+	Cusip        *string  `json:"cusip,omitempty"`
+	Description  *string  `json:"description,omitempty"`
+	InstrumentId *int64   `json:"instrumentId,omitempty"`
+	NetChange    *float64 `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string                `json:"status,omitempty"`
+	Symbol *string                `json:"symbol,omitempty"`
+	Type   *TransactionEquityType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // TransactionEquityAssetType defines model for TransactionEquity.AssetType.
@@ -6165,17 +6259,26 @@ type TransactionEquityType string
 
 // TransactionFixedIncome defines model for TransactionFixedIncome.
 type TransactionFixedIncome struct {
-	AssetType    TransactionFixedIncomeAssetType `json:"assetType"`
-	Cusip        *string                         `json:"cusip,omitempty"`
-	Description  *string                         `json:"description,omitempty"`
-	Factor       *float64                        `json:"factor,omitempty"`
-	InstrumentId *int64                          `json:"instrumentId,omitempty"`
-	MaturityDate *time.Time                      `json:"maturityDate,omitempty"`
-	Multiplier   *float64                        `json:"multiplier,omitempty"`
-	NetChange    *float64                        `json:"netChange,omitempty"`
-	Symbol       *string                         `json:"symbol,omitempty"`
-	Type         *TransactionFixedIncomeType     `json:"type,omitempty"`
-	VariableRate *float64                        `json:"variableRate,omitempty"`
+	AssetType TransactionFixedIncomeAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice *float64   `json:"closingPrice,omitempty"`
+	Cusip        *string    `json:"cusip,omitempty"`
+	Description  *string    `json:"description,omitempty"`
+	Factor       *float64   `json:"factor,omitempty"`
+	InstrumentId *int64     `json:"instrumentId,omitempty"`
+	MaturityDate *time.Time `json:"maturityDate,omitempty"`
+	Multiplier   *float64   `json:"multiplier,omitempty"`
+	NetChange    *float64   `json:"netChange,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string                     `json:"status,omitempty"`
+	Symbol *string                     `json:"symbol,omitempty"`
+	Type   *TransactionFixedIncomeType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string  `json:"uniformSymbol,omitempty"`
+	VariableRate  *float64 `json:"variableRate,omitempty"`
 }
 
 // TransactionFixedIncomeAssetType defines model for TransactionFixedIncome.AssetType.
@@ -6191,19 +6294,28 @@ type TransactionInstrument struct {
 
 // TransactionMutualFund defines model for TransactionMutualFund.
 type TransactionMutualFund struct {
-	AssetType            TransactionMutualFundAssetType `json:"assetType"`
-	Cusip                *string                        `json:"cusip,omitempty"`
-	Description          *string                        `json:"description,omitempty"`
-	ExchangeCutoffTime   *time.Time                     `json:"exchangeCutoffTime,omitempty"`
-	FundFamilyName       *string                        `json:"fundFamilyName,omitempty"`
-	FundFamilySymbol     *string                        `json:"fundFamilySymbol,omitempty"`
-	FundGroup            *string                        `json:"fundGroup,omitempty"`
-	InstrumentId         *int64                         `json:"instrumentId,omitempty"`
-	NetChange            *float64                       `json:"netChange,omitempty"`
-	PurchaseCutoffTime   *time.Time                     `json:"purchaseCutoffTime,omitempty"`
-	RedemptionCutoffTime *time.Time                     `json:"redemptionCutoffTime,omitempty"`
-	Symbol               *string                        `json:"symbol,omitempty"`
-	Type                 *TransactionMutualFundType     `json:"type,omitempty"`
+	AssetType TransactionMutualFundAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice         *float64   `json:"closingPrice,omitempty"`
+	Cusip                *string    `json:"cusip,omitempty"`
+	Description          *string    `json:"description,omitempty"`
+	ExchangeCutoffTime   *time.Time `json:"exchangeCutoffTime,omitempty"`
+	FundFamilyName       *string    `json:"fundFamilyName,omitempty"`
+	FundFamilySymbol     *string    `json:"fundFamilySymbol,omitempty"`
+	FundGroup            *string    `json:"fundGroup,omitempty"`
+	InstrumentId         *int64     `json:"instrumentId,omitempty"`
+	NetChange            *float64   `json:"netChange,omitempty"`
+	PurchaseCutoffTime   *time.Time `json:"purchaseCutoffTime,omitempty"`
+	RedemptionCutoffTime *time.Time `json:"redemptionCutoffTime,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status *string                    `json:"status,omitempty"`
+	Symbol *string                    `json:"symbol,omitempty"`
+	Type   *TransactionMutualFundType `json:"type,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // TransactionMutualFundAssetType defines model for TransactionMutualFund.AssetType.
@@ -6214,7 +6326,10 @@ type TransactionMutualFundType string
 
 // TransactionOption defines model for TransactionOption.
 type TransactionOption struct {
-	AssetType               TransactionOptionAssetType         `json:"assetType"`
+	AssetType TransactionOptionAssetType `json:"assetType"`
+
+	// ClosingPrice Not in Schwab's spec; sent by the live API.
+	ClosingPrice            *float64                           `json:"closingPrice,omitempty"`
 	Cusip                   *string                            `json:"cusip,omitempty"`
 	Deliverable             *TransactionInstrument             `json:"deliverable,omitempty"`
 	Description             *string                            `json:"description,omitempty"`
@@ -6224,11 +6339,17 @@ type TransactionOption struct {
 	OptionDeliverables      *[]TransactionAPIOptionDeliverable `json:"optionDeliverables,omitempty"`
 	OptionPremiumMultiplier *int64                             `json:"optionPremiumMultiplier,omitempty"`
 	PutCall                 *TransactionOptionPutCall          `json:"putCall,omitempty"`
-	StrikePrice             *float64                           `json:"strikePrice,omitempty"`
-	Symbol                  *string                            `json:"symbol,omitempty"`
-	Type                    *TransactionOptionType             `json:"type,omitempty"`
-	UnderlyingCusip         *string                            `json:"underlyingCusip,omitempty"`
-	UnderlyingSymbol        *string                            `json:"underlyingSymbol,omitempty"`
+
+	// Status Not in Schwab's spec; sent by the live API.
+	Status           *string                `json:"status,omitempty"`
+	StrikePrice      *float64               `json:"strikePrice,omitempty"`
+	Symbol           *string                `json:"symbol,omitempty"`
+	Type             *TransactionOptionType `json:"type,omitempty"`
+	UnderlyingCusip  *string                `json:"underlyingCusip,omitempty"`
+	UnderlyingSymbol *string                `json:"underlyingSymbol,omitempty"`
+
+	// UniformSymbol The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+	UniformSymbol *string `json:"uniformSymbol,omitempty"`
 }
 
 // TransactionOptionAssetType defines model for TransactionOption.AssetType.
@@ -6318,6 +6439,15 @@ type UserPreferenceAccount struct {
 	AccountNumber      *string `json:"accountNumber,omitempty"`
 	AutoPositionEffect *bool   `json:"autoPositionEffect,omitempty"`
 	DisplayAcctId      *string `json:"displayAcctId,omitempty"`
+
+	// HasForexAccount Not in Schwab's spec; sent by the live API.
+	HasForexAccount *bool `json:"hasForexAccount,omitempty"`
+
+	// HasFuturesAccount Not in Schwab's spec; sent by the live API.
+	HasFuturesAccount *bool `json:"hasFuturesAccount,omitempty"`
+
+	// LotSelectionMethod The account's default tax-lot method (FIFO, ...). Not in Schwab's spec; sent by the live API.
+	LotSelectionMethod *string `json:"lotSelectionMethod,omitempty"`
 	NickName           *string `json:"nickName,omitempty"`
 	PrimaryAccount     *bool   `json:"primaryAccount,omitempty"`
 	Type               *string `json:"type,omitempty"`
@@ -10135,9 +10265,7 @@ type GetInstrumentsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *struct {
-		Instruments *[]InstrumentResponse `json:"instruments,omitempty"`
-	}
+	JSON200 *InstrumentsResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *ErrorResponse400
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -10155,9 +10283,7 @@ type GetInstrumentsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetInstrumentsResponse) GetJSON200() *struct {
-	Instruments *[]InstrumentResponse `json:"instruments,omitempty"`
-} {
+func (r GetInstrumentsResponse) GetJSON200() *InstrumentsResponse {
 	return r.JSON200
 }
 
@@ -10239,7 +10365,7 @@ type GetInstrumentsByCusipResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *InstrumentResponse
+	JSON200 *InstrumentsResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *ErrorResponse400
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -10261,7 +10387,7 @@ type GetInstrumentsByCusipResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetInstrumentsByCusipResponse) GetJSON200() *InstrumentResponse {
+func (r GetInstrumentsByCusipResponse) GetJSON200() *InstrumentsResponse {
 	return r.JSON200
 }
 
@@ -12019,7 +12145,7 @@ type GetUserPreferenceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]UserPreference
+	JSON200 *UserPreference
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -12047,7 +12173,7 @@ type GetUserPreferenceResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON200() *[]UserPreference {
+func (r GetUserPreferenceResponse) GetJSON200() *UserPreference {
 	return r.JSON200
 }
 
@@ -12674,9 +12800,7 @@ func ParseGetInstrumentsResponse(rsp *http.Response) (*GetInstrumentsResponse, e
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			Instruments *[]InstrumentResponse `json:"instruments,omitempty"`
-		}
+		var dest InstrumentsResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -12794,7 +12918,7 @@ func ParseGetInstrumentsByCusipResponse(rsp *http.Response) (*GetInstrumentsByCu
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest InstrumentResponse
+		var dest InstrumentsResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -14818,7 +14942,7 @@ func ParseGetUserPreferenceResponse(rsp *http.Response) (*GetUserPreferenceRespo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []UserPreference
+		var dest UserPreference
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

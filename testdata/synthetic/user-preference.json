@@ -1,0 +1,31 @@
+{
+  "accounts": [
+    {
+      "accountColor": "Green",
+      "accountNumber": "00000001",
+      "autoPositionEffect": false,
+      "displayAcctId": "...001",
+      "hasForexAccount": false,
+      "hasFuturesAccount": false,
+      "lotSelectionMethod": "FIFO",
+      "nickName": "Synthetic",
+      "primaryAccount": true,
+      "type": "BROKERAGE"
+    }
+  ],
+  "offers": [
+    {
+      "level2Permissions": true,
+      "mktDataPermission": "NP"
+    }
+  ],
+  "streamerInfo": [
+    {
+      "schwabClientChannel": "N9",
+      "schwabClientCorrelId": "00000000-0000-0000-0000-000000000000",
+      "schwabClientCustomerId": "SYNTHETIC",
+      "schwabClientFunctionId": "APIAPP",
+      "streamerSocketUrl": "wss://streamer-api.schwab.com/ws"
+    }
+  ]
+}

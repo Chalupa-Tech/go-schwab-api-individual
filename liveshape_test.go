@@ -159,6 +159,95 @@ var bodies = []struct {
 	{"live/movers-spx.json", "getMovers", nil},
 	{"live/instruments-fundamental.json", "getInstruments", nil},
 	{"live/instruments-cusip.json", "getInstrumentsByCusip", nil},
+	{"synthetic/account-numbers.json", "getAccountNumbers", nil},
+	{"synthetic/accounts.json", "getAccounts", nil},
+	{"synthetic/account.json", "getAccount", nil},
+	{"synthetic/orders.json", "getOrdersByPathParam", nil},
+	{"synthetic/orders.json", "getOrdersByQueryParam", nil},
+	{"synthetic/order.json", "getOrder", nil},
+	{"synthetic/transactions.json", "getTransactionsByPathParam", nil},
+	{"synthetic/transaction.json", "getTransactionsById", nil},
+	{"synthetic/user-preference.json", "getUserPreference", nil},
+}
+
+// Each synthetic body has exactly the leaf paths and JSON types of the shape
+// session 458's probe recorded from the live response (testdata/shapes), so
+// a synthetic body cannot drift from what Schwab sends. order.json is one
+// element of the orders list.
+func TestSyntheticBodiesHaveTheRecordedShape(t *testing.T) {
+	for file, shape := range map[string]struct {
+		file, prefix string
+	}{
+		"account-numbers.json": {"account-numbers.txt", ""},
+		"accounts.json":        {"accounts.txt", ""},
+		"account.json":         {"account.txt", ""},
+		"orders.json":          {"orders-all.txt", ""},
+		"order.json":           {"orders-all.txt", "[]"},
+		"transactions.json":    {"transactions-all-types-in-one-call.txt", ""},
+		"transaction.json":     {"transactions-all-types-in-one-call.txt", ""},
+		"user-preference.json": {"user-preference.txt", ""},
+	} {
+		t.Run(file, func(t *testing.T) {
+			want := map[string]bool{}
+			raw, err := os.ReadFile(filepath.Join("testdata", "shapes", shape.file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+				if shape.prefix != "" {
+					// One element of a list: "[].x" is ".x" of the element.
+					line = "." + strings.TrimPrefix(line, shape.prefix+".")
+				}
+				want[line] = true
+			}
+			body, err := os.ReadFile(filepath.Join("testdata", "synthetic", file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			v, err := decodeNumbers(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := map[string]bool{}
+			leaves("", v, got)
+			for p := range got {
+				if !want[p] {
+					t.Errorf("%s is not in the recorded shape", p)
+				}
+			}
+			for p := range want {
+				if !got[p] {
+					t.Errorf("%s is in the recorded shape and not in the body", p)
+				}
+			}
+		})
+	}
+}
+
+// leaves records every leaf of v as "path type", in the probe's notation:
+// ".key" for an object member, "[]" for an array element.
+func leaves(path string, v any, out map[string]bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			leaves(path+"."+k, e, out)
+		}
+	case []any:
+		if len(x) == 0 {
+			out[path+" array"] = true
+		}
+		for _, e := range x {
+			leaves(path+"[]", e, out)
+		}
+	case json.Number:
+		out[path+" number"] = true
+	case string:
+		out[path+" string"] = true
+	case bool:
+		out[path+" boolean"] = true
+	case nil:
+		out[path+" null"] = true
+	}
 }
 
 func TestResponsesSurviveTheClient(t *testing.T) {

@@ -1,0 +1,72 @@
+[
+  {
+    "accountNumber": "00000001",
+    "activityId": 700000001,
+    "description": "",
+    "netAmount": -150.65,
+    "orderId": 800000001,
+    "positionId": 600000001,
+    "qualifiedDividend": false,
+    "settlementDate": "2026-11-20T05:00:00+0000",
+    "status": "VALID",
+    "subAccount": "MARGIN",
+    "time": "2026-11-19T18:20:36+0000",
+    "tradeDate": "2026-11-19T05:00:00+0000",
+    "transferItems": [
+      {
+        "amount": 0,
+        "cost": -0.65,
+        "feeType": "COMMISSION",
+        "instrument": {
+          "assetType": "CURRENCY",
+          "closingPrice": 0,
+          "description": "USD currency",
+          "instrumentId": 1,
+          "status": "ACTIVE",
+          "symbol": "CURRENCY_USD"
+        },
+        "price": 0
+      },
+      {
+        "amount": 1,
+        "cost": -150,
+        "instrument": {
+          "assetType": "OPTION",
+          "closingPrice": 1.5,
+          "description": "SPDR S&P 500 ETF 12/19/2026 $700 Call",
+          "expirationDate": "2026-12-19T05:00:00+0000",
+          "instrumentId": 2000001,
+          "optionDeliverables": [
+            {
+              "deliverable": {
+                "assetType": "COLLECTIVE_INVESTMENT",
+                "closingPrice": 700.25,
+                "instrumentId": 3000001,
+                "status": "ACTIVE",
+                "symbol": "SPY",
+                "type": "EXCHANGE_TRADED_FUND",
+                "uniformSymbol": "SPY"
+              },
+              "deliverableNumber": 1,
+              "deliverableUnits": 100,
+              "rootSymbol": "SPY",
+              "strikePercent": 100
+            }
+          ],
+          "optionPremiumMultiplier": 100,
+          "putCall": "CALL",
+          "status": "ACTIVE",
+          "strikePrice": 700,
+          "symbol": "SPY   261219C00700000",
+          "type": "VANILLA",
+          "underlyingCusip": "78462F103",
+          "underlyingSymbol": "SPY",
+          "uniformSymbol": "SPY   261219C00700000"
+        },
+        "positionEffect": "OPENING",
+        "price": 1.5
+      }
+    ],
+    "type": "TRADE"
+  }
+]

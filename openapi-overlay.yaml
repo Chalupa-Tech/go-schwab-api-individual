@@ -227,20 +227,6 @@ actions:
   - target: $.components.schemas.Index.allOf[0]['$ref']
     update: '#/components/schemas/TransactionBaseInstrument'
 
-  # 7. Disambiguate AccountEquity and AccountMutualFund
-  - target: $.components.schemas.AccountEquity
-    update:
-      properties:
-        _type:
-          type: string
-          default: AccountEquity
-  - target: $.components.schemas.AccountMutualFund
-    update:
-      properties:
-        _type:
-          type: string
-          default: AccountMutualFund
-
   # 8. Fix isInCall Type Mismatch
   - target: $.components.schemas.MarginInitialBalance.properties.isInCall
     update:
@@ -280,3 +266,236 @@ actions:
     update:
       type: number
       format: double
+
+  # 11. Market-data fields the live responses send and the spec omits
+  # (phase 42's list, closed in phase 48). Each is in a recorded body in
+  # testdata/live; TestResponsesSurviveTheClient fails if one is dropped.
+  - target: $.components.schemas.Expiration.properties
+    update:
+      expirationDate:
+        type: string
+        format: date
+        description: The expiration date (New York). Not in Schwab's spec, which names an `expiration` field no response carries; sent by the live API.
+  - target: $.components.schemas.Fundamental.properties
+    update:
+      lastEarningsDate:
+        type: string
+        format: date-time
+        description: The date of the last earnings report. Not in Schwab's spec; sent by the live API.
+      sharesOutstanding:
+        type: number
+        format: double
+        description: Shares outstanding. Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.QuoteEquity.properties
+    update:
+      postMarketChange:
+        type: number
+        format: double
+        description: Change in price after the regular session. Not in Schwab's spec; sent by the live API.
+      postMarketPercentChange:
+        type: number
+        format: double
+        description: Percent change in price after the regular session. Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.QuoteOption.properties
+    update:
+      postMarketChange:
+        type: number
+        format: double
+        description: Change in price after the regular session. Not in Schwab's spec; sent by the live API.
+      postMarketPercentChange:
+        type: number
+        format: double
+        description: Percent change in price after the regular session. Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.QuoteMutualFund.properties
+    update:
+      lastPrice:
+        type: number
+        format: double
+        description: Last price. Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.ReferenceEquity.properties
+    update:
+      optionable:
+        type: boolean
+        description: Whether options trade on the symbol. Not in Schwab's spec; sent by the live API.
+      ethOptionEligible:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API. Meaning not documented.
+  - target: $.components.schemas.ReferenceIndex.properties
+    update:
+      optionable:
+        type: boolean
+        description: Whether options trade on the index. Not in Schwab's spec; sent by the live API.
+      ethOptionEligible:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API. Meaning not documented.
+      hasBinaryOptions:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API. Meaning not documented.
+  - target: $.components.schemas.ReferenceOption.properties
+    update:
+      underlyingAssetType:
+        type: string
+        description: The asset type of the option's underlying (EQUITY, INDEX, ...). Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.IndexResponse.properties
+    update:
+      fundamental:
+        $ref: '#/components/schemas/Fundamental'
+  - target: $.components.schemas.OptionResponse.properties
+    update:
+      regular:
+        $ref: '#/components/schemas/RegularMarket'
+  # The CUSIP lookup answers {"instruments": [...]}, like the symbol search,
+  # not a bare instrument. Both name one type.
+  - target: $.components.schemas
+    update:
+      InstrumentsResponse:
+        type: object
+        description: The instruments a search or CUSIP lookup found.
+        properties:
+          instruments:
+            type: array
+            items:
+              $ref: '#/components/schemas/InstrumentResponse'
+  - target: $.paths['/marketdata/v1/instruments/{cusip_id}'].get.responses['200'].content['application/json'].schema['$ref']
+    remove: true
+  - target: $.paths['/marketdata/v1/instruments/{cusip_id}'].get.responses['200'].content['application/json'].schema
+    update:
+      $ref: '#/components/schemas/InstrumentsResponse'
+  - target: $.paths['/marketdata/v1/instruments'].get.responses['200'].content['application/json'].schema.properties
+    remove: true
+  - target: $.paths['/marketdata/v1/instruments'].get.responses['200'].content['application/json'].schema.type
+    remove: true
+  - target: $.paths['/marketdata/v1/instruments'].get.responses['200'].content['application/json'].schema
+    update:
+      $ref: '#/components/schemas/InstrumentsResponse'
+
+  # 12. Account, order and transaction fields the live responses send and
+  # the spec omits (phase 42's list, and what decoding reached once D2 was
+  # fixed). Recorded as shapes only (testdata/shapes); the synthetic bodies
+  # in testdata/synthetic carry them.
+  - target: $.components.schemas
+    update:
+      AggregatedBalance:
+        type: object
+        description: Balances across the accounts the login reaches. Not in Schwab's spec; sent by the live API.
+        properties:
+          currentLiquidationValue:
+            type: number
+            format: double
+          liquidationValue:
+            type: number
+            format: double
+          currentIntradayBuyingPowerAmount:
+            type: number
+            format: double
+          intradayBuyingPowerAmount:
+            type: number
+            format: double
+  - target: $.components.schemas.Account.properties
+    update:
+      aggregatedBalance:
+        $ref: '#/components/schemas/AggregatedBalance'
+  - target: $.components.schemas.SecuritiesAccountBase.properties
+    update:
+      isPortfolioMargin:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API.
+      isIntradayMargin:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API.
+  # Current and projected balances of a margin account carry these too; the
+  # spec lists them only on the start-of-day (initial) balances.
+  - target: $.components.schemas.MarginBalance.properties
+    update:
+      accruedInterest:
+        type: number
+        format: double
+      bondValue:
+        type: number
+        format: double
+      cashBalance:
+        type: number
+        format: double
+        description: Current cash balance. Not in Schwab's spec for current balances; sent by the live API.
+      cashReceipts:
+        type: number
+        format: double
+      intradayBuyingPowerAmount:
+        type: number
+        format: double
+      liquidationValue:
+        type: number
+        format: double
+        description: Current liquidation value. Not in Schwab's spec for current balances; sent by the live API.
+      longMarketValue:
+        type: number
+        format: double
+      longOptionMarketValue:
+        type: number
+        format: double
+      moneyMarketFund:
+        type: number
+        format: double
+      mutualFundValue:
+        type: number
+        format: double
+      pendingDeposits:
+        type: number
+        format: double
+      savings:
+        type: number
+        format: double
+      shortMarketValue:
+        type: number
+        format: double
+      shortOptionMarketValue:
+        type: number
+        format: double
+  - target: $.components.schemas.AccountsBaseInstrument.properties
+    update:
+      uniformSymbol:
+        type: string
+        description: The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.OrderActivity.properties
+    update:
+      activityId:
+        type: integer
+        format: int64
+        description: Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.Transaction.properties
+    update:
+      qualifiedDividend:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API.
+  - target: $.components.schemas.TransactionBaseInstrument.properties
+    update:
+      closingPrice:
+        type: number
+        format: double
+        description: Not in Schwab's spec; sent by the live API.
+      status:
+        type: string
+        description: Not in Schwab's spec; sent by the live API.
+      uniformSymbol:
+        type: string
+        description: The symbol in one format across asset types. Not in Schwab's spec; sent by the live API.
+
+  # 13. GET /userPreference answers one object, not an array (phase 42, D4).
+  - target: $.paths['/trader/v1/userPreference'].get.responses['200'].content['application/json'].schema.items
+    remove: true
+  - target: $.paths['/trader/v1/userPreference'].get.responses['200'].content['application/json'].schema.type
+    remove: true
+  - target: $.paths['/trader/v1/userPreference'].get.responses['200'].content['application/json'].schema
+    update:
+      $ref: '#/components/schemas/UserPreference'
+  - target: $.components.schemas.UserPreferenceAccount.properties
+    update:
+      hasForexAccount:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API.
+      hasFuturesAccount:
+        type: boolean
+        description: Not in Schwab's spec; sent by the live API.
+      lotSelectionMethod:
+        type: string
+        description: The account's default tax-lot method (FIFO, ...). Not in Schwab's spec; sent by the live API.
