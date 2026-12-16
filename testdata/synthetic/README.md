@@ -9,7 +9,7 @@ Symbols and CUSIPs are public identifiers.
 
 What the shapes do not record, and was chosen here:
 
-- **Asset types.** A shape lists the fields of every instrument under one path, whatever its type. The bodies split them: positions and order legs are EQUITY; a transaction's transfer items are a CURRENCY fee and an OPTION whose deliverable is a COLLECTIVE_INVESTMENT (an ETF).
+- **Asset types.** A shape lists the fields of every instrument under one path, whatever its type. The bodies split them: positions are an EQUITY and a MUTUAL_FUND (one Go type, AccountsBaseInstrument, told apart by assetType), order legs EQUITY; a transaction's transfer items are a CURRENCY fee and an OPTION whose deliverable is a COLLECTIVE_INVESTMENT (an ETF).
 - **Enum values** (order status, session, transaction type and the rest): one valid value each.
 - **Times** are written with Schwab's `+0000` offset (phase 42, D2).
 - **`order.json`** is one element of the orders list, and **`transaction.json`** the transactions list: `getOrder` and `getTransactionsById` were not probed. The spec says `getTransactionsById` answers an array.

@@ -109,11 +109,11 @@
           "currentDayProfitLoss": 0,
           "currentDayProfitLossPercentage": 0.5,
           "instrument": {
-            "assetType": "EQUITY",
-            "cusip": "191216100",
+            "assetType": "MUTUAL_FUND",
+            "cusip": "922908710",
             "netChange": 0,
-            "symbol": "KO",
-            "uniformSymbol": "KO"
+            "symbol": "VFIAX",
+            "uniformSymbol": "VFIAX"
           },
           "longOpenProfitLoss": 12.5,
           "longQuantity": 20,
