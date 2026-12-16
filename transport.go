@@ -1,16 +1,18 @@
 package schwab
 
-// Not generated.
+// Not generated. The guard New puts in front of every request, and what it
+// does to every response.
 
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
 	"regexp"
 	"strconv"
-	"strings"
+	"time"
 )
 
 // MaxResponseBody is the most of one response the client reads. Schwab's
@@ -18,45 +20,60 @@ import (
 const MaxResponseBody int64 = 64 << 20
 
 // ErrResponseTooLarge is the error of a response whose body is longer than
-// MaxResponseBody. The generated client reads bodies whole (io.ReadAll), and
-// this is what bounds them. A call returns it wrapped: test with errors.Is.
+// MaxResponseBody, before or after its timestamps are rewritten. The
+// generated client reads bodies whole (io.ReadAll), and this is what bounds
+// them. A call returns it wrapped: test with errors.Is.
 var ErrResponseTooLarge = errors.New("schwab: response body exceeds MaxResponseBody")
 
-// NewTransport wraps base (http.DefaultTransport when nil) for Schwab's
-// responses. New uses it; use it directly only to build a client by hand.
-//
-//   - Every response body, success or error, is limited to MaxResponseBody:
-//     a longer one fails the request with ErrResponseTooLarge.
-//   - A JSON body is read before it is returned, and every string in it that is
-//     exactly a timestamp with a numeric offset written without a colon,
-//     "2026-11-19T18:20:36+0000" (optionally with fractional seconds), gets
-//     the colon, "2026-11-19T18:20:36+00:00". Schwab writes order and
-//     transaction times that way (phase 42, D2), and Go's time.Time reads RFC
-//     3339 only, so without it one such time fails the whole response. The
-//     same instant is kept. Any JSON string of exactly that form changes,
-//     whether or not the spec types it date-time.
-func NewTransport(base http.RoundTripper) http.RoundTripper {
-	if base == nil {
-		base = http.DefaultTransport
+// ErrNotARead is the error of a request the client refused to send because
+// it is not a GET without a body. The generated methods send only such
+// requests; this stops a request editor from changing one.
+var ErrNotARead = errors.New("schwab: the client sends only GET requests without a body")
+
+// ErrNullBody is the error of a JSON response whose body is null: it would
+// decode as an empty value of the expected type.
+var ErrNullBody = errors.New("schwab: the JSON response body is null")
+
+// readOnly is the doer New installs over the configured one, after every
+// option: requests are checked when they are final, and responses are
+// handled whichever http.Client sent them.
+type readOnly struct{ next HttpRequestDoer }
+
+func (d readOnly) Do(req *http.Request) (*http.Response, error) {
+	if req.Method != http.MethodGet || (req.Body != nil && req.Body != http.NoBody) || req.ContentLength != 0 {
+		return nil, fmt.Errorf("%w: %s %s", ErrNotARead, req.Method, req.URL.Redacted())
 	}
-	return transport{base: base}
-}
-
-type transport struct{ base http.RoundTripper }
-
-func (t transport) RoundTrip(req *http.Request) (*http.Response, error) {
-	res, err := t.base.RoundTrip(req)
+	res, err := d.next.Do(req)
 	if res == nil || err != nil {
 		return res, err
 	}
-	// A copy, never the response itself, so the replaced body never reaches
-	// a response the base transport keeps or hands out again.
+	return readResponse(res)
+}
+
+// readResponse bounds and normalises one response, returning a copy, never the
+// response itself.
+//
+//   - Every body, success or error, is limited to MaxResponseBody: a longer one
+//     fails the request with ErrResponseTooLarge.
+//   - A JSON body (application/json or +json, in any case) is read whole, and
+//     its media type is written in lower case: the generated parsers look for
+//     "json" case-sensitively. A body that is null fails with ErrNullBody.
+//   - In a JSON body, the string value of a member named in dateTimeKeys that is
+//     exactly a timestamp with a numeric offset written without a colon,
+//     "2026-11-19T18:20:36+0000" (optionally with fractional seconds, and a
+//     date that exists), gets the colon: "2026-11-19T18:20:36+00:00". Schwab
+//     writes order and transaction times that way (phase 42, D2), and Go's
+//     time.Time reads RFC 3339 only, so without it one such time fails the whole
+//     response. The same instant is kept. Object keys, other members, and
+//     strings with escapes are never changed.
+func readResponse(res *http.Response) (*http.Response, error) {
 	own := *res
 	own.Header = res.Header.Clone()
 	if res.Body == nil || res.Body == http.NoBody {
 		return &own, nil
 	}
-	if !isJSON(res.Header.Get("Content-Type")) {
+	mt, params, err := mime.ParseMediaType(res.Header.Get("Content-Type"))
+	if err != nil || !(mt == "application/json" || (len(mt) > 5 && mt[len(mt)-5:] == "+json")) {
 		own.Body = &limitedBody{rc: res.Body, left: MaxResponseBody}
 		return &own, nil
 	}
@@ -70,7 +87,14 @@ func (t transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if int64(len(b)) > MaxResponseBody {
 		return nil, ErrResponseTooLarge
 	}
+	if bytes.Equal(bytes.TrimSpace(b), []byte("null")) {
+		return nil, ErrNullBody
+	}
 	b = colonOffsets(b)
+	if int64(len(b)) > MaxResponseBody {
+		return nil, ErrResponseTooLarge
+	}
+	own.Header.Set("Content-Type", mime.FormatMediaType(mt, params))
 	own.Body = io.NopCloser(bytes.NewReader(b))
 	own.ContentLength = int64(len(b))
 	own.Header.Set("Content-Length", strconv.Itoa(len(b)))
@@ -78,25 +102,96 @@ func (t transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	return &own, nil
 }
 
-func isJSON(contentType string) bool {
-	mt, _, err := mime.ParseMediaType(contentType)
-	if err != nil {
-		return false
-	}
-	return mt == "application/json" || strings.HasSuffix(mt, "+json")
+// dateTimeKeys are the member names the generated types decode into a
+// time.Time. dateTimeKeysOtherwise are those of them that some other type
+// also uses for a string: a timestamp-shaped value there is rewritten too.
+// TestDateTimeKeysAreTheGeneratedOnes holds both lists to schwab.gen.go, so a
+// regeneration that adds or retypes one fails until they are updated.
+var dateTimeKeys = map[string]bool{
+	"cancelTime": true, "closeTime": true, "declarationDate": true, "divPayDate": true,
+	"enteredTime": true, "exchangeCutoffTime": true, "expirationDate": true,
+	"firstNoticeDate": true, "lastEarningsDate": true, "lastTradingDate": true,
+	"maturityDate": true, "nextDivExDate": true, "nextDivPayDate": true,
+	"purchaseCutoffTime": true, "redemptionCutoffTime": true, "releaseTime": true,
+	"settlementDate": true, "time": true, "tradeDate": true,
 }
 
-// offsetWithoutColon matches a whole JSON string holding a timestamp whose
-// offset has no colon. The quotes are part of the match, so a string that
-// only contains such a timestamp, or one inside an escaped quote, is left
-// alone.
-var offsetWithoutColon = regexp.MustCompile(`"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?)([+-]\d{2})(\d{2})"`)
+var dateTimeKeysOtherwise = map[string]bool{"declarationDate": true, "expirationDate": true}
 
+// compactOffset is a whole timestamp whose offset has no colon.
+var compactOffset = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?[+-]\d{4}$`)
+
+// colonOffsets rewrites, in a JSON document, the timestamps readResponse
+// describes. It scans the document's strings itself, so it can tell a key
+// from a value and the end of a string from an escaped quote. A document it
+// cannot scan is returned as it is, for the decoder to refuse.
 func colonOffsets(b []byte) []byte {
-	if !offsetWithoutColon.Match(b) {
+	var out []byte
+	last := 0
+	key := ""
+	valueOfKey := false // the next value is the member named key
+	for i := 0; i < len(b); i++ {
+		c := b[i]
+		if c == ' ' || c == '\t' || c == '\n' || c == '\r' {
+			continue
+		}
+		if c != '"' {
+			valueOfKey = false
+			continue
+		}
+		end, escaped := i+1, false
+		for ; end < len(b) && b[end] != '"'; end++ {
+			if b[end] == '\\' {
+				escaped = true
+				end++
+			}
+		}
+		if end >= len(b) {
+			return b
+		}
+		s := b[i+1 : end]
+		next := end + 1
+		for next < len(b) && (b[next] == ' ' || b[next] == '\t' || b[next] == '\n' || b[next] == '\r') {
+			next++
+		}
+		switch {
+		case !valueOfKey && next < len(b) && b[next] == ':':
+			key, valueOfKey = "", true
+			if !escaped {
+				key = string(s)
+			}
+			i = next
+			continue
+		case valueOfKey && !escaped && dateTimeKeys[key]:
+			if fixed, ok := withColon(s); ok {
+				out = append(out, b[last:i+1]...)
+				out = append(out, fixed...)
+				last = end
+			}
+		}
+		valueOfKey = false
+		i = end
+	}
+	if out == nil {
 		return b
 	}
-	return offsetWithoutColon.ReplaceAll(b, []byte(`"$1$2:$3"`))
+	return append(out, b[last:]...)
+}
+
+// withColon is s with a colon in its offset, when s is a timestamp of a date
+// that exists with an offset written without one.
+func withColon(s []byte) ([]byte, bool) {
+	if !compactOffset.Match(s) {
+		return nil, false
+	}
+	if _, err := time.Parse("2006-01-02T15:04:05.999999999-0700", string(s)); err != nil {
+		return nil, false
+	}
+	n := len(s)
+	fixed := make([]byte, 0, n+1)
+	fixed = append(fixed, s[:n-2]...)
+	fixed = append(fixed, ':')
+	return append(fixed, s[n-2:]...), true
 }
 
 // limitedBody reads at most left bytes of rc, and fails rather than ending

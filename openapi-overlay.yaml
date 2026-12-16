@@ -499,3 +499,12 @@ actions:
       lotSelectionMethod:
         type: string
         description: The account's default tax-lot method (FIFO, ...). Not in Schwab's spec; sent by the live API.
+
+  # 14. Error bodies are not decoded (market-data phase 48, review entry 2).
+  # The specs type them (ErrorResponse, ServiceError, an Error id in UUID
+  # format), and a generated parser that fails to decode one returns an error
+  # and no response, so the status, the headers and the body are lost. Without
+  # a schema the client returns every refusal as a response: StatusCode(),
+  # HTTPResponse (Schwab-Client-CorrelId) and the raw Body.
+  - target: $.components.responses.*.content
+    remove: true

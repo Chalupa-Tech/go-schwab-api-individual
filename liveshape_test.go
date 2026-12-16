@@ -21,6 +21,7 @@ package schwab_test
 import (
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
 	"net/http"
@@ -170,57 +171,83 @@ var bodies = []struct {
 	{"synthetic/user-preference.json", "getUserPreference", nil},
 }
 
-// Each synthetic body has exactly the leaf paths and JSON types of the shape
-// session 458's probe recorded from the live response (testdata/shapes), so
-// a synthetic body cannot drift from what Schwab sends. order.json is one
-// element of the orders list.
+// recordedShape is the shape session 458's probe recorded from one live
+// response (testdata/shapes): file, and prefix when the body is one element
+// of a recorded list.
+type recordedShape struct{ file, prefix string }
+
+// syntheticShapes binds each synthetic body to the recording of every
+// operation it is served to: orders.json to both order lists, each against
+// its own recording. getOrder and getTransactionsById have no recording
+// (docs/OVERLAY_STRATEGY.md, "not checked live"): order.json is held to one
+// element of an order list, transaction.json to the transactions list.
+var syntheticShapes = map[string][]recordedShape{
+	"account-numbers.json": {{"account-numbers.txt", ""}},
+	"accounts.json":        {{"accounts.txt", ""}},
+	"account.json":         {{"account.txt", ""}},
+	"orders.json":          {{"orders-all.txt", ""}, {"account-orders.txt", ""}},
+	"order.json":           {{"orders-all.txt", "[]"}, {"account-orders.txt", "[]"}},
+	"transactions.json":    {{"transactions-all-types-in-one-call.txt", ""}},
+	"transaction.json":     {{"transactions-all-types-in-one-call.txt", ""}},
+	"user-preference.json": {{"user-preference.txt", ""}},
+}
+
+// Each synthetic body has exactly the leaf paths and JSON types of every
+// shape it is bound to, so a synthetic body cannot drift from what Schwab
+// sends. Each recording is used.
 func TestSyntheticBodiesHaveTheRecordedShape(t *testing.T) {
-	for file, shape := range map[string]struct {
-		file, prefix string
-	}{
-		"account-numbers.json": {"account-numbers.txt", ""},
-		"accounts.json":        {"accounts.txt", ""},
-		"account.json":         {"account.txt", ""},
-		"orders.json":          {"orders-all.txt", ""},
-		"order.json":           {"orders-all.txt", "[]"},
-		"transactions.json":    {"transactions-all-types-in-one-call.txt", ""},
-		"transaction.json":     {"transactions-all-types-in-one-call.txt", ""},
-		"user-preference.json": {"user-preference.txt", ""},
-	} {
-		t.Run(file, func(t *testing.T) {
-			want := map[string]bool{}
-			raw, err := os.ReadFile(filepath.Join("testdata", "shapes", shape.file))
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
-				if shape.prefix != "" {
-					// One element of a list: "[].x" is ".x" of the element.
-					line = "." + strings.TrimPrefix(line, shape.prefix+".")
+	used := map[string]bool{}
+	for _, shapes := range syntheticShapes {
+		for _, s := range shapes {
+			used[s.file] = true
+		}
+	}
+	recordings, err := filepath.Glob(filepath.Join("testdata", "shapes", "*.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range recordings {
+		if !used[filepath.Base(r)] {
+			t.Errorf("recording %s holds no synthetic body", r)
+		}
+	}
+	for file, shapes := range syntheticShapes {
+		for _, shape := range shapes {
+			t.Run(file+"~"+shape.file, func(t *testing.T) {
+				want := map[string]bool{}
+				raw, err := os.ReadFile(filepath.Join("testdata", "shapes", shape.file))
+				if err != nil {
+					t.Fatal(err)
 				}
-				want[line] = true
-			}
-			body, err := os.ReadFile(filepath.Join("testdata", "synthetic", file))
-			if err != nil {
-				t.Fatal(err)
-			}
-			v, err := decodeNumbers(body)
-			if err != nil {
-				t.Fatal(err)
-			}
-			got := map[string]bool{}
-			leaves("", v, got)
-			for p := range got {
-				if !want[p] {
-					t.Errorf("%s is not in the recorded shape", p)
+				for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+					if shape.prefix != "" {
+						// One element of a list: "[].x" is ".x" of the element.
+						line = "." + strings.TrimPrefix(line, shape.prefix+".")
+					}
+					want[line] = true
 				}
-			}
-			for p := range want {
-				if !got[p] {
-					t.Errorf("%s is in the recorded shape and not in the body", p)
+				body, err := os.ReadFile(filepath.Join("testdata", "synthetic", file))
+				if err != nil {
+					t.Fatal(err)
 				}
-			}
-		})
+				v, err := decodeNumbers(body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got := map[string]bool{}
+				leaves("", v, got)
+				for p := range got {
+					if !want[p] {
+						t.Errorf("%s is not in the recorded shape", p)
+					}
+				}
+				for p := range want {
+					if !got[p] {
+						t.Errorf("%s is in the recorded shape and not in the body", p)
+					}
+				}
+			})
+		}
 	}
 }
 
@@ -252,14 +279,18 @@ func leaves(path string, v any, out map[string]bool) {
 
 func TestResponsesSurviveTheClient(t *testing.T) {
 	covered := map[string]bool{}
+	ran := 0
 	for _, b := range bodies {
-		covered[b.op] = true
-		t.Run(b.file, func(t *testing.T) {
+		t.Run(b.op+"~"+b.file, func(t *testing.T) {
+			call, ok := calls[b.op]
+			if !ok {
+				t.Fatalf("no call for %s", b.op)
+			}
 			body, err := os.ReadFile(filepath.Join("testdata", b.file))
 			if err != nil {
 				t.Fatal(err)
 			}
-			v, err := calls[b.op](clientServing(t, served{body: body}))
+			v, err := call(clientServing(t, served{body: body}))
 			if err != nil {
 				t.Fatalf("%s: %v", b.op, err)
 			}
@@ -293,10 +324,23 @@ func TestResponsesSurviveTheClient(t *testing.T) {
 			if len(gone) > 0 {
 				t.Errorf("listed as known but no longer different (remove from known):\n  %s", strings.Join(gone, "\n  "))
 			}
+			// Counted only once the body was compared.
+			covered[b.op] = true
+			ran++
 		})
 	}
+	if ran == 0 {
+		t.Fatal("no response body was compared")
+	}
+	if ran < len(bodies) && strings.Contains(flag.Lookup("test.run").Value.String(), "/") {
+		t.Logf("%d of %d bodies compared (a subtest filter); coverage not checked", ran, len(bodies))
+		return
+	}
+	// Coverage is of the operations oapi-codegen.yaml generates, not of the
+	// calls table, so an operation cannot leave the check by leaving both
+	// tables.
 	var missing []string
-	for op := range calls {
+	for _, op := range readOperations(t) {
 		if !covered[op] {
 			missing = append(missing, op)
 		}

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 )
 
 // BaseURL is the host both of Schwab's APIs share. Every generated path
@@ -24,26 +25,67 @@ func StaticToken(token string) TokenSource {
 	return func(context.Context) (string, error) { return token, nil }
 }
 
-// New returns a client for every read operation of Schwab's Trader API.
+// DefaultTimeout bounds one call, the response body included, when New is
+// given no http.Client.
+const DefaultTimeout = 60 * time.Second
+
+// New returns a client for every read operation of Schwab's Trader API. It
+// is the client's only supported constructor: the generated NewClient and
+// NewClientWithResponses have none of what follows.
 //
-// Requests go through a copy of hc (http.DefaultClient's settings when nil)
-// whose transport is wrapped by NewTransport, so every response body is
-// limited to MaxResponseBody and its "+0000" offsets are read as RFC 3339.
-// hc itself is not changed. Each request carries "Authorization: Bearer"
-// with the token from token; a nil token means hc authenticates every
-// request itself (an oauth2.Transport, say), and New sends no header. Options
-// are applied after these, so WithBaseURL points the client at a test server.
+// Requests go through a copy of hc; hc itself is not changed. With hc nil,
+// the copy is of http.DefaultClient with a Timeout of DefaultTimeout. A copy
+// with no CheckRedirect follows a redirect only to https, so a token is never
+// sent in the clear.
+//
+// Each request carries "Authorization: Bearer" with the token from token; a
+// nil token means hc authenticates every request itself (an oauth2.Transport,
+// say), and New sends no header. Options are applied after these, so
+// WithBaseURL points the client at a test server.
+//
+// Whatever the options, every request then passes one guard before it is
+// sent, which no option or request editor can replace: a request that is not
+// a GET, or has a body, fails with ErrNotARead; and every response is bounded
+// and normalised (readResponse): its body is at most MaxResponseBody, a JSON
+// body's media type is written in lower case, a JSON body that is null fails
+// with ErrNullBody, and its timestamps with an offset written "+0000" are read
+// as RFC 3339.
 func New(hc *http.Client, token TokenSource, opts ...ClientOption) (*ClientWithResponses, error) {
-	own := &http.Client{}
+	own := *http.DefaultClient
 	if hc != nil {
-		*own = *hc
+		own = *hc
+	} else {
+		own.Timeout = DefaultTimeout
 	}
-	own.Transport = NewTransport(own.Transport)
-	all := []ClientOption{WithHTTPClient(own)}
+	if own.CheckRedirect == nil {
+		own.CheckRedirect = httpsOnly
+	}
+	all := []ClientOption{WithHTTPClient(&own)}
 	if token != nil {
 		all = append(all, WithRequestEditorFn(bearer(token)))
 	}
-	return NewClientWithResponses(BaseURL, append(all, opts...)...)
+	c, err := NewClientWithResponses(BaseURL, append(all, opts...)...)
+	if err != nil {
+		return nil, err
+	}
+	inner, ok := c.ClientInterface.(*Client)
+	if !ok {
+		return nil, errors.New("schwab: the generated client is not a *Client")
+	}
+	inner.Client = readOnly{inner.Client}
+	return c, nil
+}
+
+// httpsOnly follows at most 10 redirects (net/http's default), and none to
+// a URL that is not https.
+func httpsOnly(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("schwab: stopped after 10 redirects")
+	}
+	if req.URL.Scheme != "https" {
+		return fmt.Errorf("schwab: refused a redirect to %s, which is not https", req.URL.Redacted())
+	}
+	return nil
 }
 
 func bearer(token TokenSource) RequestEditorFn {

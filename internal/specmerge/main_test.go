@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -70,7 +72,40 @@ func TestMergeRefuses(t *testing.T) {
 				spec("https://api.example.com/a/v1", map[string]any{"/x": map[string]any{}}, map[string]any{"A": map[string]any{}}),
 				spec("https://api.example.com/a/v1", map[string]any{"/x": map[string]any{}}, map[string]any{"B": map[string]any{}}),
 			},
-			"in two specs",
+			"are one route",
+		},
+		"one route with two parameter names": {
+			[]map[string]any{
+				spec("https://api.example.com/a/v1", map[string]any{"/x/{id}": map[string]any{}, "/x/{key}": map[string]any{}}, map[string]any{"A": map[string]any{}}),
+			},
+			"are one route",
+		},
+		"a PATCH operation": {
+			[]map[string]any{
+				spec("https://api.example.com/a/v1", map[string]any{"/x": map[string]any{"patch": map[string]any{}}}, map[string]any{"A": map[string]any{}}),
+			},
+			"PATCH operation",
+		},
+		"a header that differs beyond its wording": {
+			[]map[string]any{
+				withHeader(ok("https://api.example.com/a/v1", map[string]any{"A": map[string]any{}}), map[string]any{"description": "one", "schema": map[string]any{"type": "string"}}),
+				withHeader(ok("https://api.example.com/b/v1", map[string]any{"B": map[string]any{}}), map[string]any{"description": "two", "schema": map[string]any{"type": "integer"}}),
+			},
+			"components.headers.Schwab-Client-CorrelId differs",
+		},
+		"an oauth scheme with another token URL": {
+			[]map[string]any{
+				withOAuth(ok("https://api.example.com/a/v1", map[string]any{"A": map[string]any{}}), "AAA", "https://api.example.com/v1/oauth/token"),
+				withOAuth(ok("https://api.example.com/b/v1", map[string]any{"B": map[string]any{}}), "BBB", "https://evil.example.com/token"),
+			},
+			"components.securitySchemes.oauth differs",
+		},
+		"a tag defined twice differently": {
+			[]map[string]any{
+				withTag(ok("https://api.example.com/a/v1", map[string]any{"A": map[string]any{}}), "one"),
+				withTag(ok("https://api.example.com/b/v1", map[string]any{"B": map[string]any{}}), "two"),
+			},
+			"defined twice differently",
 		},
 	} {
 		_, err := merge(c.specs)
@@ -80,13 +115,38 @@ func TestMergeRefuses(t *testing.T) {
 	}
 }
 
+func withHeader(s map[string]any, h map[string]any) map[string]any {
+	s["components"].(map[string]any)["headers"] = map[string]any{"Schwab-Client-CorrelId": h}
+	return s
+}
+
+func withOAuth(s map[string]any, clientID, tokenURL string) map[string]any {
+	s["components"].(map[string]any)["securitySchemes"] = map[string]any{"oauth": map[string]any{
+		"type": "oauth2",
+		"flows": map[string]any{"authorizationCode": map[string]any{
+			"authorizationUrl": "https://api.example.com/v1/oauth/authorize?response_type=code&client_id=" + clientID + "&scope=readonly",
+			"tokenUrl":         tokenURL,
+			"scopes":           map[string]any{},
+		}},
+	}}
+	return s
+}
+
+func withTag(s map[string]any, description string) map[string]any {
+	s["tags"] = []any{map[string]any{"name": "Quotes", "description": description}}
+	return s
+}
+
 // The two clashes the saved specs have are accepted, the first spec's copy
-// kept.
+// kept: the header's wording, example and required, and the portal's
+// client_id in the oauth authorization URL.
 func TestMergeAcceptsTheListedClashes(t *testing.T) {
 	a := spec("https://api.example.com/a/v1", map[string]any{"/x": map[string]any{}}, map[string]any{"A": map[string]any{}})
 	b := spec("https://api.example.com/b/v1", map[string]any{"/y": map[string]any{}}, map[string]any{"B": map[string]any{}})
-	a["components"].(map[string]any)["headers"] = map[string]any{"Schwab-Client-CorrelId": map[string]any{"description": "one"}}
-	b["components"].(map[string]any)["headers"] = map[string]any{"Schwab-Client-CorrelId": map[string]any{"description": "two"}}
+	withHeader(a, map[string]any{"description": "one", "schema": map[string]any{"type": "string"}})
+	withHeader(b, map[string]any{"description": "two", "required": true, "schema": map[string]any{"type": "string", "example": "0a7f"}})
+	withOAuth(a, "AAA", "https://api.example.com/v1/oauth/token")
+	withOAuth(b, "BBB", "https://api.example.com/v1/oauth/token")
 	m, err := merge([]map[string]any{a, b})
 	if err != nil {
 		t.Fatal(err)
@@ -94,5 +154,32 @@ func TestMergeAcceptsTheListedClashes(t *testing.T) {
 	h := m["components"].(map[string]any)["headers"].(map[string]any)["Schwab-Client-CorrelId"].(map[string]any)
 	if h["description"] != "one" {
 		t.Errorf("kept %v", h)
+	}
+}
+
+// read refuses a document the merge could not see whole, or whose
+// references would point into the wrong document after it.
+func TestReadRefuses(t *testing.T) {
+	for name, c := range map[string]struct{ body, want string }{
+		"a key given twice":     {`{"paths":{"/x":{},"/x":{"get":{}}}}`, "given twice"},
+		"content after it":      {`{"paths":{}} {"paths":{}}`, "content after"},
+		"a reference elsewhere": {`{"paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/paths/~1y"}}}}}}`, "not a component"},
+		"an operationRef":       {`{"components":{"links":{"L":{"operationRef":"#/paths/~1x/get"}}}}`, "operationRef"},
+	} {
+		path := filepath.Join(t.TempDir(), "spec.json")
+		if err := os.WriteFile(path, []byte(c.body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		_, err := read(path)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err %v, want one containing %q", name, err, c.want)
+		}
+	}
+	path := filepath.Join(t.TempDir(), "spec.json")
+	if err := os.WriteFile(path, []byte(`{"paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/components/responses/R"}}}}}, "a":[{"k":1},{"k":2}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := read(path); err != nil {
+		t.Errorf("a well-formed spec: %v", err)
 	}
 }

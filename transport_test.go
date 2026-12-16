@@ -1,13 +1,18 @@
 package schwab_test
 
-// Not generated. The transport New installs: the response-body limit and
-// Schwab's "+0000" offsets, both tested through the generated client.
+// Not generated. The guard New installs: GET only, the response-body limit,
+// JSON media types and Schwab's "+0000" offsets, all tested through the
+// generated client.
 
 import (
 	"context"
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"reflect"
+	"regexp"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -41,7 +46,9 @@ func (s streamed) RoundTrip(req *http.Request) (*http.Response, error) {
 }
 
 // A body past MaxResponseBody fails the call with ErrResponseTooLarge, JSON
-// or not; a body of exactly the limit is read.
+// or not; a body of exactly the limit is read, unless rewriting its
+// timestamps takes it past the limit. An http.Client given as an option
+// after New's own is bounded too.
 func TestTransportBoundsTheBody(t *testing.T) {
 	over := func() io.Reader { return io.LimitReader(spaces{}, schwab.MaxResponseBody+1) }
 	for _, ct := range []string{"application/json", "text/plain"} {
@@ -59,6 +66,23 @@ func TestTransportBoundsTheBody(t *testing.T) {
 	if err != nil || res.JSON200 == nil {
 		t.Fatalf("a body of exactly MaxResponseBody: err %v, chain %v", err, res)
 	}
+	stamp := `[{"enteredTime":"2026-11-19T18:20:36+0000"}`
+	expands := func() io.Reader {
+		return io.MultiReader(strings.NewReader(stamp), io.LimitReader(spaces{}, schwab.MaxResponseBody-int64(len(stamp))-1), strings.NewReader("]"))
+	}
+	_, err = clientServing(t, streamed{r: expands, contentType: "application/json"}).
+		GetOrdersByQueryParamWithResponse(ctx, &schwab.GetOrdersByQueryParamParams{})
+	if !errors.Is(err, schwab.ErrResponseTooLarge) {
+		t.Errorf("a body the rewrite takes past the limit: err = %v", err)
+	}
+	optioned, err := schwab.New(nil, schwab.StaticToken("t"),
+		schwab.WithHTTPClient(&http.Client{Transport: streamed{r: over, contentType: "application/json"}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := optioned.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"}); !errors.Is(err, schwab.ErrResponseTooLarge) {
+		t.Errorf("WithHTTPClient as an option: err = %v, want ErrResponseTooLarge", err)
+	}
 }
 
 // Order and transaction times with an offset written "+0000" decode (phase
@@ -68,6 +92,7 @@ func TestTransportAcceptsOffsetWithoutColon(t *testing.T) {
 		"enteredTime":"2026-11-19T18:20:36+0000",
 		"closeTime":"2026-11-19T13:20:36.123-0500",
 		"tag":"text \"2026-11-19T18:20:36+0000\" inside",
+		"statusDescription":"x\\",
 		"destinationLinkName":"2026-11-19T18:20:36+0000",
 		"orderActivityCollection":[{"executionLegs":[{"time":"2026-11-19T18:20:36.5+0000"}]}]}]`
 	res, err := clientServing(t, served{body: []byte(body)}).
@@ -98,13 +123,13 @@ func TestTransportAcceptsOffsetWithoutColon(t *testing.T) {
 	if leg := (*(*o.OrderActivityCollection)[0].ExecutionLegs)[0].Time; !leg.Equal(at.Add(500 * time.Millisecond)) {
 		t.Errorf("leg time %v", leg)
 	}
-	// A string that only contains a timestamp is left alone; one that is
-	// exactly one gets the colon, whatever its field (NewTransport says so).
+	// Only a date-time member's whole value changes: never another member,
+	// a key, a string with escapes, or a date that does not exist.
 	if *o.Tag != `text "2026-11-19T18:20:36+0000" inside` {
 		t.Errorf("tag changed to %q", *o.Tag)
 	}
-	if *o.DestinationLinkName != "2026-11-19T18:20:36+00:00" {
-		t.Errorf("destinationLinkName %q", *o.DestinationLinkName)
+	if *o.DestinationLinkName != "2026-11-19T18:20:36+0000" {
+		t.Errorf("destinationLinkName changed to %q", *o.DestinationLinkName)
 	}
 	if res.HTTPResponse.ContentLength != int64(len(res.Body)) {
 		t.Errorf("Content-Length %d for a body of %d bytes", res.HTTPResponse.ContentLength, len(res.Body))
@@ -156,3 +181,141 @@ func TestNewSendsTheTokenAndKeepsTheCallersClient(t *testing.T) {
 		t.Errorf("Authorization %q with no TokenSource", got)
 	}
 }
+
+// colonOffsets, through a client, on what it must leave alone.
+func TestTransportRewritesOnlyDateTimeValues(t *testing.T) {
+	for name, c := range map[string]struct{ in, want string }{
+		"a date-time member":           {`[{"enteredTime":"2026-11-19T18:20:36+0000"}]`, `[{"enteredTime":"2026-11-19T18:20:36+00:00"}]`},
+		"a key shaped like a time":     {`{"2026-11-19T18:20:36+0000":"2026-11-19T18:20:36+0000"}`, `{"2026-11-19T18:20:36+0000":"2026-11-19T18:20:36+0000"}`},
+		"a date that does not exist":   {`[{"enteredTime":"2026-02-30T18:20:36+0000"}]`, `[{"enteredTime":"2026-02-30T18:20:36+0000"}]`},
+		"an escaped quote before it":   {`[{"tag":"a\"","enteredTime":"2026-11-19T18:20:36+0000"}]`, `[{"tag":"a\"","enteredTime":"2026-11-19T18:20:36+00:00"}]`},
+		"a time inside a longer value": {`[{"enteredTime":"x 2026-11-19T18:20:36+0000"}]`, `[{"enteredTime":"x 2026-11-19T18:20:36+0000"}]`},
+		"another member":               {`[{"tag":"2026-11-19T18:20:36+0000"}]`, `[{"tag":"2026-11-19T18:20:36+0000"}]`},
+		"a value in an array":          {`[{"enteredTime":["2026-11-19T18:20:36+0000"]}]`, `[{"enteredTime":["2026-11-19T18:20:36+0000"]}]`},
+	} {
+		res, err := clientServing(t, served{body: []byte(c.in)}).GetOrdersByQueryParamWithResponse(ctx, &schwab.GetOrdersByQueryParamParams{})
+		if err != nil {
+			// The decoder may refuse the body; what the transport passed on is
+			// still what is checked.
+			t.Logf("%s: %v", name, err)
+		}
+		if res != nil && string(res.Body) != c.want {
+			t.Errorf("%s: %s, want %s", name, res.Body, c.want)
+		}
+	}
+}
+
+// The members colonOffsets rewrites are those the generated types decode into
+// a time.Time, and the ones another type uses for something else are listed,
+// so a regeneration that adds, removes or retypes one fails here.
+func TestDateTimeKeysAreTheGeneratedOnes(t *testing.T) {
+	src, err := os.ReadFile("schwab.gen.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	field := regexp.MustCompile("(?m)^\\s+\\w+\\s+(\\S+)\\s+`json:\"([^\",]+)")
+	times, others := map[string]bool{}, map[string]bool{}
+	for _, m := range field.FindAllStringSubmatch(string(src), -1) {
+		if strings.Contains(m[1], "time.Time") {
+			times[m[2]] = true
+		}
+	}
+	for _, m := range field.FindAllStringSubmatch(string(src), -1) {
+		if times[m[2]] && !strings.Contains(m[1], "time.Time") && strings.Contains(m[1], "string") {
+			others[m[2]] = true
+		}
+	}
+	if !reflect.DeepEqual(times, schwab.DateTimeKeys) {
+		t.Errorf("time.Time members %v, dateTimeKeys %v", keys(times), keys(schwab.DateTimeKeys))
+	}
+	if !reflect.DeepEqual(others, schwab.DateTimeKeysOtherwise) {
+		t.Errorf("date-time members also typed string %v, dateTimeKeysOtherwise %v", keys(others), keys(schwab.DateTimeKeysOtherwise))
+	}
+}
+
+func keys(m map[string]bool) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// A JSON media type in any case decodes, a null body is an error, and a body
+// the transport passes on carries its media type in lower case.
+func TestTransportReadsJSONMediaTypes(t *testing.T) {
+	for _, ct := range []string{"Application/JSON", "application/json; charset=UTF-8", "APPLICATION/JSON;charset=utf-8"} {
+		c := clientServing(t, streamed{r: func() io.Reader { return strings.NewReader(`{"symbol":"SPY"}`) }, contentType: ct})
+		res, err := c.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"})
+		if err != nil || res.JSON200 == nil {
+			t.Errorf("%s: err %v, decoded %v", ct, err, res != nil && res.JSON200 != nil)
+		}
+	}
+	c := clientServing(t, streamed{r: func() io.Reader { return strings.NewReader(" null ") }, contentType: "application/json"})
+	if _, err := c.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"}); !errors.Is(err, schwab.ErrNullBody) {
+		t.Errorf("a null body: err = %v, want ErrNullBody", err)
+	}
+}
+
+// A request editor cannot make the client send anything but a GET without a
+// body: the guard checks the request after every editor.
+func TestGuardRefusesAWrite(t *testing.T) {
+	rec := &recorder{}
+	for name, edit := range map[string]schwab.RequestEditorFn{
+		"method": func(_ context.Context, req *http.Request) error { req.Method = http.MethodPost; return nil },
+		"body": func(_ context.Context, req *http.Request) error {
+			req.Body = io.NopCloser(strings.NewReader("{}"))
+			req.ContentLength = 2
+			return nil
+		},
+	} {
+		c, err := schwab.New(&http.Client{Transport: rec}, schwab.StaticToken("t"), schwab.WithRequestEditorFn(edit))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := c.GetAccountNumbers(ctx); !errors.Is(err, schwab.ErrNotARead) {
+			t.Errorf("%s, a client editor: err = %v, want ErrNotARead", name, err)
+		}
+		plain, err := schwab.New(&http.Client{Transport: rec}, schwab.StaticToken("t"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := plain.GetAccountNumbers(ctx, edit); !errors.Is(err, schwab.ErrNotARead) {
+			t.Errorf("%s, a call editor: err = %v, want ErrNotARead", name, err)
+		}
+	}
+	if len(rec.seen) != 0 {
+		t.Errorf("%d refused requests were sent", len(rec.seen))
+	}
+}
+
+// New's own http.Client, with none given, has a deadline; a redirect to a
+// URL that is not https is refused, so the token is not sent in the clear.
+func TestNewDefaultsAndRedirects(t *testing.T) {
+	c, err := schwab.New(nil, schwab.StaticToken("t"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hc := schwab.HTTPClientOf(c)
+	if hc.Timeout != schwab.DefaultTimeout || hc.CheckRedirect == nil {
+		t.Errorf("Timeout %v, CheckRedirect set %v", hc.Timeout, hc.CheckRedirect != nil)
+	}
+	redirect := roundTrip(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Scheme == "http" {
+			t.Errorf("followed a redirect to %s", req.URL)
+		}
+		return &http.Response{StatusCode: http.StatusFound, Header: http.Header{"Location": {"http://api.schwabapi.com/x"}}, Body: http.NoBody, Request: req}, nil
+	})
+	c, err = schwab.New(&http.Client{Transport: redirect}, schwab.StaticToken("t"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.GetAccountNumbers(ctx); err == nil || !strings.Contains(err.Error(), "not https") {
+		t.Errorf("a redirect to http: err = %v", err)
+	}
+}
+
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }

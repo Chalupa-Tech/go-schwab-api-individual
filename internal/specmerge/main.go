@@ -10,10 +10,16 @@
 // be sent to the other API's host.
 //
 // Components are merged by name. A name in both specs must hold the same
-// value, except the few listed in sameMeaning, which differ only in wording
-// or the portal's client id; the first spec's copy is kept for those. Any
-// other clash stops the merge, so a newer spec cannot replace a type
-// silently.
+// value, except where sameMeaning lists the exact members allowed to differ;
+// the first spec's copy is kept for those. Any other clash stops the merge,
+// so a newer spec cannot replace a type silently.
+//
+// It also refuses what it cannot merge faithfully: a JSON key given twice, any
+// content after the document, two paths that differ only in a parameter's
+// name, a tag defined twice differently, a reference outside
+// #/components/ (it would still point into the spec it came from), and an
+// operation whose method is not GET, POST, PUT or DELETE (overlay action 0
+// removes only those three writes).
 package main
 
 import (
@@ -22,19 +28,81 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"reflect"
+	"regexp"
 	"strings"
 )
 
-// sameMeaning lists the components both specs define differently in wording
-// only (checked 2026-12-16 against the 2026-01-22 specs): the correlation-id
-// header's description and the oauth scheme's authorization URL, whose
-// client_id is the portal's own.
-var sameMeaning = map[string]bool{
-	"headers/Schwab-Client-CorrelId": true,
-	"securitySchemes/oauth":          true,
+// sameMeaning lists, for the components both specs define differently
+// (checked 2026-12-16 against the 2026-01-22 specs), the members that may
+// differ: dotted paths into the component. Any other difference stops the
+// merge.
+//
+//   - The correlation-id response header: its description and example, and
+//     required, which only the market-data spec sets. The generated client
+//     reads the header as optional either way (it never fails a response on
+//     it), so the account spec's copy, kept, says what the client does.
+//   - The oauth scheme: the client_id in its authorization URL, the portal's
+//     own for each API. The client sends tokens and runs no OAuth flow.
+var sameMeaning = map[string][]string{
+	"headers/Schwab-Client-CorrelId": {"description", "example", "schema.example", "required"},
+	"securitySchemes/oauth":          {"flows.authorizationCode.authorizationUrl?client_id"},
+}
+
+// sameExcept reports whether a and b are equal once the members listed are
+// removed from both. A member "x.y?q" is query parameter q of the URL at x.y.
+func sameExcept(a, b any, allowed []string) bool {
+	a, b = clone(a), clone(b)
+	for _, m := range allowed {
+		path, query, isQuery := strings.Cut(m, "?")
+		for _, v := range []any{a, b} {
+			parts := strings.Split(path, ".")
+			obj, _ := v.(map[string]any)
+			for _, p := range parts[:len(parts)-1] {
+				obj, _ = obj[p].(map[string]any)
+			}
+			if obj == nil {
+				continue
+			}
+			last := parts[len(parts)-1]
+			if !isQuery {
+				delete(obj, last)
+				continue
+			}
+			s, _ := obj[last].(string)
+			u, err := url.Parse(s)
+			if err != nil {
+				continue
+			}
+			q := u.Query()
+			q.Del(query)
+			u.RawQuery = q.Encode()
+			obj[last] = u.String()
+		}
+	}
+	return reflect.DeepEqual(a, b)
+}
+
+// clone copies a decoded JSON value, so removing members changes no spec.
+func clone(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		m := make(map[string]any, len(x))
+		for k, e := range x {
+			m[k] = clone(e)
+		}
+		return m
+	case []any:
+		s := make([]any, len(x))
+		for i, e := range x {
+			s[i] = clone(e)
+		}
+		return s
+	}
+	return v
 }
 
 func main() {
@@ -74,21 +142,119 @@ func read(path string) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := noDuplicateKeys(b); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.UseNumber()
 	var s map[string]any
 	if err := d.Decode(&s); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	if _, err := d.Token(); err != io.EOF {
+		return nil, fmt.Errorf("%s: content after the document", path)
+	}
+	if err := onlyComponentRefs("", s); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
 	return s, nil
 }
+
+// noDuplicateKeys refuses a JSON document in which an object gives one key
+// twice: decoding keeps the last, and the merge would never see the first.
+func noDuplicateKeys(b []byte) error {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	type frame struct {
+		object bool
+		keys   map[string]bool
+		key    bool // the next token in this object is a key
+	}
+	var stack []*frame
+	for {
+		tok, err := d.Token()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		var top *frame
+		if len(stack) > 0 {
+			top = stack[len(stack)-1]
+		}
+		if top != nil && top.object && top.key {
+			if delim, ok := tok.(json.Delim); ok && delim == '}' {
+				stack = stack[:len(stack)-1]
+				continue
+			}
+			k := tok.(string)
+			if top.keys[k] {
+				return fmt.Errorf("key %q given twice in one object", k)
+			}
+			top.keys[k] = true
+			top.key = false
+			continue
+		}
+		if top != nil && top.object {
+			top.key = true // this token is the member's value
+		}
+		switch tok {
+		case json.Delim('{'):
+			stack = append(stack, &frame{object: true, keys: map[string]bool{}, key: true})
+		case json.Delim('['):
+			stack = append(stack, &frame{})
+		case json.Delim(']'):
+			stack = stack[:len(stack)-1]
+		}
+	}
+}
+
+// onlyComponentRefs refuses a reference the merge would leave pointing into
+// the wrong document: every $ref must name a component (components keep
+// their names), and an operationRef is refused outright.
+func onlyComponentRefs(at string, v any) error {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			if k == "operationRef" {
+				return fmt.Errorf("%s: an operationRef, which the merge would leave stale", at)
+			}
+			if k == "$ref" {
+				ref, _ := e.(string)
+				if !strings.HasPrefix(ref, "#/components/") {
+					return fmt.Errorf("%s: $ref %q is not a component of this document", at, ref)
+				}
+				continue
+			}
+			if err := onlyComponentRefs(at+"/"+k, e); err != nil {
+				return err
+			}
+		}
+	case []any:
+		for i, e := range x {
+			if err := onlyComponentRefs(fmt.Sprintf("%s/%d", at, i), e); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// otherMethods are the operations overlay action 0 does not remove.
+var otherMethods = []string{"patch", "head", "options", "trace"}
+
+// routeParam is a path template's parameter, so /a/{x} and /a/{y} compare
+// as one route.
+var routeParam = regexp.MustCompile(`\{[^}]*\}`)
 
 func merge(specs []map[string]any) (map[string]any, error) {
 	var host string
 	paths := map[string]any{}
 	components := map[string]any{}
 	var tags []any
-	seenTag := map[string]bool{}
+	seenTag := map[string]any{}
+	routes := map[string]string{}
 	var security any
 	for i, s := range specs {
 		h, base, err := server(s)
@@ -111,8 +277,16 @@ func merge(specs []map[string]any) (map[string]any, error) {
 		}
 		for p, item := range ps {
 			full := base + p
-			if _, dup := paths[full]; dup {
-				return nil, fmt.Errorf("path %s is in two specs", full)
+			route := routeParam.ReplaceAllString(full, "{}")
+			if prev, dup := routes[route]; dup {
+				return nil, fmt.Errorf("paths %s and %s are one route", prev, full)
+			}
+			routes[route] = full
+			ops, _ := item.(map[string]any)
+			for _, m := range otherMethods {
+				if _, ok := ops[m]; ok {
+					return nil, fmt.Errorf("%s has a %s operation, which overlay action 0 does not remove", full, strings.ToUpper(m))
+				}
 			}
 			paths[full] = item
 		}
@@ -133,7 +307,7 @@ func merge(specs []map[string]any) (map[string]any, error) {
 					dst[name] = val
 					continue
 				}
-				if reflect.DeepEqual(prev, val) || sameMeaning[section+"/"+name] {
+				if reflect.DeepEqual(prev, val) || sameExcept(prev, val, sameMeaning[section+"/"+name]) {
 					continue
 				}
 				return nil, fmt.Errorf("components.%s.%s differs between the specs", section, name)
@@ -143,10 +317,13 @@ func merge(specs []map[string]any) (map[string]any, error) {
 		for _, t := range tl {
 			tm, _ := t.(map[string]any)
 			name, _ := tm["name"].(string)
-			if seenTag[name] {
+			if prev, ok := seenTag[name]; ok {
+				if !reflect.DeepEqual(prev, t) {
+					return nil, fmt.Errorf("tag %q is defined twice differently", name)
+				}
 				continue
 			}
-			seenTag[name] = true
+			seenTag[name] = t
 			tags = append(tags, t)
 		}
 	}

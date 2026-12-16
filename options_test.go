@@ -117,20 +117,40 @@ func TestOptionContractSingleObjectShape(t *testing.T) {
 }
 
 // A contract price Schwab sends as the string "NaN" (seen by a probe in
-// phase 42, in no recorded response) fails its own strike's decode and no
-// other: the chain and every other strike still decode. Reading the rest of
-// that strike is the caller's (go-schwab-feed decodes it leniently).
-func TestNaNPriceFailsOnlyItsStrike(t *testing.T) {
+// phase 42, in no recorded response) is nil: the rest of its contract, the
+// other contracts at its strike, and the chain all decode.
+func TestNaNPriceIsNilAndKeepsTheRest(t *testing.T) {
 	body := []byte(`{"symbol":"X","callExpDateMap":{"2026-12-19:5":{` +
-		`"100.0":[{"putCall":"CALL","bid":"NaN","ask":1.6}],` +
+		`"100.0":[{"putCall":"CALL","bid":"NaN","ask":1.6,"totalVolume":3},{"putCall":"CALL","bid":0.7,"ask":0.8}],` +
 		`"105.0":[{"putCall":"CALL","bid":0.5,"ask":0.6}]}}}`)
 	strikes := (*chainOf(t, body).CallExpDateMap)["2026-12-19:5"]
-	if _, err := strikes["100.0"].AsOptionContractList(); err == nil {
-		t.Errorf("a \"NaN\" bid decoded into a float64 without error")
+	list, err := strikes["100.0"].Contracts()
+	if err != nil || len(list) != 2 {
+		t.Fatalf("the NaN strike: %v, %+v", err, list)
 	}
-	list, err := strikes["105.0"].AsOptionContractList()
-	if err != nil || len(list) != 1 || *list[0].Bid != 0.5 {
-		t.Fatalf("the other strike: %v, %+v", err, list)
+	if list[0].Bid != nil || *list[0].Ask != 1.6 || *list[0].TotalVolume != 3 || *list[0].PutCall != "CALL" {
+		t.Errorf("the NaN contract: %+v", list[0])
+	}
+	if *list[1].Bid != 0.7 || *list[1].Ask != 0.8 {
+		t.Errorf("its sibling: %+v", list[1])
+	}
+	other, err := strikes["105.0"].Contracts()
+	if err != nil || len(other) != 1 || *other[0].Bid != 0.5 {
+		t.Fatalf("the other strike: %v, %+v", err, other)
+	}
+}
+
+// A strike that is null, or holds a null or non-object contract, is an
+// error, never a contract of zeros.
+func TestContractsRefusesNull(t *testing.T) {
+	for _, raw := range []string{`null`, `[null]`, `[{"bid":1},null]`, `[5]`, `"x"`} {
+		var c schwab.OptionContract
+		if err := c.UnmarshalJSON([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+		if list, err := c.Contracts(); err == nil {
+			t.Errorf("%s: %+v, no error", raw, list)
+		}
 	}
 }
 
@@ -202,11 +222,27 @@ func TestQuoteValueReadsEveryAssetType(t *testing.T) {
 			t.Errorf("no %s quote read", a)
 		}
 	}
-	var q schwab.QuoteResponseObject
-	if err := q.UnmarshalJSON([]byte(`{"assetMainType":"WARRANT"}`)); err != nil {
-		t.Fatal(err)
+	value := func(raw string) (any, error) {
+		var q schwab.QuoteResponseObject
+		if err := q.UnmarshalJSON([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+		return q.Value()
 	}
-	if _, err := q.Value(); err == nil {
-		t.Errorf("an unknown assetMainType read without error")
+	for _, raw := range []string{`{"assetMainType":"WARRANT"}`, `null`, `{}`, `{"symbol":"X","quote":{"lastPrice":1}}`, `{"assetMainType":5}`} {
+		if v, err := value(raw); err == nil {
+			t.Errorf("%s read as %T without error", raw, v)
+		}
+	}
+	// The two branches the recorded quotes do not hold.
+	if v, err := value(`{"assetMainType":"FUTURE_OPTION","symbol":"./OZCZ26C565","quote":{"bidPrice":1.5}}`); err != nil {
+		t.Errorf("a future option: %v", err)
+	} else if fo, ok := v.(schwab.FutureOptionResponse); !ok || *fo.Quote.BidPrice != 1.5 {
+		t.Errorf("a future option read as %#v", v)
+	}
+	if v, err := value(`{"invalidSymbols":["NOPE"]}`); err != nil {
+		t.Errorf("a quote error: %v", err)
+	} else if qe, ok := v.(schwab.QuoteError); !ok || (*qe.InvalidSymbols)[0] != "NOPE" {
+		t.Errorf("a quote error read as %#v", v)
 	}
 }

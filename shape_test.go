@@ -24,55 +24,29 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	schwab "github.com/Chalupa-Tech/go-schwab-api-individual"
 )
 
-// unionChoice names the member of a union without a discriminator from its
-// JSON: the suffix of its As and From methods. A union type the generator
-// adds that is not here, and has no discriminator, fails the test, because
-// encoding it unresolved would hand back the input unchanged and hide any
-// field the client drops.
-var unionChoice = map[string]func(raw []byte) (string, error){
-	// A strike holds an array of contracts in every recorded response; the
-	// overlay allows a single object too (patch 3).
-	"OptionContract": func(raw []byte) (string, error) {
-		if b := bytes.TrimSpace(raw); len(b) > 0 && b[0] == '[' {
-			return "OptionContractList", nil
-		}
-		return "OptionContractObject", nil
-	},
-	// A quote is chosen by its assetMainType; an entry without one is the
-	// error Schwab puts in place of a symbol it does not know.
-	"QuoteResponseObject": func(raw []byte) (string, error) {
-		var q struct {
-			AssetMainType *string `json:"assetMainType"`
-		}
-		if err := json.Unmarshal(raw, &q); err != nil {
-			return "", err
-		}
-		if q.AssetMainType == nil {
-			return "QuoteError", nil
-		}
-		m, ok := map[string]string{
-			"EQUITY":        "EquityResponse",
-			"OPTION":        "OptionResponse",
-			"FOREX":         "ForexResponse",
-			"FUTURE":        "FutureResponse",
-			"FUTURE_OPTION": "FutureOptionResponse",
-			"INDEX":         "IndexResponse",
-			"MUTUAL_FUND":   "MutualFundResponse",
-		}[*q.AssetMainType]
-		if !ok {
-			return "", fmt.Errorf("no quote type for assetMainType %q", *q.AssetMainType)
-		}
-		return m, nil
-	},
-}
+// schwabPkg is the generated package's path: a struct of it with no
+// exported fields is a union, and must be resolved before comparison.
+var schwabPkg = reflect.TypeOf(schwab.Client{}).PkgPath()
 
-var rawMessageType = reflect.TypeOf(json.RawMessage{})
-
+// isUnion reports whether t is a generated union: a struct of the package
+// with no exported fields. The test fails on one it cannot read (resolveUnion),
+// so a union, renamed or new, never reaches the comparison unresolved, where
+// encoding it would hand back the input unchanged and hide any field the
+// client drops.
 func isUnion(t reflect.Type) bool {
-	f, ok := t.FieldByName("union")
-	return ok && f.Type == rawMessageType
+	if t.Kind() != reflect.Struct || t.PkgPath() != schwabPkg {
+		return false
+	}
+	for i := 0; i < t.NumField(); i++ {
+		if t.Field(i).IsExported() {
+			return false
+		}
+	}
+	return true
 }
 
 // resolveUnions replaces, in place, every union's raw JSON under v (which
@@ -114,52 +88,53 @@ func resolveUnions(t *testing.T, path string, v reflect.Value) {
 	}
 }
 
+// resolveUnion reads one union with the reader a caller uses (Contracts,
+// Value, or the generated ValueByDiscriminator), resolves the unions inside
+// the member, and puts the member's encoding back as the union's JSON. The
+// member is encoded as it decoded: no From method runs, so a discriminator
+// the decode lost is not written back, and two members of one Go type
+// (AccountEquity and AccountMutualFund) cannot be confused.
 func resolveUnion(t *testing.T, path string, v reflect.Value) {
 	t.Helper()
 	typ := v.Type().Name()
-	var member string
-	if d := v.MethodByName("ValueByDiscriminator"); d.IsValid() {
+	var member any
+	var err error
+	switch u := v.Interface().(type) {
+	case schwab.OptionContract:
+		var list []schwab.OptionContractObject
+		list, err = u.Contracts()
+		raw, _ := u.MarshalJSON()
+		member = list
+		if b := bytes.TrimSpace(raw); err == nil && len(b) > 0 && b[0] != '[' {
+			member = list[0]
+		}
+	case schwab.QuoteResponseObject:
+		member, err = u.Value()
+	default:
+		d := v.MethodByName("ValueByDiscriminator")
+		if !d.IsValid() {
+			t.Fatalf("%s: union %s has no reader (no discriminator, not OptionContract or QuoteResponseObject)", path, typ)
+		}
 		out := d.Call(nil)
 		if !out[1].IsNil() {
-			t.Errorf("%s (%s): %v", path, typ, out[1].Interface())
-			return
-		}
-		got := reflect.TypeOf(out[0].Interface())
-		for i := 0; i < v.Type().NumMethod(); i++ {
-			m := v.Type().Method(i)
-			if strings.HasPrefix(m.Name, "As") && m.Type.NumOut() == 2 && m.Type.Out(0) == got {
-				member = strings.TrimPrefix(m.Name, "As")
-				break
-			}
-		}
-		if member == "" {
-			t.Errorf("%s (%s): no As method returns %s", path, typ, got)
-			return
-		}
-	} else {
-		choose, ok := unionChoice[typ]
-		if !ok {
-			t.Fatalf("%s: union %s has no discriminator and no entry in unionChoice", path, typ)
-		}
-		raw, err := v.Interface().(json.Marshaler).MarshalJSON()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if member, err = choose(raw); err != nil {
-			t.Errorf("%s (%s): %v", path, typ, err)
-			return
+			err = out[1].Interface().(error)
+		} else {
+			member = out[0].Interface()
 		}
 	}
-	out := v.MethodByName("As" + member).Call(nil)
-	if !out[1].IsNil() {
-		t.Errorf("%s (%s) as %s: %v", path, typ, member, out[1].Interface())
+	if err != nil {
+		t.Errorf("%s (%s): %v", path, typ, err)
 		return
 	}
-	typed := reflect.New(out[0].Type()).Elem()
-	typed.Set(out[0])
-	resolveUnions(t, path+"("+member+")", typed)
-	if res := v.Addr().MethodByName("From" + member).Call([]reflect.Value{typed}); !res[0].IsNil() {
-		t.Errorf("%s (%s) from %s: %v", path, typ, member, res[0].Interface())
+	typed := reflect.New(reflect.TypeOf(member)).Elem()
+	typed.Set(reflect.ValueOf(member))
+	resolveUnions(t, path+"("+typed.Type().Name()+")", typed)
+	b, err := json.Marshal(typed.Interface())
+	if err != nil {
+		t.Fatalf("%s (%s): %v", path, typ, err)
+	}
+	if err := v.Addr().Interface().(json.Unmarshaler).UnmarshalJSON(b); err != nil {
+		t.Fatalf("%s (%s): %v", path, typ, err)
 	}
 }
 
@@ -264,10 +239,21 @@ func walk(path string, a, b any, out map[string]int) {
 			}
 			return
 		}
-		if a != b && !sameInstant(a, b) {
+		if a != b && !(isDateTimePath(path) && sameInstant(a, b)) {
 			out["revalued "+path]++
 		}
 	}
+}
+
+// isDateTimePath reports whether path ends in a member the client decodes
+// into a time.Time: only there may the transport rewrite a timestamp, and
+// any other string must come back exactly as sent.
+func isDateTimePath(path string) bool {
+	key := path
+	if i := strings.LastIndexAny(path, ".["); i >= 0 {
+		key = strings.Trim(path[i+1:], "]\"")
+	}
+	return schwab.DateTimeKeys[key]
 }
 
 // timeLayouts are the forms a timestamp takes in a response: RFC 3339, and
