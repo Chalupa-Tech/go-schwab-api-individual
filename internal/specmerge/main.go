@@ -77,7 +77,10 @@ func sameExcept(a, b any, allowed []string) bool {
 			if err != nil {
 				continue
 			}
-			q := u.Query()
+			q, err := url.ParseQuery(u.RawQuery)
+			if err != nil {
+				continue // compared as written
+			}
 			q.Del(query)
 			u.RawQuery = q.Encode()
 			obj[last] = u.String()
@@ -154,7 +157,12 @@ func read(path string) (map[string]any, error) {
 	if _, err := d.Token(); err != io.EOF {
 		return nil, fmt.Errorf("%s: content after the document", path)
 	}
-	if err := onlyComponentRefs("", s); err != nil {
+	// The merge writes OpenAPI 3.0.3; a 3.1 schema (type: [string, "null"])
+	// would be invalid there.
+	if v, _ := s["openapi"].(string); !strings.HasPrefix(v, "3.0.") {
+		return nil, fmt.Errorf("%s: OpenAPI %q, want 3.0.x", path, v)
+	}
+	if err := onlyComponentRefs(s, "", s); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return s, nil
@@ -213,7 +221,7 @@ func noDuplicateKeys(b []byte) error {
 // onlyComponentRefs refuses a reference the merge would leave pointing into
 // the wrong document: every $ref must name a component (components keep
 // their names), and an operationRef is refused outright.
-func onlyComponentRefs(at string, v any) error {
+func onlyComponentRefs(doc map[string]any, at string, v any) error {
 	switch x := v.(type) {
 	case map[string]any:
 		for k, e := range x {
@@ -225,20 +233,42 @@ func onlyComponentRefs(at string, v any) error {
 				if !strings.HasPrefix(ref, "#/components/") {
 					return fmt.Errorf("%s: $ref %q is not a component of this document", at, ref)
 				}
+				// Resolved in its own document: after the merge a name that
+				// only the other spec defines would resolve there instead.
+				if !resolves(doc, ref) {
+					return fmt.Errorf("%s: $ref %q names no component of this document", at, ref)
+				}
 				continue
 			}
-			if err := onlyComponentRefs(at+"/"+k, e); err != nil {
+			if err := onlyComponentRefs(doc, at+"/"+k, e); err != nil {
 				return err
 			}
 		}
 	case []any:
 		for i, e := range x {
-			if err := onlyComponentRefs(fmt.Sprintf("%s/%d", at, i), e); err != nil {
+			if err := onlyComponentRefs(doc, fmt.Sprintf("%s/%d", at, i), e); err != nil {
 				return err
 			}
 		}
 	}
 	return nil
+}
+
+// resolves reports whether a local JSON pointer ("#/components/schemas/X")
+// names a member of doc.
+func resolves(doc map[string]any, ref string) bool {
+	var at any = doc
+	for _, seg := range strings.Split(strings.TrimPrefix(ref, "#/"), "/") {
+		seg = strings.ReplaceAll(strings.ReplaceAll(seg, "~1", "/"), "~0", "~")
+		m, ok := at.(map[string]any)
+		if !ok {
+			return false
+		}
+		if at, ok = m[seg]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // otherMethods are the operations overlay action 0 does not remove.
@@ -358,6 +388,9 @@ func server(s map[string]any) (host, base string, err error) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host == "" {
 		return "", "", fmt.Errorf("server URL %q is not an https URL", raw)
+	}
+	if u.RawPath != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.User != nil || len(m) != 1 {
+		return "", "", fmt.Errorf("server %q has more than a host and a plain base path (escapes, a query, variables)", raw)
 	}
 	base = strings.TrimRight(u.Path, "/")
 	if base == "" {

@@ -39,9 +39,11 @@ outputs=(schwab.gen.go go.mod go.sum)
 
 # Each command's status is checked: an assignment from a failed command
 # fails the script under set -e, where a test of its output would not.
+# clean fails the script, not only the test, when git status fails: it runs
+# in a condition, where set -e does not apply.
 clean() {
 	local status
-	status="$(git status --porcelain --untracked-files=all)"
+	status="$(git status --porcelain --untracked-files=all)" || { echo "git status failed" >&2; exit 1; }
 	[[ -z "$status" ]]
 }
 
@@ -74,15 +76,23 @@ git archive "$start" | tar -x -C "$tree"
 	go mod tidy
 	go build ./...
 	go vet ./...
-	go test -count=1 -v ./... >"$work/test.log" 2>&1 || { tail -n 60 "$work/test.log" >&2; exit 1; }
-	# Every test the repository defines must report a pass by name, so none
-	# can pass by not running (a rename, a skip, a build tag). The list is
-	# read from the test files, not kept here.
-	tests="$(grep -rhoE '^func (Test[A-Za-z0-9_]+)\(t \*testing\.T\)' --include='*_test.go' . | sed -E 's/^func (Test[A-Za-z0-9_]+).*/\1/' | sort -u)"
-	[[ -n "$tests" ]] || { echo "no tests found" >&2; exit 1; }
-	for name in $tests; do
-		grep -q -- "^--- PASS: $name " "$work/test.log" || { echo "$name did not report a pass; nothing copied back" >&2; exit 1; }
+	# Every test each package defines (go test -list, whatever its parameter
+	# is called) must report a pass in that package's own run, so none can
+	# pass by not running (a rename, a skip, a build tag) or by another
+	# package's test of the same name.
+	packages="$(go list ./...)"
+	[[ -n "$packages" ]] || { echo "no packages" >&2; exit 1; }
+	total=0
+	for pkg in $packages; do
+		log="$work/test-$(echo "$pkg" | tr / _).log"
+		go test -count=1 -v "$pkg" >"$log" 2>&1 || { tail -n 60 "$log" >&2; exit 1; }
+		listed="$(go test -list '^Test' "$pkg")" || { echo "$listed" >&2; exit 1; }
+		for name in $(echo "$listed" | grep -E '^Test' || true); do
+			grep -q -- "^--- PASS: $name " "$log" || { echo "$pkg: $name did not report a pass; nothing copied back" >&2; exit 1; }
+			total=$((total + 1))
+		done
 	done
+	[[ "$total" -gt 0 ]] || { echo "no tests found" >&2; exit 1; }
 )
 
 head="$(git rev-parse HEAD)"

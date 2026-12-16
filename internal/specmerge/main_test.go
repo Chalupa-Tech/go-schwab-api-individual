@@ -57,6 +57,21 @@ func TestMergeRefuses(t *testing.T) {
 			},
 			"components.schemas.S differs",
 		},
+		"an escaped base path": {
+			[]map[string]any{ok("https://api.example.com/a%2Fb/v1", nil), ok("https://api.example.com/c/v1", nil)},
+			"more than a host",
+		},
+		"a server with variables": {
+			[]map[string]any{
+				ok("https://api.example.com/a/v1", nil),
+				func() map[string]any {
+					s := ok("https://api.example.com/b/v1", nil)
+					s["servers"].([]any)[0].(map[string]any)["variables"] = map[string]any{"v": map[string]any{"default": "x"}}
+					return s
+				}(),
+			},
+			"more than a host",
+		},
 		"two hosts": {
 			[]map[string]any{
 				ok("https://api.example.com/a/v1", map[string]any{"A": map[string]any{}}),
@@ -167,10 +182,13 @@ func TestMergeAcceptsTheListedClashes(t *testing.T) {
 // references would point into the wrong document after it.
 func TestReadRefuses(t *testing.T) {
 	for name, c := range map[string]struct{ body, want string }{
-		"a key given twice":     {`{"paths":{"/x":{},"/x":{"get":{}}}}`, "given twice"},
-		"content after it":      {`{"paths":{}} {"paths":{}}`, "content after"},
-		"a reference elsewhere": {`{"paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/paths/~1y"}}}}}}`, "not a component"},
-		"an operationRef":       {`{"components":{"links":{"L":{"operationRef":"#/paths/~1x/get"}}}}`, "operationRef"},
+		"a key given twice":     {`{"openapi":"3.0.1","paths":{"/x":{},"/x":{"get":{}}}}`, "given twice"},
+		"content after it":      {`{"openapi":"3.0.1","paths":{}} {"paths":{}}`, "content after"},
+		"a reference elsewhere": {`{"openapi":"3.0.1","paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/paths/~1y"}}}}}}`, "not a component"},
+		"an operationRef":       {`{"openapi":"3.0.1","components":{"links":{"L":{"operationRef":"#/paths/~1x/get"}}}}`, "operationRef"},
+		"a dangling reference":  {`{"openapi":"3.0.1","paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/components/responses/R"}}}}}}`, "names no component"},
+		"OpenAPI 3.1":           {`{"openapi":"3.1.0","paths":{}}`, "want 3.0.x"},
+		"no version":            {`{"paths":{}}`, "want 3.0.x"},
 	} {
 		path := filepath.Join(t.TempDir(), "spec.json")
 		if err := os.WriteFile(path, []byte(c.body), 0o600); err != nil {
@@ -182,7 +200,7 @@ func TestReadRefuses(t *testing.T) {
 		}
 	}
 	path := filepath.Join(t.TempDir(), "spec.json")
-	if err := os.WriteFile(path, []byte(`{"paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/components/responses/R"}}}}}, "a":[{"k":1},{"k":2}]}`), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(`{"openapi":"3.0.1","paths":{"/x":{"get":{"responses":{"200":{"$ref":"#/components/responses/R"}}}}},"components":{"responses":{"R":{"description":"r"}}}, "a":[{"k":1},{"k":2}]}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := read(path); err != nil {

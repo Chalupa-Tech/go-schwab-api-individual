@@ -77,7 +77,8 @@ func notARead(req *http.Request) error {
 //     status.
 //   - Only a 200's body is changed. A refusal's body is passed on as Schwab
 //     sent it (bounded), so its status, headers and bytes reach the caller.
-//   - A 200's JSON body (application/json or +json, in any case) is read whole, and
+//   - A 200's JSON body (a Content-Type containing "json", in any case: the
+//     generated parsers' own test) is read whole, and
 //     its media type is written in lower case: the generated parsers look for
 //     "json" case-sensitively. A body that is null fails with ErrNullBody.
 //   - In a JSON body, the string value of a member named in dateTimeKeys that is
@@ -94,8 +95,11 @@ func readResponse(res *http.Response) (*http.Response, error) {
 	if res.Body == nil || res.Body == http.NoBody {
 		return &own, nil
 	}
-	mt, params, err := mime.ParseMediaType(res.Header.Get("Content-Type"))
-	if res.StatusCode != http.StatusOK || err != nil || (mt != "application/json" && !strings.HasSuffix(mt, "+json")) {
+	// The generated parsers decode a body whose Content-Type contains "json"
+	// anywhere; the guard uses the same test, without regard to case, so
+	// every body they decode has been through it.
+	ct := res.Header.Get("Content-Type")
+	if res.StatusCode != http.StatusOK || !strings.Contains(strings.ToLower(ct), "json") {
 		own.Body = &limitedBody{rc: res.Body, left: MaxResponseBody, status: res.StatusCode}
 		return &own, nil
 	}
@@ -116,7 +120,11 @@ func readResponse(res *http.Response) (*http.Response, error) {
 	if int64(len(b)) > MaxResponseBody {
 		return nil, fmt.Errorf("HTTP %d: %w", res.StatusCode, ErrResponseTooLarge)
 	}
-	own.Header.Set("Content-Type", mime.FormatMediaType(mt, params))
+	if mt, params, err := mime.ParseMediaType(ct); err == nil {
+		own.Header.Set("Content-Type", mime.FormatMediaType(mt, params))
+	} else {
+		own.Header.Set("Content-Type", strings.ToLower(ct))
+	}
 	own.Body = io.NopCloser(bytes.NewReader(b))
 	own.ContentLength = int64(len(b))
 	own.Header.Set("Content-Length", strconv.Itoa(len(b)))

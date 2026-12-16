@@ -58,19 +58,6 @@ func New(hc *http.Client, token TokenSource, opts ...ClientOption) (*ClientWithR
 	} else {
 		own.Timeout = DefaultTimeout
 	}
-	callerRedirect := own.CheckRedirect
-	if callerRedirect == nil {
-		callerRedirect = httpsOnly
-	}
-	// Every hop of a redirect is checked as the first request is, after the
-	// caller's own policy has run: a 307 or 308, or a policy that edits the
-	// request, cannot turn a read into anything else.
-	own.CheckRedirect = func(req *http.Request, via []*http.Request) error {
-		if err := callerRedirect(req, via); err != nil {
-			return err
-		}
-		return notARead(req)
-	}
 	all := []ClientOption{WithHTTPClient(&own)}
 	if token != nil {
 		all = append(all, WithRequestEditorFn(bearer(token)))
@@ -83,8 +70,32 @@ func New(hc *http.Client, token TokenSource, opts ...ClientOption) (*ClientWithR
 	if !ok {
 		return nil, errors.New("schwab: the generated client is not a *Client")
 	}
-	inner.Client = readOnly{inner.Client}
+	// The client the options leave, New's own or a caller's, gets the redirect
+	// check on a copy: a WithHTTPClient option cannot drop it.
+	if hc, ok := inner.Client.(*http.Client); ok {
+		cp := *hc
+		cp.CheckRedirect = guardedRedirect(hc.CheckRedirect)
+		inner.Client = readOnly{&cp}
+	} else {
+		inner.Client = readOnly{inner.Client}
+	}
 	return c, nil
+}
+
+// guardedRedirect checks every hop of a redirect as the first request is,
+// after the client's own policy (httpsOnly when it has none) has run: a 307
+// or 308, or a policy that edits the request, cannot turn a read into
+// anything else, or send the token over http.
+func guardedRedirect(policy func(*http.Request, []*http.Request) error) func(*http.Request, []*http.Request) error {
+	if policy == nil {
+		policy = httpsOnly
+	}
+	return func(req *http.Request, via []*http.Request) error {
+		if err := policy(req, via); err != nil {
+			return err
+		}
+		return notARead(req)
+	}
 }
 
 // httpsOnly follows at most 10 redirects (net/http's default), and none to

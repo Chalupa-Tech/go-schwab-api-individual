@@ -254,9 +254,12 @@ func TestTransportReadsJSONMediaTypes(t *testing.T) {
 			t.Errorf("%s passed on as %q", ct, got)
 		}
 	}
-	c := clientServing(t, streamed{r: func() io.Reader { return strings.NewReader(" null ") }, contentType: "application/json"})
-	if _, err := c.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"}); !errors.Is(err, schwab.ErrNullBody) {
-		t.Errorf("a null body: err = %v, want ErrNullBody", err)
+	// Any type the generated parsers would decode goes through the guard.
+	for _, ct := range []string{"application/json", "text/plain; profile=json", "Text/JSON"} {
+		c := clientServing(t, streamed{r: func() io.Reader { return strings.NewReader(" null ") }, contentType: ct})
+		if _, err := c.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"}); !errors.Is(err, schwab.ErrNullBody) {
+			t.Errorf("a null body as %s: err = %v, want ErrNullBody", ct, err)
+		}
 	}
 }
 
@@ -376,6 +379,14 @@ func TestNewDefaultsAndRedirects(t *testing.T) {
 	}
 	if _, err := c.GetAccountNumbers(ctx); err == nil || !strings.Contains(err.Error(), "not https") {
 		t.Errorf("a redirect to http: err = %v", err)
+	}
+	// The same when the client comes in as an option.
+	c, err = schwab.New(nil, schwab.StaticToken("t"), schwab.WithHTTPClient(&http.Client{Transport: redirect}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.GetAccountNumbers(ctx); err == nil || !strings.Contains(err.Error(), "not https") {
+		t.Errorf("a redirect to http, client as an option: err = %v", err)
 	}
 }
 
