@@ -133,3 +133,80 @@ func TestNaNPriceFailsOnlyItsStrike(t *testing.T) {
 		t.Fatalf("the other strike: %v, %+v", err, list)
 	}
 }
+
+// Contracts reads a strike in either shape.
+func TestContractsReadsBothShapes(t *testing.T) {
+	body := []byte(`{"symbol":"X","callExpDateMap":{"2026-12-19:5":{` +
+		`"100.0":{"putCall":"CALL","bid":1.5},` +
+		`"105.0":[{"putCall":"CALL","bid":0.5},{"putCall":"CALL","bid":0.4}]}}}`)
+	strikes := (*chainOf(t, body).CallExpDateMap)["2026-12-19:5"]
+	for strike, want := range map[string][]float64{"100.0": {1.5}, "105.0": {0.5, 0.4}} {
+		got, err := strikes[strike].Contracts()
+		if err != nil {
+			t.Fatalf("%s: %v", strike, err)
+		}
+		if len(got) != len(want) {
+			t.Fatalf("%s: %d contracts, want %d", strike, len(got), len(want))
+		}
+		for i := range want {
+			if *got[i].Bid != want[i] {
+				t.Errorf("%s[%d]: bid %v, want %v", strike, i, *got[i].Bid, want[i])
+			}
+		}
+	}
+}
+
+// Value returns each recorded quote as the type its assetMainType names.
+func TestQuoteValueReadsEveryAssetType(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join("testdata", "live", "quotes-every-asset-type.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := clientServing(t, served{body: body}).GetQuotesWithResponse(ctx, &schwab.GetQuotesParams{})
+	if err != nil || res.JSON200 == nil {
+		t.Fatalf("%v, HTTP %d", err, res.StatusCode())
+	}
+	seen := map[string]bool{}
+	for sym, q := range *res.JSON200 {
+		v, err := q.Value()
+		if err != nil {
+			t.Errorf("%s: %v", sym, err)
+			continue
+		}
+		var asset *schwab.AssetMainType
+		switch x := v.(type) {
+		case schwab.EquityResponse:
+			asset = x.AssetMainType
+		case schwab.OptionResponse:
+			asset = x.AssetMainType
+		case schwab.ForexResponse:
+			asset = x.AssetMainType
+		case schwab.FutureResponse:
+			asset = x.AssetMainType
+		case schwab.IndexResponse:
+			asset = x.AssetMainType
+		case schwab.MutualFundResponse:
+			asset = x.AssetMainType
+		default:
+			t.Errorf("%s: %T", sym, v)
+			continue
+		}
+		if asset == nil {
+			t.Errorf("%s: %T without assetMainType", sym, v)
+			continue
+		}
+		seen[string(*asset)] = true
+	}
+	for _, a := range []string{"EQUITY", "OPTION", "FOREX", "FUTURE", "INDEX", "MUTUAL_FUND"} {
+		if !seen[a] {
+			t.Errorf("no %s quote read", a)
+		}
+	}
+	var q schwab.QuoteResponseObject
+	if err := q.UnmarshalJSON([]byte(`{"assetMainType":"WARRANT"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := q.Value(); err == nil {
+		t.Errorf("an unknown assetMainType read without error")
+	}
+}

@@ -1,7 +1,11 @@
 # ADR 001: Reference Consumer Pattern & SDK Decoupling
 
 **Title:** Reference Consumer Pattern & SDK Decoupling
-**Status:** Proposed
+**Status:** Superseded (2026-12-16, market-data phase 48)
+
+The reference consumer (`examples/reference_consumer`) exercised Speakeasy's union helpers and was removed with Speakeasy.
+The client is now validated by its own tests against recorded and synthetic Schwab responses (`liveshape_test.go`); the private-module distribution below still holds.
+
 **Date:** 2026-01-27
 **Author:** Gemini Orchestrator (Architect Persona)
 
