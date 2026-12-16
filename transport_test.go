@@ -111,8 +111,8 @@ func TestTransportAcceptsOffsetWithoutColon(t *testing.T) {
 	}
 }
 
-// New sends the token on every request, refuses an empty one, and leaves
-// the caller's http.Client as it was.
+// New sends the token on every request, refuses an empty one, sends none
+// without a TokenSource, and leaves the caller's http.Client as it was.
 func TestNewSendsTheTokenAndKeepsTheCallersClient(t *testing.T) {
 	rec := &recorder{}
 	hc := &http.Client{Transport: rec, Timeout: 7 * time.Second}
@@ -141,7 +141,18 @@ func TestNewSendsTheTokenAndKeepsTheCallersClient(t *testing.T) {
 	if _, err := empty.GetAccountNumbersWithResponse(ctx); err == nil {
 		t.Errorf("an empty token was sent")
 	}
-	if _, err := schwab.New(nil, nil); err == nil {
-		t.Errorf("New accepted a nil TokenSource")
+	// A nil TokenSource leaves authentication to the caller's client.
+	rec2 := &recorder{}
+	bare, err := schwab.New(&http.Client{Transport: rec2}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res2, err := bare.GetAccountNumbers(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = res2.Body.Close()
+	if got := rec2.seen[0].Header.Get("Authorization"); got != "" {
+		t.Errorf("Authorization %q with no TokenSource", got)
 	}
 }

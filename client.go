@@ -30,19 +30,20 @@ func StaticToken(token string) TokenSource {
 // whose transport is wrapped by NewTransport, so every response body is
 // limited to MaxResponseBody and its "+0000" offsets are read as RFC 3339.
 // hc itself is not changed. Each request carries "Authorization: Bearer"
-// with the token from token. Options are applied after these, so
-// WithBaseURL points the client at a test server.
+// with the token from token; a nil token means hc authenticates every
+// request itself (an oauth2.Transport, say), and New sends no header. Options
+// are applied after these, so WithBaseURL points the client at a test server.
 func New(hc *http.Client, token TokenSource, opts ...ClientOption) (*ClientWithResponses, error) {
-	if token == nil {
-		return nil, errors.New("schwab: New needs a TokenSource")
-	}
 	own := &http.Client{}
 	if hc != nil {
 		*own = *hc
 	}
 	own.Transport = NewTransport(own.Transport)
-	all := append([]ClientOption{WithHTTPClient(own), WithRequestEditorFn(bearer(token))}, opts...)
-	return NewClientWithResponses(BaseURL, all...)
+	all := []ClientOption{WithHTTPClient(own)}
+	if token != nil {
+		all = append(all, WithRequestEditorFn(bearer(token)))
+	}
+	return NewClientWithResponses(BaseURL, append(all, opts...)...)
 }
 
 func bearer(token TokenSource) RequestEditorFn {
