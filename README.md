@@ -25,7 +25,7 @@ for exp, strikes := range *res.JSON200.CallExpDateMap {
 }
 ```
 
-- `New` is the constructor to use (the generated `NewClient` has none of this). It copies your `http.Client` (or `http.DefaultClient` with a 60-second timeout) and guards every request after all options: only a GET without a body is sent (`ErrNotARead`), every response body is limited to `MaxResponseBody` (64 MiB; a longer one fails with `ErrResponseTooLarge`), and Schwab's order and transaction times written `+0000` are read as RFC 3339 (in the members typed `time.Time` only).
+- `New` is the constructor to use (the generated `NewClient` has none of this). It copies your `http.Client` (or a new one with a 60-second timeout) and guards every request after all options: only a GET without a body is sent (`ErrNotARead`), every response body is limited to `MaxResponseBody` (64 MiB; a longer one fails with `ErrResponseTooLarge`), and Schwab's order and transaction times written `+0000` are read as RFC 3339 (in the members typed `time.Time` only).
 - Each operation has a raw method (`GetChain`, returning `*http.Response`) and a parsed one (`GetChainWithResponse`, with `JSON200`). A refusal is not a Go error: check `StatusCode()`; its `Body` is Schwab's error body, undecoded, and `schwab.CorrelID(res.HTTPResponse)` the id Schwab support asks for.
 - Optional fields are pointers; `schwab.Ptr(v)` builds one.
 - Unions keep their JSON until read: an option strike with `Contracts()` (a price sent as `"NaN"` is nil), a quote with `Value()`, an account, position instrument or transaction instrument with the generated `ValueByDiscriminator()`. `AccountEquity` and `AccountMutualFund` are one Go type: read `AssetType` to tell them apart.

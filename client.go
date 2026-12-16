@@ -34,7 +34,7 @@ const DefaultTimeout = 60 * time.Second
 // NewClientWithResponses have none of what follows.
 //
 // Requests go through a copy of hc; hc itself is not changed. With hc nil,
-// the copy is of http.DefaultClient with a Timeout of DefaultTimeout. A copy
+// the client is a new http.Client with a Timeout of DefaultTimeout. A copy
 // with no CheckRedirect follows a redirect only to https, so a token is never
 // sent in the clear.
 //
@@ -52,11 +52,9 @@ const DefaultTimeout = 60 * time.Second
 // with ErrNullBody, and its timestamps with an offset written "+0000" are read
 // as RFC 3339.
 func New(hc *http.Client, token TokenSource, opts ...ClientOption) (*ClientWithResponses, error) {
-	own := *http.DefaultClient
+	own := http.Client{Timeout: DefaultTimeout}
 	if hc != nil {
 		own = *hc
-	} else {
-		own.Timeout = DefaultTimeout
 	}
 	all := []ClientOption{WithHTTPClient(&own)}
 	if token != nil {
