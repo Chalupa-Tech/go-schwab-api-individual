@@ -1,8 +1,30 @@
 overlay: 1.0.0
 info:
-  title: Fix Schwab SDK Data Types and Routing
-  version: 1.0.0
+  title: Fix Schwab SDK Data Types, read operations only
+  version: 2.0.0
+# Targets are RFC 9535 JSONPath (oapi-codegen v2.9.0 and later), and a target
+# that matches nothing stops generation. Applied to the spec internal/specmerge
+# builds, where every path carries its API's base path (/trader/v1,
+# /marketdata/v1). Catalogue: docs/OVERLAY_STRATEGY.md.
 actions:
+  # 0. Read only (market-data phase 48). Every operation that is not a GET
+  # (placeOrder, replaceOrder, cancelOrder, previewOrder in the 2026-01-22
+  # specs) is removed before the generator reads the spec, so no client method
+  # can create, change, cancel or preview an order. A wildcard, so a write
+  # operation a newer spec adds is removed too. oapi-codegen.yaml lists the
+  # read operations by id and noorders_test.go fails on any other method.
+  - target: $.paths.*.post
+    remove: true
+  - target: $.paths.*.put
+    remove: true
+  - target: $.paths.*.delete
+    remove: true
+  # The order request body. Only placeOrder and replaceOrder use it, but it
+  # refers to itself (childOrderStrategies), which keeps the generator's
+  # pruning from dropping it once they are gone.
+  - target: $.components.schemas.OrderRequest
+    remove: true
+
   # 1. OptionDeliverables Type Fix
   - target: $.components.schemas.OptionDeliverables.properties.deliverableUnits
     update:
@@ -177,82 +199,32 @@ actions:
             type: integer
             format: int64
 
-  # 3. Change OptionContract to oneOf
+  # 3. Change OptionContract to oneOf. Schwab sends every strike as an array
+  # of contracts (OptionContractList); a single object is allowed as well.
+  # Read a strike with AsOptionContractList, or AsOptionContractObject when
+  # the JSON is an object.
   - target: $.components.schemas.OptionContract.properties
     remove: true
   - target: $.components.schemas.OptionContract.type
     remove: true
+  - target: $.components.schemas
+    update:
+      OptionContractList:
+        description: The contracts at one strike of one expiration, as Schwab sends them.
+        type: array
+        items:
+          $ref: '#/components/schemas/OptionContractObject'
   - target: $.components.schemas.OptionContract
     update:
+      description: The contracts at one strike, an array (OptionContractList) in every response recorded so far, or one contract object.
       oneOf:
         - $ref: '#/components/schemas/OptionContractObject'
-        - type: array
-          items:
-            $ref: '#/components/schemas/OptionContractObject'
-  
-  # 4. Define Servers
-  - target: $.servers
-    update:
-      - url: https://api.schwabapi.com/trader/v1
-        description: Trader API
-      - url: https://api.schwabapi.com/marketdata/v1
-        description: Market Data API
-
-  # 5. Route Market Data Operations
-  - target: $.paths['/quotes'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/{symbol_id}/quotes'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/chains'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/expirationchain'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/pricehistory'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/movers/{symbol_id}'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/markets'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/markets/{market_id}'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/instruments'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
-
-  - target: $.paths['/instruments/{cusip_id}'].get
-    update:
-      servers:
-        - url: https://api.schwabapi.com/marketdata/v1
+        - $ref: '#/components/schemas/OptionContractList'
 
   # 6. Fix Circular Dependencies in Future and Index
-  - target: $.components.schemas.Future.allOf[0].$ref
+  - target: $.components.schemas.Future.allOf[0]['$ref']
     update: '#/components/schemas/TransactionBaseInstrument'
-  - target: $.components.schemas.Index.allOf[0].$ref
+  - target: $.components.schemas.Index.allOf[0]['$ref']
     update: '#/components/schemas/TransactionBaseInstrument'
 
   # 7. Disambiguate AccountEquity and AccountMutualFund
@@ -277,9 +249,6 @@ actions:
     update:
       type: boolean
   - target: $.components.schemas.CashInitialBalance.properties.isInCall
-    update:
-      type: boolean
-  - target: $.components.schemas.CashBalance.properties.isInCall
     update:
       type: boolean
 

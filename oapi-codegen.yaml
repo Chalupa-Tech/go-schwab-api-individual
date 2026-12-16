@@ -1,0 +1,52 @@
+# oapi-codegen configuration (v2.9.0, pinned in tools/go.mod). Read by
+# scripts/generate.sh from the repository root; never run the generator by hand.
+#
+# The client holds the read (GET) operations of Schwab's two specs and nothing
+# else (market-data phase 48). Order entry is kept out three ways: overlay
+# action 0 removes every POST, PUT and DELETE before the generator reads the
+# spec, this list names the 19 read operations, and noorders_test.go fails if
+# a generated method sends anything but GET or a removed operation id appears
+# in the generated code.
+package: schwab
+output: schwab.gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  overlay:
+    path: openapi-overlay.yaml
+  # Every OpenAPI number is a float64. The generator's default for a number
+  # with no format or a format it does not know (the specs use long, int,
+  # integer and int64 on numbers) is float32, which rounds prices and epoch
+  # milliseconds (lastTradingDay 1797296400000). An integer type is not used
+  # either: Schwab writes some whole numbers in exponent form (1.7968824E12,
+  # phase 42 D3), which does not decode into one.
+  type-mapping:
+    number:
+      default:
+        type: float64
+      formats:
+        float:
+          type: float64
+  include-operation-ids:
+    # Accounts and Trading (https://api.schwabapi.com/trader/v1)
+    - getAccountNumbers
+    - getAccounts
+    - getAccount
+    - getOrdersByPathParam
+    - getOrder
+    - getOrdersByQueryParam
+    - getTransactionsByPathParam
+    - getTransactionsById
+    - getUserPreference
+    # Market Data (https://api.schwabapi.com/marketdata/v1)
+    - getQuotes
+    - getQuote
+    - getChain
+    - getExpirationChain
+    - getPriceHistory
+    - getMovers
+    - getMarketHours
+    - getMarketHour
+    - getInstruments
+    - getInstrumentsByCusip
