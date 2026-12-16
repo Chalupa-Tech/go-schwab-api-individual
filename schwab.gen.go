@@ -569,30 +569,6 @@ func (e EquityAssetSubType) Valid() bool {
 	}
 }
 
-// Defines values for ErrorStatus.
-const (
-	N400 ErrorStatus = "400"
-	N401 ErrorStatus = "401"
-	N404 ErrorStatus = "404"
-	N500 ErrorStatus = "500"
-)
-
-// Valid indicates whether the value is a known member of the ErrorStatus enum.
-func (e ErrorStatus) Valid() bool {
-	switch e {
-	case N400:
-		return true
-	case N401:
-		return true
-	case N404:
-		return true
-	case N500:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for ExerciseType.
 const (
 	ExerciseTypeA ExerciseType = "A"
@@ -3948,60 +3924,6 @@ type EquityResponse struct {
 	Symbol *string `json:"symbol,omitempty"`
 }
 
-// Error defines model for Error.
-type Error struct {
-	// Detail Detailed error description.
-	//
-	// Example: Search combination should not exceed 500.
-	Detail *string `json:"detail,omitempty"`
-
-	// Id Unique error id.
-	//
-	// Example: 9821320c-8500-4edf-bd46-a9299c13d2e0
-	Id *openapi_types.UUID `json:"id,omitempty"`
-
-	// Source Who is responsible for triggering these errors.
-	Source *ErrorSource `json:"source,omitempty"`
-
-	// Status The HTTP status code .
-	//
-	// Example: 400
-	Status *ErrorStatus `json:"status,omitempty"`
-
-	// Title Short error description.
-	//
-	// Example: Missing header
-	Title *string `json:"title,omitempty"`
-}
-
-// ErrorStatus The HTTP status code .
-//
-// Example: 400
-type ErrorStatus string
-
-// ErrorResponse defines model for ErrorResponse.
-type ErrorResponse struct {
-	Errors *[]Error `json:"errors,omitempty"`
-}
-
-// ErrorSource Who is responsible for triggering these errors.
-type ErrorSource struct {
-	// Header header name which lead to this error message.
-	//
-	// Example: Schwab-Client-CorrelId
-	Header *string `json:"header,omitempty"`
-
-	// Parameter parameter name which lead to this error message.
-	//
-	// Example: fields
-	Parameter *string `json:"parameter,omitempty"`
-
-	// Pointer list of attributes which lead to this error message.
-	//
-	// Example: ["/data/attributes/symbols","/data/attributes/cusips","/data/attributes/ssids"]
-	Pointer *[]string `json:"pointer,omitempty"`
-}
-
 // ExecutionLeg defines model for ExecutionLeg.
 type ExecutionLeg struct {
 	InstrumentId      *int64     `json:"instrumentId,omitempty"`
@@ -6124,12 +6046,6 @@ type SecuritiesAccountBase struct {
 // SecuritiesAccountBaseType defines model for SecuritiesAccountBase.Type.
 type SecuritiesAccountBaseType string
 
-// ServiceError defines model for ServiceError.
-type ServiceError struct {
-	Errors  *[]string `json:"errors,omitempty"`
-	Message *string   `json:"message,omitempty"`
-}
-
 // SettlementType option contract settlement type AM or PM
 type SettlementType string
 
@@ -6620,36 +6536,6 @@ type QuotesQueryParamIndicative bool
 
 // QuotesQueryParamSymbols defines model for quotes-query-param-symbols.
 type QuotesQueryParamSymbols = string
-
-// BadRequest defines model for BadRequest.
-type BadRequest = ServiceError
-
-// ErrorResponse400 defines model for ErrorResponse400.
-type ErrorResponse400 = ErrorResponse
-
-// ErrorResponse401 defines model for ErrorResponse401.
-type ErrorResponse401 = ErrorResponse
-
-// ErrorResponse404 defines model for ErrorResponse404.
-type ErrorResponse404 = ErrorResponse
-
-// ErrorResponse500 defines model for ErrorResponse500.
-type ErrorResponse500 = ErrorResponse
-
-// Forbidden defines model for Forbidden.
-type Forbidden = ServiceError
-
-// InternalServerError defines model for InternalServerError.
-type InternalServerError = ServiceError
-
-// NotAuthorized defines model for NotAuthorized.
-type NotAuthorized = ServiceError
-
-// NotFound defines model for NotFound.
-type NotFound = ServiceError
-
-// ServiceUnavailable defines model for ServiceUnavailable.
-type ServiceUnavailable = ServiceError
 
 // GetChainParams defines parameters for GetChain.
 type GetChainParams struct {
@@ -10055,14 +9941,6 @@ type GetChainResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *OptionChain
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetChainResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10078,26 +9956,6 @@ type GetChainResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetChainResponse) GetJSON200() *OptionChain {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetChainResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetChainResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetChainResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetChainResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10163,14 +10021,6 @@ type GetExpirationChainResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ExpirationChain
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetExpirationChainResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10186,26 +10036,6 @@ type GetExpirationChainResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetExpirationChainResponse) GetJSON200() *ExpirationChain {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetExpirationChainResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetExpirationChainResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetExpirationChainResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetExpirationChainResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10266,12 +10096,6 @@ type GetInstrumentsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *InstrumentsResponse
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetInstrumentsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10285,21 +10109,6 @@ type GetInstrumentsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetInstrumentsResponse) GetJSON200() *InstrumentsResponse {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetInstrumentsResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetInstrumentsResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetInstrumentsResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10366,14 +10175,6 @@ type GetInstrumentsByCusipResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *InstrumentsResponse
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetInstrumentsByCusipResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10389,26 +10190,6 @@ type GetInstrumentsByCusipResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetInstrumentsByCusipResponse) GetJSON200() *InstrumentsResponse {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetInstrumentsByCusipResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetInstrumentsByCusipResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetInstrumentsByCusipResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetInstrumentsByCusipResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10468,12 +10249,6 @@ type GetMarketHoursResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *map[string]map[string]Hours
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetMarketHoursResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10487,21 +10262,6 @@ type GetMarketHoursResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetMarketHoursResponse) GetJSON200() *map[string]map[string]Hours {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetMarketHoursResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetMarketHoursResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetMarketHoursResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10567,14 +10327,6 @@ type GetMarketHourResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *map[string]map[string]Hours
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetMarketHourResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10590,26 +10342,6 @@ type GetMarketHourResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetMarketHourResponse) GetJSON200() *map[string]map[string]Hours {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetMarketHourResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetMarketHourResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetMarketHourResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetMarketHourResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10677,14 +10409,6 @@ type GetMoversResponse struct {
 	JSON200 *struct {
 		Screeners *[]Screener `json:"screeners,omitempty"`
 	}
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetMoversResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10702,26 +10426,6 @@ func (r GetMoversResponse) GetJSON200() *struct {
 	Screeners *[]Screener `json:"screeners,omitempty"`
 } {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetMoversResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetMoversResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetMoversResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetMoversResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10782,14 +10486,6 @@ type GetPriceHistoryResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *CandleList
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers400 the parsed response headers for an HTTP 400 response
 	Headers400 *GetPriceHistoryResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
@@ -10803,26 +10499,6 @@ type GetPriceHistoryResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPriceHistoryResponse) GetJSON200() *CandleList {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetPriceHistoryResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetPriceHistoryResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetPriceHistoryResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetPriceHistoryResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10882,12 +10558,6 @@ type GetQuotesResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *QuoteResponse
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetQuotesResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -10901,21 +10571,6 @@ type GetQuotesResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetQuotesResponse) GetJSON200() *QuoteResponse {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetQuotesResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetQuotesResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetQuotesResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -10981,14 +10636,6 @@ type GetQuoteResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *QuoteResponse
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *ErrorResponse400
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse401
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse404
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *ErrorResponse500
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetQuoteResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11004,26 +10651,6 @@ type GetQuoteResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetQuoteResponse) GetJSON200() *QuoteResponse {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetQuoteResponse) GetJSON400() *ErrorResponse400 {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetQuoteResponse) GetJSON401() *ErrorResponse401 {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetQuoteResponse) GetJSON404() *ErrorResponse404 {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetQuoteResponse) GetJSON500() *ErrorResponse500 {
-	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -11095,18 +10722,6 @@ type GetAccountsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]Account
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetAccountsResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11126,36 +10741,6 @@ type GetAccountsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAccountsResponse) GetJSON200() *[]Account {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetAccountsResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetAccountsResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetAccountsResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetAccountsResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetAccountsResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetAccountsResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -11227,18 +10812,6 @@ type GetAccountNumbersResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]AccountNumberHash
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetAccountNumbersResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11258,36 +10831,6 @@ type GetAccountNumbersResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAccountNumbersResponse) GetJSON200() *[]AccountNumberHash {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetAccountNumbersResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetAccountNumbersResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetAccountNumbersResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetAccountNumbersResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetAccountNumbersResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetAccountNumbersResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -11359,18 +10902,6 @@ type GetAccountResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Account
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetAccountResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11390,36 +10921,6 @@ type GetAccountResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAccountResponse) GetJSON200() *Account {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetAccountResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetAccountResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetAccountResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetAccountResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetAccountResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetAccountResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -11491,18 +10992,6 @@ type GetOrdersByPathParamResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]Order
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetOrdersByPathParamResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11522,36 +11011,6 @@ type GetOrdersByPathParamResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetOrdersByPathParamResponse) GetJSON200() *[]Order {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetOrdersByPathParamResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetOrdersByPathParamResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetOrdersByPathParamResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetOrdersByPathParamResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetOrdersByPathParamResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetOrdersByPathParamResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -11623,18 +11082,6 @@ type GetOrderResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *Order
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetOrderResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11654,36 +11101,6 @@ type GetOrderResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetOrderResponse) GetJSON200() *Order {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetOrderResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetOrderResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetOrderResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetOrderResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetOrderResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetOrderResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -11755,18 +11172,6 @@ type GetTransactionsByPathParamResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]Transaction
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetTransactionsByPathParamResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11786,36 +11191,6 @@ type GetTransactionsByPathParamResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetTransactionsByPathParamResponse) GetJSON200() *[]Transaction {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTransactionsByPathParamResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTransactionsByPathParamResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTransactionsByPathParamResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTransactionsByPathParamResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTransactionsByPathParamResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetTransactionsByPathParamResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -11887,18 +11262,6 @@ type GetTransactionsByIdResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]Transaction
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetTransactionsByIdResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -11918,36 +11281,6 @@ type GetTransactionsByIdResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetTransactionsByIdResponse) GetJSON200() *[]Transaction {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTransactionsByIdResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTransactionsByIdResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTransactionsByIdResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTransactionsByIdResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTransactionsByIdResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetTransactionsByIdResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -12019,18 +11352,6 @@ type GetOrdersByQueryParamResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]Order
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetOrdersByQueryParamResponse200Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -12050,36 +11371,6 @@ type GetOrdersByQueryParamResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetOrdersByQueryParamResponse) GetJSON200() *[]Order {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetOrdersByQueryParamResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetOrdersByQueryParamResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetOrdersByQueryParamResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetOrdersByQueryParamResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetOrdersByQueryParamResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetOrdersByQueryParamResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -12146,18 +11437,6 @@ type GetUserPreferenceResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *UserPreference
-	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *BadRequest
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *NotAuthorized
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Forbidden
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFound
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *InternalServerError
-	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *ServiceUnavailable
 	// Headers400 the parsed response headers for an HTTP 400 response
 	Headers400 *GetUserPreferenceResponse400Headers
 	// Headers401 the parsed response headers for an HTTP 401 response
@@ -12175,36 +11454,6 @@ type GetUserPreferenceResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetUserPreferenceResponse) GetJSON200() *UserPreference {
 	return r.JSON200
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON400() *BadRequest {
-	return r.JSON400
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON401() *NotAuthorized {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON403() *Forbidden {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON404() *NotFound {
-	return r.JSON404
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON500() *InternalServerError {
-	return r.JSON500
-}
-
-// GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetUserPreferenceResponse) GetJSON503() *ServiceUnavailable {
-	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -12536,33 +11785,17 @@ func ParseGetChainResponse(rsp *http.Response) (*GetChainResponse, error) {
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -12671,33 +11904,17 @@ func ParseGetExpirationChainResponse(rsp *http.Response) (*GetExpirationChainRes
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -12806,26 +12023,14 @@ func ParseGetInstrumentsResponse(rsp *http.Response) (*GetInstrumentsResponse, e
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -12924,33 +12129,17 @@ func ParseGetInstrumentsByCusipResponse(rsp *http.Response) (*GetInstrumentsByCu
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13066,26 +12255,14 @@ func ParseGetMarketHoursResponse(rsp *http.Response) (*GetMarketHoursResponse, e
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13177,33 +12354,17 @@ func ParseGetMarketHourResponse(rsp *http.Response) (*GetMarketHourResponse, err
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13314,33 +12475,17 @@ func ParseGetMoversResponse(rsp *http.Response) (*GetMoversResponse, error) {
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13449,33 +12594,17 @@ func ParseGetPriceHistoryResponse(rsp *http.Response) (*GetPriceHistoryResponse,
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13574,26 +12703,14 @@ func ParseGetQuotesResponse(rsp *http.Response) (*GetQuotesResponse, error) {
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13685,33 +12802,17 @@ func ParseGetQuoteResponse(rsp *http.Response) (*GetQuoteResponse, error) {
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse400
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse401
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse404
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse500
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
 	}
 
@@ -13820,47 +12921,23 @@ func ParseGetAccountsResponse(rsp *http.Response) (*GetAccountsResponse, error) 
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -13961,47 +13038,23 @@ func ParseGetAccountNumbersResponse(rsp *http.Response) (*GetAccountNumbersRespo
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14102,47 +13155,23 @@ func ParseGetAccountResponse(rsp *http.Response) (*GetAccountResponse, error) {
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14243,47 +13272,23 @@ func ParseGetOrdersByPathParamResponse(rsp *http.Response) (*GetOrdersByPathPara
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14384,47 +13389,23 @@ func ParseGetOrderResponse(rsp *http.Response) (*GetOrderResponse, error) {
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14525,47 +13506,23 @@ func ParseGetTransactionsByPathParamResponse(rsp *http.Response) (*GetTransactio
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14666,47 +13623,23 @@ func ParseGetTransactionsByIdResponse(rsp *http.Response) (*GetTransactionsByIdR
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14807,47 +13740,23 @@ func ParseGetOrdersByQueryParamResponse(rsp *http.Response) (*GetOrdersByQueryPa
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 
@@ -14948,47 +13857,23 @@ func ParseGetUserPreferenceResponse(rsp *http.Response) (*GetUserPreferenceRespo
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
+	case rsp.StatusCode == 400:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest NotAuthorized
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+	case rsp.StatusCode == 401:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
+	case rsp.StatusCode == 403:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
+	case rsp.StatusCode == 404:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
+	case rsp.StatusCode == 500:
+		break // No content-type
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ServiceUnavailable
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
+	case rsp.StatusCode == 503:
+		break // No content-type
 
 	}
 

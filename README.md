@@ -25,10 +25,10 @@ for exp, strikes := range *res.JSON200.CallExpDateMap {
 }
 ```
 
-- `New` copies your `http.Client` and wraps its transport (`NewTransport`): every response body is limited to `MaxResponseBody` (64 MiB; a longer one fails with `ErrResponseTooLarge`), and Schwab's order and transaction times written `+0000` are read as RFC 3339.
-- Each operation has a raw method (`GetChain`, returning `*http.Response`) and a parsed one (`GetChainWithResponse`, with `JSON200` and the error bodies decoded). A non-2xx answer is not a Go error: check `JSON200` or `StatusCode()`.
+- `New` is the constructor to use (the generated `NewClient` has none of this). It copies your `http.Client` (or `http.DefaultClient` with a 60-second timeout) and guards every request after all options: only a GET without a body is sent (`ErrNotARead`), every response body is limited to `MaxResponseBody` (64 MiB; a longer one fails with `ErrResponseTooLarge`), and Schwab's order and transaction times written `+0000` are read as RFC 3339 (in the members typed `time.Time` only).
+- Each operation has a raw method (`GetChain`, returning `*http.Response`) and a parsed one (`GetChainWithResponse`, with `JSON200`). A refusal is not a Go error: check `StatusCode()`; its `Body` is Schwab's error body, undecoded, and `schwab.CorrelID(res.HTTPResponse)` the id Schwab support asks for.
 - Optional fields are pointers; `schwab.Ptr(v)` builds one.
-- Unions keep their JSON until read: an option strike with `Contracts()`, a quote with `Value()`, an account, position instrument or transaction instrument with the generated `ValueByDiscriminator()`.
+- Unions keep their JSON until read: an option strike with `Contracts()` (a price sent as `"NaN"` is nil), a quote with `Value()`, an account, position instrument or transaction instrument with the generated `ValueByDiscriminator()`. `AccountEquity` and `AccountMutualFund` are one Go type: read `AssetType` to tell them apart.
 - The type documentation is the spec's descriptions, as doc comments in `schwab.gen.go`. A field the overlay added says "Not in Schwab's spec; sent by the live API."
 - Schwab's OAuth allows only the authorization code flow: access tokens last 30 minutes and refresh tokens 7 days. Obtaining and refreshing them is the caller's (see `docs/authentication.md`).
 

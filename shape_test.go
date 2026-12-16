@@ -257,7 +257,7 @@ func isDateTimePath(path string) bool {
 }
 
 // timeLayouts are the forms a timestamp takes in a response: RFC 3339, and
-// Schwab's offset without a colon (phase 42, D2), which NewTransport
+// Schwab's offset without a colon (phase 42, D2), which the guard New installs
 // rewrites to RFC 3339.
 var timeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999-0700"}
 

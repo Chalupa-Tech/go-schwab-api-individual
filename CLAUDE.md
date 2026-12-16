@@ -8,7 +8,7 @@ A Go client for the read operations of the Charles Schwab Trader API (accounts, 
 Overlay action 0 removes every POST, PUT and DELETE (and the order request body) before generation, `oapi-codegen.yaml` lists the 19 reads by id, and `noorders_test.go` fails if a generated method sends anything but GET or names an order-entry operation.
 Never add a write operation; if a task seems to need one, stop and ask the operator.
 
-**`schwab.gen.go` is generated. Never edit it.** Everything else is hand-written: `client.go` (`New`, `TokenSource`, `Ptr`, `CorrelID`), `transport.go` (body limit, `+0000` times), `unions.go` (`Contracts`, `Value`), `internal/specmerge`, the tests.
+**`schwab.gen.go` is generated. Never edit it.** Everything else is hand-written: `client.go` (`New`, `TokenSource`, `Ptr`, `CorrelID`), `transport.go` (the guard `New` installs: GET only, body limit, JSON media type, `+0000` times), `unions.go` (`Contracts`, `Value`), `internal/specmerge`, the tests.
 
 ## Regeneration
 
@@ -29,7 +29,7 @@ In the session sandbox, Go needs `GOTOOLCHAIN=go1.26.12` (cached) and a writable
 ## Tests
 
 - `liveshape_test.go` serves a body to each of the 19 operations through `New`, resolves every union, re-encodes, and fails on any dropped, invented or retyped path beyond each body's listed gaps. Market-data bodies are recorded (`testdata/live`, public); account-side bodies are synthetic (`testdata/synthetic`), held to the recorded shapes (`testdata/shapes`, paths and JSON types only).
-- `noorders_test.go`: the read-only rule. `options_test.go`: every contract and price kept. `transport_test.go`: body limit, `+0000` times, token.
+- `noorders_test.go`: the read-only rule. `options_test.go`: every contract and price kept. `transport_test.go`: the guard, body limit, `+0000` times (date-time members only), media types, refusals, token, defaults.
 
 **Privacy:** no account number, hash, balance, holding, order, trade or transaction from the real account goes into a commit, fixture or log. Account-side fixtures are invented values on the recorded shape.
 
@@ -50,7 +50,7 @@ The client is **stateless and token-agnostic**: it does not run OAuth flows, ref
 ```
 schwab.gen.go            # generated: types, client, ClientWithResponses
 client.go                # New, TokenSource, StaticToken, Ptr, CorrelID
-transport.go             # NewTransport: MaxResponseBody, "+0000" offsets
+transport.go             # the guard: GET only, MaxResponseBody, "+0000" offsets
 unions.go                # OptionContract.Contracts, QuoteResponseObject.Value
 oapi-codegen.yaml        # generator configuration: the 19 operations, overlay, type mapping
 openapi-overlay.yaml     # every fix to Schwab's specs

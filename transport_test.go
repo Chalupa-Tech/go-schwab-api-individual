@@ -319,3 +319,27 @@ func TestNewDefaultsAndRedirects(t *testing.T) {
 type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+// A refusal comes back as a response, whatever its body: the status, the
+// correlation id and the raw body, never a decode error in their place
+// (overlay patch 14).
+func TestRefusalKeepsItsStatusAndBody(t *testing.T) {
+	for _, body := range []string{`{"errors":[{"id":"not-a-uuid","status":"401"}]}`, `not json`, ``} {
+		refused := roundTrip(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusUnauthorized,
+				Header:     http.Header{"Content-Type": {"application/json"}, "Schwab-Client-Correlid": {"corr-1"}},
+				Body:       io.NopCloser(strings.NewReader(body)),
+				Request:    req,
+			}, nil
+		})
+		res, err := clientServing(t, refused).GetQuotesWithResponse(ctx, &schwab.GetQuotesParams{})
+		if err != nil {
+			t.Errorf("%q: %v", body, err)
+			continue
+		}
+		if res.StatusCode() != http.StatusUnauthorized || string(res.Body) != body || schwab.CorrelID(res.HTTPResponse) != "corr-1" || res.JSON200 != nil {
+			t.Errorf("%q: HTTP %d, body %q, correl %q", body, res.StatusCode(), res.Body, schwab.CorrelID(res.HTTPResponse))
+		}
+	}
+}
