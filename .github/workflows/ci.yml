@@ -20,4 +20,4 @@ jobs:
     uses: Chalupa-Tech/chalupa-infra/.github/workflows/go-ci-reusable.yml@main
     with:
       # The version go.mod declares.
-      go_version: '1.22'
+      go_version: '1.26'

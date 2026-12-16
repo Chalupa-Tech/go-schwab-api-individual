@@ -1,0 +1,2 @@
+[].accountNumber string
+[].hashValue string

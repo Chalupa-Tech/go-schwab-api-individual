@@ -1,250 +1,309 @@
 package schwab_test
 
-// Not generated. A live response, served to the SDK's public operation by a
-// stub HTTP client and encoded again from what the operation returns, must
-// come back with the same paths and JSON types: a path missing
-// after the round trip is a field the SDK drops (phase 42, D1: the option
+// Not generated. Every read operation is served a real or synthetic Schwab
+// response through the public constructor (so through the module's
+// transport), and what it decodes, with every union resolved to its typed
+// member, must encode back to the same paths and JSON types: a path missing
+// after the round trip is a field the client drops (phase 42, D1: the option
 // contract's bid and ask), one that appears is a field it invents, and a type
 // change is a field it misreads.
 //
-// The bodies in testdata/live are public market-data responses recorded from
-// Schwab (session 458's probe, 2026-12-13). Account responses are not
-// recorded here: they would carry account data.
+// testdata/live holds public market-data responses recorded from Schwab
+// (session 458's probe, 2026-12-13). testdata/synthetic holds account,
+// order, transaction and preference responses built by hand from the shapes
+// that probe recorded (testdata/shapes: key paths and JSON types, no values):
+// a real one would carry account data. See testdata/synthetic/README.md.
 //
-// Paths are exact: a key that is not a field name (a date, a strike, a
-// symbol) is written in brackets, so a loss on one symbol is not hidden by a
-// known gap on another. Array elements are written [] and compared one by
-// one; each difference carries how often it occurs, so losing a field from
-// one element of 32 is a different result from losing it from all of them. Numbers are compared exactly as decimals, so 1.7968824E12 equals
-// 1796882400000 and two distinct large integers never compare equal.
-//
-// Known differences are listed per body in `known`. A fix to the overlay
-// that closes one makes the test fail until the entry is removed, so the list
-// is always the SDK's current gap, never a stale one.
+// Known differences are listed per body in `known`. A fix that closes one
+// makes the test fail until the entry is removed, so the list is always the
+// client's current gap, never a stale one.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
+	"flag"
 	"fmt"
 	"io"
-	"math/big"
 	"net/http"
 	"os"
 	"path/filepath"
-	"regexp"
+	"reflect"
 	"sort"
-	"strconv"
 	"strings"
 	"testing"
 
 	schwab "github.com/Chalupa-Tech/go-schwab-api-individual"
-	"github.com/Chalupa-Tech/go-schwab-api-individual/internal/hooks"
-	"github.com/Chalupa-Tech/go-schwab-api-individual/models/components"
-	"github.com/Chalupa-Tech/go-schwab-api-individual/models/operations"
 )
 
-// served is an HTTP client that answers every request with one body.
+// served is a transport that answers every request with one body.
 type served struct {
-	body   io.Reader
+	body   []byte
 	status int
 }
 
-func (c served) Do(req *http.Request) (*http.Response, error) {
-	status := c.status
+func (s served) RoundTrip(req *http.Request) (*http.Response, error) {
+	status := s.status
 	if status == 0 {
 		status = http.StatusOK
 	}
 	return &http.Response{
 		StatusCode: status,
 		Header:     http.Header{"Content-Type": []string{"application/json"}},
-		Body:       io.NopCloser(c.body),
+		Body:       io.NopCloser(strings.NewReader(string(s.body))),
 		Request:    req,
 	}, nil
 }
 
-func sdkServing(body []byte) *schwab.SDK {
-	return schwab.New("", schwab.WithClient(served{body: bytes.NewReader(body)}), schwab.WithSecurity("token"))
+func clientServing(t *testing.T, rt http.RoundTripper) *schwab.ClientWithResponses {
+	t.Helper()
+	c, err := schwab.New(&http.Client{Transport: rt}, schwab.StaticToken("token"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
 }
 
 var ctx = context.Background()
 
-// call runs one public operation against body and returns what it decoded.
-type call func(*schwab.SDK) (any, error)
-
-func getChain(s *schwab.SDK) (any, error) {
-	r, err := s.OptionChains.GetChain(ctx, operations.GetChainRequest{Symbol: "SPY"})
+// json200 returns the decoded 200 body of a generated response, or an error
+// naming the status when there is none.
+func json200(res any, err error) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return r.OptionChain, nil
-}
-
-func getExpirationChain(s *schwab.SDK) (any, error) {
-	r, err := s.OptionExpirationChain.GetExpirationChain(ctx, "SPY")
-	if err != nil {
-		return nil, err
+	v := reflect.ValueOf(res).Elem()
+	body := v.FieldByName("JSON200")
+	if body.IsNil() {
+		return nil, fmt.Errorf("HTTP %d decoded no JSON200", v.FieldByName("HTTPResponse").Interface().(*http.Response).StatusCode)
 	}
-	return r.ExpirationChain, nil
+	return body.Interface(), nil
 }
 
-func getQuotes(s *schwab.SDK) (any, error) {
-	r, err := s.Quotes.GetQuotes(ctx, schwab.String("AAPL"), nil, nil)
-	if err != nil {
-		return nil, err
-	}
-	return r.QuoteResponse, nil
+// call runs one operation; the parameters do not matter to a served body.
+type call func(*schwab.ClientWithResponses) (any, error)
+
+var calls = map[string]call{
+	"getChain": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"}))
+	},
+	"getExpirationChain": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetExpirationChainWithResponse(ctx, &schwab.GetExpirationChainParams{Symbol: "SPY"}))
+	},
+	"getQuotes": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetQuotesWithResponse(ctx, &schwab.GetQuotesParams{}))
+	},
+	"getQuote": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetQuoteWithResponse(ctx, "AAPL", &schwab.GetQuoteParams{}))
+	},
+	"getPriceHistory": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetPriceHistoryWithResponse(ctx, &schwab.GetPriceHistoryParams{Symbol: "SPY"}))
+	},
+	"getMarketHours": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetMarketHoursWithResponse(ctx, &schwab.GetMarketHoursParams{}))
+	},
+	"getMarketHour": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetMarketHourWithResponse(ctx, "equity", &schwab.GetMarketHourParams{}))
+	},
+	"getMovers": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetMoversWithResponse(ctx, "$SPX", &schwab.GetMoversParams{}))
+	},
+	"getInstruments": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetInstrumentsWithResponse(ctx, &schwab.GetInstrumentsParams{}))
+	},
+	"getInstrumentsByCusip": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetInstrumentsByCusipWithResponse(ctx, "037833100"))
+	},
+	"getAccountNumbers": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetAccountNumbersWithResponse(ctx))
+	},
+	"getAccounts": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetAccountsWithResponse(ctx, &schwab.GetAccountsParams{}))
+	},
+	"getAccount": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetAccountWithResponse(ctx, "HASH", &schwab.GetAccountParams{}))
+	},
+	"getOrdersByPathParam": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetOrdersByPathParamWithResponse(ctx, "HASH", &schwab.GetOrdersByPathParamParams{}))
+	},
+	"getOrdersByQueryParam": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetOrdersByQueryParamWithResponse(ctx, &schwab.GetOrdersByQueryParamParams{}))
+	},
+	"getOrder": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetOrderWithResponse(ctx, "HASH", 1))
+	},
+	"getTransactionsByPathParam": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetTransactionsByPathParamWithResponse(ctx, "HASH", &schwab.GetTransactionsByPathParamParams{}))
+	},
+	"getTransactionsById": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetTransactionsByIdWithResponse(ctx, "HASH", 1))
+	},
+	"getUserPreference": func(c *schwab.ClientWithResponses) (any, error) {
+		return json200(c.GetUserPreferenceWithResponse(ctx))
+	},
 }
 
-func getQuote(s *schwab.SDK) (any, error) {
-	r, err := s.Quotes.GetQuote(ctx, "AAPL", nil)
-	if err != nil {
-		return nil, err
-	}
-	return r.QuoteResponse, nil
-}
-
-func getPriceHistory(s *schwab.SDK) (any, error) {
-	r, err := s.PriceHistory.GetPriceHistory(ctx, operations.GetPriceHistoryRequest{Symbol: "SPY"})
-	if err != nil {
-		return nil, err
-	}
-	return r.CandleList, nil
-}
-
-func getMarketHours(s *schwab.SDK) (any, error) {
-	r, err := s.MarketHours.GetMarketHours(ctx, []components.QueryParamMarkets{components.QueryParamMarkets("equity")}, nil)
-	if err != nil {
-		return nil, err
-	}
-	return r.Object, nil
-}
-
-func getMarketHour(s *schwab.SDK) (any, error) {
-	r, err := s.MarketHours.GetMarketHour(ctx, components.PathParamMarket("equity"), nil)
-	if err != nil {
-		return nil, err
-	}
-	return r.Object, nil
-}
-
-func getMovers(s *schwab.SDK) (any, error) {
-	r, err := s.Movers.GetMovers(ctx, components.PathParamSymbol("$SPX"), nil, nil)
-	if err != nil {
-		return nil, err
-	}
-	return r.Object, nil
-}
-
-func getInstruments(s *schwab.SDK) (any, error) {
-	r, err := s.Instruments.GetInstruments(ctx, "AAPL", components.QueryParamprojectionFundamental)
-	if err != nil {
-		return nil, err
-	}
-	return r.Object, nil
-}
-
-func getInstrumentByCusip(s *schwab.SDK) (any, error) {
-	r, err := s.Instruments.GetInstrumentsByCusip(ctx, "037833100")
-	if err != nil {
-		return nil, err
-	}
-	return r.InstrumentResponse, nil
-}
-
-var liveBodies = []struct {
-	file  string
-	call  call
+// bodies pairs each response body with the operation that reads it and the
+// differences it is known to have. Every operation in calls has at least one.
+var bodies = []struct {
+	file  string // under testdata
+	op    string
 	known []string
 }{
-	{"chain-spy.json", getChain, nil},
-	{"expirationchain-spy.json", getExpirationChain, []string{
-		"dropped expirationList[].expirationDate (32)",
-	}},
-	{"quotes-every-asset-type.json", getQuotes, []string{
-		"dropped [\"$DJI\"].reference.ethOptionEligible (1)",
-		"dropped [\"$DJI\"].reference.hasBinaryOptions (1)",
-		"dropped [\"$DJI\"].reference.optionable (1)",
-		"dropped [\"$SPX\"].reference.ethOptionEligible (1)",
-		"dropped [\"$SPX\"].reference.hasBinaryOptions (1)",
-		"dropped [\"$SPX\"].reference.optionable (1)",
-		"dropped [\"AAPL\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"AAPL\"].fundamental.sharesOutstanding (1)",
-		"dropped [\"AAPL\"].quote.postMarketChange (1)",
-		"dropped [\"AAPL\"].quote.postMarketPercentChange (1)",
-		"dropped [\"AAPL\"].reference.ethOptionEligible (1)",
-		"dropped [\"AAPL\"].reference.optionable (1)",
-		"dropped [\"BRK/B\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"BRK/B\"].fundamental.sharesOutstanding (1)",
-		"dropped [\"BRK/B\"].quote.postMarketChange (1)",
-		"dropped [\"BRK/B\"].quote.postMarketPercentChange (1)",
-		"dropped [\"BRK/B\"].reference.ethOptionEligible (1)",
-		"dropped [\"BRK/B\"].reference.optionable (1)",
-		"dropped [\"KO\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"KO\"].fundamental.sharesOutstanding (1)",
-		"dropped [\"KO\"].quote.postMarketChange (1)",
-		"dropped [\"KO\"].quote.postMarketPercentChange (1)",
-		"dropped [\"KO\"].reference.ethOptionEligible (1)",
-		"dropped [\"KO\"].reference.optionable (1)",
-		"dropped [\"SPY   261214C00707000\"].quote.postMarketChange (1)",
-		"dropped [\"SPY   261214C00707000\"].quote.postMarketPercentChange (1)",
-		"dropped [\"SPY   261214C00707000\"].reference.underlyingAssetType (1)",
-		"dropped [\"SPY   261214C00707000\"].regular (1)",
-		"dropped [\"SPY\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"SPY\"].fundamental.sharesOutstanding (1)",
-		"dropped [\"SPY\"].quote.postMarketChange (1)",
-		"dropped [\"SPY\"].quote.postMarketPercentChange (1)",
-		"dropped [\"SPY\"].reference.ethOptionEligible (1)",
-		"dropped [\"SPY\"].reference.optionable (1)",
-		"dropped [\"TSLA\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"TSLA\"].fundamental.sharesOutstanding (1)",
-		"dropped [\"TSLA\"].quote.postMarketChange (1)",
-		"dropped [\"TSLA\"].quote.postMarketPercentChange (1)",
-		"dropped [\"TSLA\"].reference.ethOptionEligible (1)",
-		"dropped [\"TSLA\"].reference.optionable (1)",
-		"dropped [\"VFIAX\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"VFIAX\"].quote.lastPrice (1)",
-	}},
-	{"quote-single-aapl.json", getQuote, []string{
-		"dropped [\"AAPL\"].fundamental.lastEarningsDate (1)",
-		"dropped [\"AAPL\"].fundamental.sharesOutstanding (1)",
-		"dropped [\"AAPL\"].quote.postMarketChange (1)",
-		"dropped [\"AAPL\"].quote.postMarketPercentChange (1)",
-		"dropped [\"AAPL\"].reference.ethOptionEligible (1)",
-		"dropped [\"AAPL\"].reference.optionable (1)",
-	}},
-	{"pricehistory-spy-daily.json", getPriceHistory, nil},
-	{"pricehistory-spy-minute.json", getPriceHistory, nil},
-	{"markets-all.json", getMarketHours, nil},
-	{"markets-equity.json", getMarketHour, nil},
-	{"movers-spx.json", getMovers, nil},
-	{"instruments-fundamental.json", getInstruments, nil},
-	// GetInstrumentsByCusip decodes a bare InstrumentResponse; Schwab wraps it
-	// in {"instruments": [...]}, so the instrument is lost (action item 4).
-	{"instruments-cusip.json", getInstrumentByCusip, []string{
-		"dropped instruments (1)",
-	}},
+	{"live/chain-spy.json", "getChain", nil},
+	{"live/expirationchain-spy.json", "getExpirationChain", nil},
+	{"live/quotes-every-asset-type.json", "getQuotes", nil},
+	{"live/quote-single-aapl.json", "getQuote", nil},
+	{"live/pricehistory-spy-daily.json", "getPriceHistory", nil},
+	{"live/pricehistory-spy-minute.json", "getPriceHistory", nil},
+	{"live/markets-all.json", "getMarketHours", nil},
+	{"live/markets-equity.json", "getMarketHour", nil},
+	{"live/movers-spx.json", "getMovers", nil},
+	{"synthetic/movers-spx.json", "getMovers", nil},
+	{"live/instruments-fundamental.json", "getInstruments", nil},
+	{"live/instruments-cusip.json", "getInstrumentsByCusip", nil},
+	{"synthetic/account-numbers.json", "getAccountNumbers", nil},
+	{"synthetic/accounts.json", "getAccounts", nil},
+	{"synthetic/account.json", "getAccount", nil},
+	{"synthetic/orders.json", "getOrdersByPathParam", nil},
+	{"synthetic/orders.json", "getOrdersByQueryParam", nil},
+	{"synthetic/order.json", "getOrder", nil},
+	{"synthetic/transactions.json", "getTransactionsByPathParam", nil},
+	{"synthetic/transaction.json", "getTransactionsById", nil},
+	{"synthetic/user-preference.json", "getUserPreference", nil},
 }
 
-func TestLiveResponsesSurviveTheSDK(t *testing.T) {
-	for _, c := range liveBodies {
-		t.Run(c.file, func(t *testing.T) {
-			body, err := os.ReadFile(filepath.Join("testdata", "live", c.file))
+// recordedShape is the shape session 458's probe recorded from one live
+// response (testdata/shapes): file, and prefix when the body is one element
+// of a recorded list.
+type recordedShape struct{ file, prefix string }
+
+// syntheticShapes binds each synthetic body to the recording of every
+// operation it is served to: orders.json to both order lists, each against
+// its own recording. getOrder and getTransactionsById have no recording
+// (docs/OVERLAY_STRATEGY.md, "not checked live"): order.json is held to one
+// element of an order list, transaction.json to the transactions list.
+var syntheticShapes = map[string][]recordedShape{
+	"account-numbers.json": {{"account-numbers.txt", ""}},
+	"accounts.json":        {{"accounts.txt", ""}},
+	"account.json":         {{"account.txt", ""}},
+	"orders.json":          {{"orders-all.txt", ""}, {"account-orders.txt", ""}},
+	"order.json":           {{"orders-all.txt", "[]"}, {"account-orders.txt", "[]"}},
+	"transactions.json":    {{"transactions-all-types-in-one-call.txt", ""}},
+	"transaction.json":     {{"transactions-all-types-in-one-call.txt", ""}},
+	"user-preference.json": {{"user-preference.txt", ""}},
+}
+
+// Each synthetic body has exactly the leaf paths and JSON types of every
+// shape it is bound to, so a synthetic body cannot drift from what Schwab
+// sends. Each recording is used.
+func TestSyntheticBodiesHaveTheRecordedShape(t *testing.T) {
+	used := map[string]bool{}
+	for _, shapes := range syntheticShapes {
+		for _, s := range shapes {
+			used[s.file] = true
+		}
+	}
+	recordings, err := filepath.Glob(filepath.Join("testdata", "shapes", "*.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range recordings {
+		if !used[filepath.Base(r)] {
+			t.Errorf("recording %s holds no synthetic body", r)
+		}
+	}
+	for file, shapes := range syntheticShapes {
+		for _, shape := range shapes {
+			t.Run(file+"~"+shape.file, func(t *testing.T) {
+				want := map[string]bool{}
+				raw, err := os.ReadFile(filepath.Join("testdata", "shapes", shape.file))
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+					if shape.prefix != "" {
+						// One element of a list: "[].x" is ".x" of the element.
+						line = "." + strings.TrimPrefix(line, shape.prefix+".")
+					}
+					want[line] = true
+				}
+				body, err := os.ReadFile(filepath.Join("testdata", "synthetic", file))
+				if err != nil {
+					t.Fatal(err)
+				}
+				v, err := decodeNumbers(body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got := map[string]bool{}
+				leaves("", v, got)
+				for p := range got {
+					if !want[p] {
+						t.Errorf("%s is not in the recorded shape", p)
+					}
+				}
+				for p := range want {
+					if !got[p] {
+						t.Errorf("%s is in the recorded shape and not in the body", p)
+					}
+				}
+			})
+		}
+	}
+}
+
+// leaves records every leaf of v as "path type", in the probe's notation:
+// ".key" for an object member, "[]" for an array element.
+func leaves(path string, v any, out map[string]bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			leaves(path+"."+k, e, out)
+		}
+	case []any:
+		if len(x) == 0 {
+			out[path+" array"] = true
+		}
+		for _, e := range x {
+			leaves(path+"[]", e, out)
+		}
+	case json.Number:
+		out[path+" number"] = true
+	case string:
+		out[path+" string"] = true
+	case bool:
+		out[path+" boolean"] = true
+	case nil:
+		out[path+" null"] = true
+	}
+}
+
+func TestResponsesSurviveTheClient(t *testing.T) {
+	covered := map[string]bool{}
+	ran := 0
+	for _, b := range bodies {
+		t.Run(b.op+"~"+b.file, func(t *testing.T) {
+			call, ok := calls[b.op]
+			if !ok {
+				t.Fatalf("no call for %s", b.op)
+			}
+			body, err := os.ReadFile(filepath.Join("testdata", b.file))
 			if err != nil {
 				t.Fatal(err)
 			}
-			v, err := c.call(sdkServing(body))
+			v, err := call(clientServing(t, served{body: body}))
 			if err != nil {
-				t.Fatalf("operation: %v", err)
+				t.Fatalf("%s: %v", b.op, err)
 			}
+			rv := reflect.ValueOf(v)
+			resolveUnions(t, b.op, rv)
 			again, err := json.Marshal(v)
 			if err != nil {
 				t.Fatal(err)
 			}
 			got := shapeDiff(t, body, again)
 			want := map[string]bool{}
-			for _, k := range c.known {
+			for _, k := range b.known {
 				want[k] = true
 			}
 			var extra, gone []string
@@ -261,223 +320,34 @@ func TestLiveResponsesSurviveTheSDK(t *testing.T) {
 			sort.Strings(extra)
 			sort.Strings(gone)
 			if len(extra) > 0 {
-				t.Errorf("the SDK changes these paths of a live response:\n  %s", strings.Join(extra, "\n  "))
+				t.Errorf("the client changes these paths of the response:\n  %s", strings.Join(extra, "\n  "))
 			}
 			if len(gone) > 0 {
 				t.Errorf("listed as known but no longer different (remove from known):\n  %s", strings.Join(gone, "\n  "))
 			}
+			// Counted only once the body was compared.
+			covered[b.op] = true
+			ran++
 		})
 	}
-}
-
-// The option contract carries Schwab's own field names (D1): a live bid is
-// the SDK's Bid, never nil while the response holds one.
-func TestOptionContractKeepsBidAndAsk(t *testing.T) {
-	body, err := os.ReadFile(filepath.Join("testdata", "live", "chain-spy.json"))
-	if err != nil {
-		t.Fatal(err)
+	if ran == 0 {
+		t.Fatal("no response body was compared")
 	}
-	v, err := getChain(sdkServing(body))
-	if err != nil {
-		t.Fatal(err)
+	if ran < len(bodies) && strings.Contains(flag.Lookup("test.run").Value.String(), "/") {
+		t.Logf("%d of %d bodies compared (a subtest filter); coverage not checked", ran, len(bodies))
+		return
 	}
-	chain := *v.(*components.OptionChain)
-	var raw struct {
-		Call map[string]map[string][]map[string]any `json:"callExpDateMap"`
-		Put  map[string]map[string][]map[string]any `json:"putExpDateMap"`
-	}
-	if err := json.Unmarshal(body, &raw); err != nil {
-		t.Fatal(err)
-	}
-	seen := map[string]int{}
-	check := func(side string, live map[string]map[string][]map[string]any, sdk map[string]map[string]components.OptionContract) {
-		for exp, strikes := range live {
-			for strike, contracts := range strikes {
-				oc := sdk[exp][strike]
-				// Schwab sends every strike as an array of contracts.
-				if oc.Type != components.OptionContractTypeArrayOfOptionContractObject || oc.ArrayOfOptionContractObject == nil || oc.OptionContractObject != nil {
-					t.Fatalf("%s %s %s: union Type %q, object set %v, array set %v; want the array member alone", side, exp, strike, oc.Type, oc.OptionContractObject != nil, oc.ArrayOfOptionContractObject != nil)
-				}
-				got := contractsOf(oc)
-				if len(got) != len(contracts) {
-					t.Fatalf("%s %s %s: %d contracts decoded, %d live", side, exp, strike, len(got), len(contracts))
-				}
-				for i, lc := range contracts {
-					for field, v := range map[string]*float64{"bid": got[i].Bid, "ask": got[i].Ask, "last": got[i].Last, "mark": got[i].Mark} {
-						want, ok := lc[field].(float64)
-						if !ok {
-							continue
-						}
-						seen[side+" "+field]++
-						if v == nil || *v != want {
-							t.Errorf("%s %s %s: %s = %v, live %v", side, exp, strike, field, v, want)
-						}
-					}
-				}
-			}
+	// Coverage is of the operations oapi-codegen.yaml generates, not of the
+	// calls table, so an operation cannot leave the check by leaving both
+	// tables.
+	var missing []string
+	for _, op := range readOperations(t) {
+		if !covered[op] {
+			missing = append(missing, op)
 		}
 	}
-	check("call", raw.Call, chain.CallExpDateMap)
-	check("put", raw.Put, chain.PutExpDateMap)
-	// Every field on both sides was compared at least once, so no check can
-	// pass by never running.
-	for _, side := range []string{"call", "put"} {
-		for _, field := range []string{"bid", "ask", "last", "mark"} {
-			if seen[side+" "+field] == 0 {
-				t.Errorf("no %s contract in the fixture carries %s; that check ran on nothing", side, field)
-			}
-		}
-	}
-	if chain.IsChainTruncated == nil || chain.NumberOfContracts == nil {
-		t.Errorf("chain-level isChainTruncated and numberOfContracts not decoded")
-	}
-}
-
-// The other shape the overlay allows (patch 3): a strike holding one
-// contract object instead of an array.
-func TestOptionContractSingleObjectShape(t *testing.T) {
-	body := []byte(`{"symbol":"X","callExpDateMap":{"2026-12-19:5":{"100.0":{"putCall":"CALL","bid":1.5,"ask":1.6,"strikePrice":100.0}}}}`)
-	v, err := getChain(sdkServing(body))
-	if err != nil {
-		t.Fatal(err)
-	}
-	oc := v.(*components.OptionChain).CallExpDateMap["2026-12-19:5"]["100.0"]
-	if oc.Type != components.OptionContractTypeOptionContractObject || oc.OptionContractObject == nil || oc.ArrayOfOptionContractObject != nil {
-		t.Fatalf("union Type %q, object set %v, array set %v; want the object member alone", oc.Type, oc.OptionContractObject != nil, oc.ArrayOfOptionContractObject != nil)
-	}
-	if got := oc.OptionContractObject; got.Bid == nil || *got.Bid != 1.5 || got.Ask == nil || *got.Ask != 1.6 {
-		t.Fatalf("bid %v ask %v, want 1.5 and 1.6", got.Bid, got.Ask)
-	}
-}
-
-// The SDK built by the public constructor bounds what an operation reads: a
-// body past hooks.MaxResponseBody fails the call instead of being read whole.
-func TestPublicOperationBoundsTheBody(t *testing.T) {
-	long := io.LimitReader(zeros{}, hooks.MaxResponseBody+1)
-	s := schwab.New("", schwab.WithClient(served{body: long}), schwab.WithSecurity("token"))
-	_, err := s.OptionChains.GetChain(ctx, operations.GetChainRequest{Symbol: "SPY"})
-	if !errors.Is(err, hooks.ErrResponseTooLarge) {
-		t.Fatalf("err = %v, want ErrResponseTooLarge", err)
-	}
-}
-
-type zeros struct{}
-
-func (zeros) Read(p []byte) (int, error) {
-	for i := range p {
-		p[i] = ' '
-	}
-	return len(p), nil
-}
-
-func contractsOf(c components.OptionContract) []components.OptionContractObject {
-	if c.OptionContractObject != nil {
-		return []components.OptionContractObject{*c.OptionContractObject}
-	}
-	return c.ArrayOfOptionContractObject
-}
-
-// fieldKey matches a key that names a field; any other key (a date, a
-// strike, a symbol) is written in brackets.
-var fieldKey = regexp.MustCompile(`^[a-z][A-Za-z0-9_]*$`)
-
-func shapeDiff(t *testing.T, live, again []byte) map[string]bool {
-	t.Helper()
-	a, err := decodeNumbers(live)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, err := decodeNumbers(again)
-	if err != nil {
-		t.Fatal(err)
-	}
-	counts := map[string]int{}
-	walk("", a, b, counts)
-	out := map[string]bool{}
-	for k, n := range counts {
-		out[fmt.Sprintf("%s (%d)", k, n)] = true
-	}
-	return out
-}
-
-func decodeNumbers(b []byte) (any, error) {
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.UseNumber()
-	var v any
-	err := d.Decode(&v)
-	return v, err
-}
-
-func join(path, key string) string {
-	if !fieldKey.MatchString(key) {
-		return path + "[" + strconv.Quote(key) + "]"
-	}
-	if path == "" {
-		return key
-	}
-	return path + "." + key
-}
-
-// sameNumber compares two JSON numbers as exact decimals.
-func sameNumber(a, b json.Number) bool {
-	x, ok1 := new(big.Rat).SetString(a.String())
-	y, ok2 := new(big.Rat).SetString(b.String())
-	if !ok1 || !ok2 {
-		return a == b
-	}
-	return x.Cmp(y) == 0
-}
-
-func walk(path string, a, b any, out map[string]int) {
-	switch x := a.(type) {
-	case map[string]any:
-		y, ok := b.(map[string]any)
-		if !ok {
-			out["retyped "+path+fmt.Sprintf(" (object, sdk %T)", b)]++
-			return
-		}
-		for k, av := range x {
-			bv, ok := y[k]
-			if !ok {
-				// A null Schwab sends is "not sent"; the SDK leaving it out
-				// says the same.
-				if av != nil {
-					out["dropped "+join(path, k)]++
-				}
-				continue
-			}
-			walk(join(path, k), av, bv, out)
-		}
-		for k := range y {
-			if _, ok := x[k]; !ok {
-				out["invented "+join(path, k)]++
-			}
-		}
-	case []any:
-		y, ok := b.([]any)
-		if !ok {
-			out["retyped "+path+fmt.Sprintf(" (array, sdk %T)", b)]++
-			return
-		}
-		if len(x) != len(y) {
-			out["revalued "+path+" (length)"]++
-		}
-		for i := 0; i < len(x) && i < len(y); i++ {
-			walk(path+"[]", x[i], y[i], out)
-		}
-	default:
-		if fmt.Sprintf("%T", a) != fmt.Sprintf("%T", b) {
-			out["retyped "+path+fmt.Sprintf(" (%T, sdk %T)", a, b)]++
-			return
-		}
-		if na, ok := a.(json.Number); ok {
-			if !sameNumber(na, b.(json.Number)) {
-				out["revalued "+path]++
-			}
-			return
-		}
-		if a != b {
-			out["revalued "+path]++
-		}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		t.Errorf("operations with no response body to decode: %v", missing)
 	}
 }

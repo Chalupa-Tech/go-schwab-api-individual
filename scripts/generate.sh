@@ -1,132 +1,117 @@
 #!/usr/bin/env bash
-# Regenerate the SDK from Schwab's two saved specs and openapi-overlay.yaml.
+# Regenerate the client (schwab.gen.go) from Schwab's two saved specs and
+# openapi-overlay.yaml.
 #
 #   scripts/generate.sh
 #
-# Steps: merge the two specs, apply the overlay, generate Go with
-# .speakeasy/gen.yaml into a copy of the repo, put back the two things the
-# generator does that this repo does not want (below), build and test the
-# copy, and only then copy the result over the checkout.
+# Steps: merge the two specs (internal/specmerge), generate Go with
+# oapi-codegen into a copy of the repo (oapi-codegen.yaml, which applies the
+# overlay), build and test the copy, and only then copy the result over the
+# checkout. No account, login or network service is involved beyond the Go
+# module proxy for a first download.
 #
-# The checkout must be clean (committed) when it starts, and must not change
-# while it runs: every input is read from the copy, and the script refuses to
-# copy back over a checkout that changed. A failure before the copy-back
-# leaves the checkout as it was; a failure during it is undone with
-# `git checkout -- . && git clean -fd`, which the script prints, because the
-# tree it started from is the last commit.
+# The checkout must be clean (committed) when it starts. The copy is built
+# from that commit (git archive), never from the working tree, so no
+# uncommitted or ignored file reaches the generator, and only the generated
+# files (schwab.gen.go, go.mod, go.sum) are copied back, each with an atomic
+# rename, after a last check that the checkout has not changed. A failure
+# before the copy-back leaves the checkout as it was; the script names any
+# file it replaced before a failed rename.
+#
+# The generator is oapi-codegen, pinned in tools/go.mod (a module of its own,
+# so the SDK's go.mod carries none of its dependencies). Change the version
+# there with `go -C tools get -tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@vX`,
+# then run this script and read the diff.
 #
 # Read `git diff` afterwards: a change outside the types the overlay patched
 # means the generator changed, not the overlay.
-#
-# The Speakeasy CLI is pinned: 1.696.0 (generator 2.799.0) is the version
-# that reproduces the committed code. Another version stops the script; pass
-# SPEAKEASY_ANY_VERSION=1 to try one, and expect a larger diff.
-#
-# What the generator does that is put back here:
-# - It omits `initHooks(h)` from internal/hooks/hooks.go: SDK hooks are a
-#   Business-plan feature and this workspace is not on that plan. Without the
-#   call the hooks in internal/hooks (the 64 MiB body limit) are never
-#   registered. The line is re-inserted, and the whole test suite, which
-#   includes TestPublicOperationBoundsTheBody, must pass in the copy before
-#   anything is copied back.
-# - It rewrites go.mod to its own dependency list; the repo's go.mod and
-#   go.sum are kept and `go mod tidy` reconciles them.
 set -euo pipefail
 
-PINNED=1.696.0
+# The gate must not be bent by the caller's environment: GOFLAGS such as
+# -run=^$ would make go test pass while running nothing, and a go.work could
+# replace the pinned generator or the runtime.
+export GOFLAGS= GOENV=off GOWORK=off
+
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-have="$(speakeasy --version 2>/dev/null | awk '/version/{print $3; exit}')"
-if [[ "$have" != "$PINNED" && "${SPEAKEASY_ANY_VERSION:-}" != 1 ]]; then
-	echo "speakeasy $have found; this repo generates with $PINNED (see the header of $0)" >&2
-	exit 1
-fi
+outputs=(schwab.gen.go go.mod go.sum)
 
-if [[ -n "$(git status --porcelain)" ]]; then
+# Each command's status is checked: an assignment from a failed command
+# fails the script under set -e, where a test of its output would not.
+# clean fails the script, not only the test, when git status fails: it runs
+# in a condition, where set -e does not apply.
+clean() {
+	local status
+	status="$(git status --porcelain --untracked-files=all)" || { echo "git status failed" >&2; exit 1; }
+	[[ -z "$status" ]]
+}
+
+if ! clean; then
 	echo "the checkout has uncommitted changes; commit or set them aside first" >&2
 	exit 1
 fi
 start="$(git rev-parse HEAD)"
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/generate.XXXXXX")"
-publishing=0
-finish() {
-	status=$?
-	rm -rf "$work"
-	if [[ $status != 0 && $publishing == 1 ]]; then
-		echo "the copy-back failed part way; restore the checkout with: git checkout -- . && git clean -fd" >&2
-	fi
-}
-trap finish EXIT
+trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
-
-# The copy is the checkout without .git; the generator records its pristine
-# output in a repository of its own, so the copy gets one.
-rsync -a --exclude .git --exclude .claude ./ "$tree/"
-git -C "$tree" init -q
-git -C "$tree" add -A
-git -C "$tree" -c user.name=generate -c user.email=generate@localhost commit -qm base
-
-speakeasy merge -s "$tree/docs/account-access.openapispec.json" -s "$tree/docs/market-data.openapispec.json" -o "$work/merged.yaml"
-speakeasy overlay apply -s "$work/merged.yaml" -o "$tree/openapi-overlay.yaml" >"$work/modified.yaml"
+mkdir "$tree"
+git archive "$start" | tar -x -C "$tree"
 
 (
 	cd "$tree"
-	# The SDK version is the one in .speakeasy/gen.yaml (set it with the
-	# release). The generator bumps the patch version when gen.lock already
-	# records that version as released; a lock that records another version
-	# makes it use gen.yaml's as given.
-	want_version="$(awk '/^  version:/{print $2; exit}' .speakeasy/gen.yaml)"
-	if [[ -f .speakeasy/gen.lock ]]; then
-		sed -i.bak 's/^  releaseVersion: .*/  releaseVersion: 0.0.0-regenerate/' .speakeasy/gen.lock && rm -f .speakeasy/gen.lock.bak
-	fi
-	speakeasy generate sdk -s "$work/modified.yaml" -o . -l go
-	got_version="$(awk '/^  version:/{print $2; exit}' .speakeasy/gen.yaml)"
-	[[ "$got_version" == "$want_version" ]] || { echo "the generator changed the SDK version from $want_version to $got_version" >&2; exit 1; }
-	git show HEAD:go.mod >go.mod
-	git show HEAD:go.sum >go.sum
+	# The client is generated afresh: a build or test of the committed one
+	# cannot pass for the new one.
+	rm schwab.gen.go
+	# tools/ runs under its own go directive: `go -C` switches to that Go
+	# version where a -modfile run would not.
+	go -C tools build -o "$work/oapi-codegen" github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
+	go run ./internal/specmerge -o "$work/merged.json" docs/account-access.openapispec.json docs/market-data.openapispec.json
+	"$work/oapi-codegen" -config oapi-codegen.yaml "$work/merged.json"
+	[[ -s schwab.gen.go ]] || { echo "the generator wrote no schwab.gen.go" >&2; exit 1; }
 
-	hooks=internal/hooks/hooks.go
-	tab="$(printf '\t')"
-	if ! grep -qx "${tab}initHooks(h)" "$hooks"; then
-		# Insert the call before `return h` in New(), the only function that
-		# builds a Hooks value; refuse when New() no longer looks like that.
-		awk -v tab="$tab" '
-			/^func New\(\) \*Hooks \{$/ { in_new = 1 }
-			in_new && $0 == tab "return h" { print tab "initHooks(h)"; print ""; done++; in_new = 0 }
-			{ print }
-			END { if (done != 1) exit 1 }
-		' "$hooks" >"$work/hooks.go" || {
-			echo "$hooks: New() no longer ends in 'return h'; put initHooks(h) back by hand and update $0" >&2
-			exit 1
-		}
-		mv "$work/hooks.go" "$hooks"
-	fi
-	[[ "$(grep -cx "${tab}initHooks(h)" "$hooks")" == 1 ]] || { echo "$hooks: initHooks(h) not inserted once" >&2; exit 1; }
-
-	unformatted="$(gofmt -l . | grep -v '^vendor/' || true)"
+	unformatted="$(gofmt -l .)"
 	[[ -z "$unformatted" ]] || { echo "gofmt reports: $unformatted" >&2; exit 1; }
 	go mod tidy
-	# The gate must not be bent by the caller's environment: GOFLAGS such as
-	# -run=^$ would make go test pass while running nothing. Build and test
-	# with no inherited flags, uncached, and require the tests that guard the
-	# data and the hook to report a pass by name.
-	GOFLAGS= GOENV=off go build ./...
-	GOFLAGS= GOENV=off go test -count=1 -v ./... >"$work/test.log" 2>&1 || { tail -n 40 "$work/test.log" >&2; exit 1; }
-	for name in TestLiveResponsesSurviveTheSDK TestOptionContractKeepsBidAndAsk TestOptionContractSingleObjectShape TestPublicOperationBoundsTheBody TestNewRegistersBodyLimit; do
-		grep -q -- "^--- PASS: $name " "$work/test.log" || { echo "$name did not report a pass; nothing copied back" >&2; exit 1; }
+	go build ./...
+	go vet ./...
+	# Every test each package defines (go test -list, whatever its parameter
+	# is called) must report a pass in that package's own run, so none can
+	# pass by not running (a rename, a skip, a build tag) or by another
+	# package's test of the same name.
+	packages="$(go list ./...)"
+	[[ -n "$packages" ]] || { echo "no packages" >&2; exit 1; }
+	total=0
+	for pkg in $packages; do
+		log="$work/test-$(echo "$pkg" | tr / _).log"
+		go test -count=1 -v "$pkg" >"$log" 2>&1 || { tail -n 60 "$log" >&2; exit 1; }
+		listed="$(go test -list '^Test' "$pkg")" || { echo "$listed" >&2; exit 1; }
+		for name in $(echo "$listed" | grep -E '^Test' || true); do
+			grep -q -- "^--- PASS: $name " "$log" || { echo "$pkg: $name did not report a pass; nothing copied back" >&2; exit 1; }
+			total=$((total + 1))
+		done
 	done
+	[[ "$total" -gt 0 ]] || { echo "no tests found" >&2; exit 1; }
 )
 
-# The copy holds the checkout plus the generator's changes: mirror it back,
-# deletions included, leaving .git and .claude alone.
-if [[ "$(git rev-parse HEAD)" != "$start" || -n "$(git status --porcelain)" ]]; then
-	echo "the checkout changed while the SDK was generated; nothing copied back" >&2
+head="$(git rev-parse HEAD)"
+if [[ "$head" != "$start" ]] || ! clean; then
+	echo "the checkout changed while the client was generated; nothing copied back" >&2
 	exit 1
 fi
-rm -rf "$tree/.git"
-publishing=1
-rsync -a --checksum --delete --exclude .git --exclude .claude "$tree/" ./
-publishing=0
-echo "generated; review git diff"
+replaced=()
+for f in "${outputs[@]}"; do
+	if cmp -s "$tree/$f" "$f"; then
+		continue
+	fi
+	tmp="$(mktemp "./.$f.generate.XXXXXX")"
+	cp "$tree/$f" "$tmp"
+	if ! mv -f "$tmp" "$f"; then
+		rm -f "$tmp"
+		echo "copying $f back failed; already replaced: ${replaced[*]:-none} (git checkout -- those files to undo)" >&2
+		exit 1
+	fi
+	replaced+=("$f")
+done
+echo "generated; replaced: ${replaced[*]:-nothing}; review git diff"

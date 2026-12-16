@@ -1,0 +1,4 @@
+{"screeners":[
+ {"description":"NVIDIA CORP","volume":200000000,"lastPrice":110,"netChange":10,"marketShare":9.1,"totalVolume":2192412851,"trades":900000,"netPercentChange":0.1,"symbol":"NVDA"},
+ {"description":"INTEL CORP","volume":90000000,"lastPrice":19,"netChange":-1,"marketShare":4.1,"totalVolume":2192412851,"trades":300000,"netPercentChange":-0.05,"symbol":"INTC"}
+]}

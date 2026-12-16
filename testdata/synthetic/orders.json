@@ -1,0 +1,58 @@
+[
+  {
+    "accountNumber": 1,
+    "cancelable": false,
+    "closeTime": "2026-11-19T18:20:36+0000",
+    "complexOrderStrategyType": "NONE",
+    "destinationLinkName": "SYNTH",
+    "duration": "DAY",
+    "editable": false,
+    "enteredTime": "2026-11-19T18:20:35+0000",
+    "filledQuantity": 0,
+    "orderActivityCollection": [
+      {
+        "activityId": 900000001,
+        "activityType": "EXECUTION",
+        "executionLegs": [
+          {
+            "instrumentId": 1000001,
+            "legId": 1,
+            "mismarkedQuantity": 0,
+            "price": 0,
+            "quantity": 10,
+            "time": "2026-11-19T18:20:36+0000"
+          }
+        ],
+        "executionType": "FILL",
+        "orderRemainingQuantity": 0,
+        "quantity": 10
+      }
+    ],
+    "orderId": 800000001,
+    "orderLegCollection": [
+      {
+        "instruction": "BUY",
+        "instrument": {
+          "assetType": "EQUITY",
+          "cusip": "037833100",
+          "instrumentId": 1000001,
+          "symbol": "AAPL",
+          "uniformSymbol": "AAPL"
+        },
+        "legId": 1,
+        "orderLegType": "EQUITY",
+        "positionEffect": "OPENING",
+        "quantity": 10
+      }
+    ],
+    "orderStrategyType": "SINGLE",
+    "orderType": "LIMIT",
+    "price": 200.5,
+    "quantity": 10,
+    "remainingQuantity": 0,
+    "requestedDestination": "AUTO",
+    "session": "NORMAL",
+    "status": "FILLED",
+    "tag": "SYNTHETIC"
+  }
+]

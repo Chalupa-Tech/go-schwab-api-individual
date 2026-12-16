@@ -21,6 +21,10 @@ jobs:
         run: |
           VERSION=$(grep -oE "##\s+\[[0-9]+\.[0-9]+\.[0-9]+\]" CHANGELOG.md | head -n 1 | sed 's/## \[//;s/\]//')
           echo "Detected version: $VERSION"
+          if [ -z "$VERSION" ]; then
+            echo "CHANGELOG.md has no ## [x.y.z] heading; nothing to release" >&2
+            exit 1
+          fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Check if Tag Exists
