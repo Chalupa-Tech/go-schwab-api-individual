@@ -182,7 +182,8 @@ func TestNewSendsTheTokenAndKeepsTheCallersClient(t *testing.T) {
 	}
 }
 
-// colonOffsets, through a client, on what it must leave alone.
+// colonOffsets on what it must change and what it must leave alone, on the
+// bytes themselves, so no case can pass by the decoder refusing its body.
 func TestTransportRewritesOnlyDateTimeValues(t *testing.T) {
 	for name, c := range map[string]struct{ in, want string }{
 		"a date-time member":           {`[{"enteredTime":"2026-11-19T18:20:36+0000"}]`, `[{"enteredTime":"2026-11-19T18:20:36+00:00"}]`},
@@ -192,15 +193,12 @@ func TestTransportRewritesOnlyDateTimeValues(t *testing.T) {
 		"a time inside a longer value": {`[{"enteredTime":"x 2026-11-19T18:20:36+0000"}]`, `[{"enteredTime":"x 2026-11-19T18:20:36+0000"}]`},
 		"another member":               {`[{"tag":"2026-11-19T18:20:36+0000"}]`, `[{"tag":"2026-11-19T18:20:36+0000"}]`},
 		"a value in an array":          {`[{"enteredTime":["2026-11-19T18:20:36+0000"]}]`, `[{"enteredTime":["2026-11-19T18:20:36+0000"]}]`},
+		"a key with an escape":         {`{"entered\u0054ime":"2026-11-19T18:20:36+0000"}`, `{"entered\u0054ime":"2026-11-19T18:20:36+0000"}`},
+		"spaces around the colon":      {`{"closeTime" : "2026-11-19T18:20:36-0500"}`, `{"closeTime" : "2026-11-19T18:20:36-05:00"}`},
+		"an unterminated string":       {`{"closeTime":"2026-11-19T18:20:36+0000`, `{"closeTime":"2026-11-19T18:20:36+0000`},
 	} {
-		res, err := clientServing(t, served{body: []byte(c.in)}).GetOrdersByQueryParamWithResponse(ctx, &schwab.GetOrdersByQueryParamParams{})
-		if err != nil {
-			// The decoder may refuse the body; what the transport passed on is
-			// still what is checked.
-			t.Logf("%s: %v", name, err)
-		}
-		if res != nil && string(res.Body) != c.want {
-			t.Errorf("%s: %s, want %s", name, res.Body, c.want)
+		if got := string(schwab.ColonOffsets([]byte(c.in))); got != c.want {
+			t.Errorf("%s: %s, want %s", name, got, c.want)
 		}
 	}
 }
@@ -250,6 +248,10 @@ func TestTransportReadsJSONMediaTypes(t *testing.T) {
 		res, err := c.GetChainWithResponse(ctx, &schwab.GetChainParams{Symbol: "SPY"})
 		if err != nil || res.JSON200 == nil {
 			t.Errorf("%s: err %v, decoded %v", ct, err, res != nil && res.JSON200 != nil)
+			continue
+		}
+		if got := res.HTTPResponse.Header.Get("Content-Type"); !strings.HasPrefix(got, "application/json") {
+			t.Errorf("%s passed on as %q", ct, got)
 		}
 	}
 	c := clientServing(t, streamed{r: func() io.Reader { return strings.NewReader(" null ") }, contentType: "application/json"})

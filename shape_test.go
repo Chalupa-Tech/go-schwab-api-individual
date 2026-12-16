@@ -245,9 +245,13 @@ func walk(path string, a, b any, out map[string]int) {
 	}
 }
 
-// isDateTimePath reports whether path ends in a member the client decodes
-// into a time.Time: only there may the transport rewrite a timestamp, and
-// any other string must come back exactly as sent.
+// isDateTimePath reports whether path ends in a member the guard may rewrite
+// (schwab.DateTimeKeys, the names the types decode as time.Time): only there
+// may a timestamp come back as the same instant written otherwise, and every
+// other string must come back exactly as sent. The scope is the rewrite's, by
+// name: the two names also typed string elsewhere (DateTimeKeysOtherwise) are
+// rewritten there too, by design, and a name cannot tell the two apart inside
+// a union.
 func isDateTimePath(path string) bool {
 	key := path
 	if i := strings.LastIndexAny(path, ".["); i >= 0 {

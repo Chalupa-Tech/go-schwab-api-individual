@@ -34,6 +34,10 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 }
 
 // readOperations returns the operation ids oapi-codegen.yaml lists.
+// readOperationCount is the number of read operations in Schwab's two specs
+// (2026-01-22): 9 on the trader API, 10 on market data.
+const readOperationCount = 19
+
 func readOperations(t *testing.T) []string {
 	t.Helper()
 	f, err := os.Open("oapi-codegen.yaml")
@@ -43,22 +47,30 @@ func readOperations(t *testing.T) []string {
 	defer f.Close()
 	var ids []string
 	in := false
-	item := regexp.MustCompile(`^\s+- (\w+)\s*$`)
+	item := regexp.MustCompile(`^\s+- (\w+)\s*(#.*)?$`)
+	found := false
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		line := sc.Text()
 		switch {
 		case strings.TrimSpace(line) == "include-operation-ids:":
-			in = true
+			in, found = true, true
 		case in && strings.HasPrefix(strings.TrimSpace(line), "#"):
 		case in && item.MatchString(line):
 			ids = append(ids, item.FindStringSubmatch(line)[1])
+		case in && strings.HasPrefix(strings.TrimSpace(line), "-"):
+			t.Fatalf("oapi-codegen.yaml: an operation line not read: %q", line)
 		case in:
 			in = false
 		}
 	}
 	if err := sc.Err(); err != nil {
 		t.Fatal(err)
+	}
+	// Every caller gets the full list or fails: a list read short would let
+	// a coverage check pass with operations missing.
+	if !found || len(ids) != readOperationCount {
+		t.Fatalf("oapi-codegen.yaml: %d operations read under include-operation-ids, want %d", len(ids), readOperationCount)
 	}
 	return ids
 }

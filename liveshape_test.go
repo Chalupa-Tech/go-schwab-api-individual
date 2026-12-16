@@ -158,6 +158,7 @@ var bodies = []struct {
 	{"live/markets-all.json", "getMarketHours", nil},
 	{"live/markets-equity.json", "getMarketHour", nil},
 	{"live/movers-spx.json", "getMovers", nil},
+	{"synthetic/movers-spx.json", "getMovers", nil},
 	{"live/instruments-fundamental.json", "getInstruments", nil},
 	{"live/instruments-cusip.json", "getInstrumentsByCusip", nil},
 	{"synthetic/account-numbers.json", "getAccountNumbers", nil},

@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -151,9 +152,14 @@ func TestMergeAcceptsTheListedClashes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := m["components"].(map[string]any)["headers"].(map[string]any)["Schwab-Client-CorrelId"].(map[string]any)
-	if h["description"] != "one" {
-		t.Errorf("kept %v", h)
+	// The first spec's copies, whole.
+	for _, k := range []string{"headers/Schwab-Client-CorrelId", "securitySchemes/oauth"} {
+		section, name, _ := strings.Cut(k, "/")
+		got := m["components"].(map[string]any)[section].(map[string]any)[name]
+		want := a["components"].(map[string]any)[section].(map[string]any)[name]
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s kept as %v, want the first spec's %v", k, got, want)
+		}
 	}
 }
 

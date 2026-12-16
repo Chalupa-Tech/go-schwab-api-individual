@@ -75,13 +75,12 @@ git archive "$start" | tar -x -C "$tree"
 	go build ./...
 	go vet ./...
 	go test -count=1 -v ./... >"$work/test.log" 2>&1 || { tail -n 60 "$work/test.log" >&2; exit 1; }
-	# The tests that guard the read-only rule, the recorded shapes and the
-	# transport must report a pass by name, so none can pass by not running.
-	for name in TestOnlyReadOperations TestNoWriteOperationInGeneratedCode TestResponsesSurviveTheClient \
-		TestSyntheticBodiesHaveTheRecordedShape TestOptionContractKeepsEveryContractAndPrice \
-		TestOptionContractSingleObjectShape TestNaNPriceIsNilAndKeepsTheRest TestQuoteValueReadsEveryAssetType \
-		TestTransportBoundsTheBody TestTransportAcceptsOffsetWithoutColon TestTransportRewritesOnlyDateTimeValues \
-		TestDateTimeKeysAreTheGeneratedOnes TestGuardRefusesAWrite; do
+	# Every test the repository defines must report a pass by name, so none
+	# can pass by not running (a rename, a skip, a build tag). The list is
+	# read from the test files, not kept here.
+	tests="$(grep -rhoE '^func (Test[A-Za-z0-9_]+)\(t \*testing\.T\)' --include='*_test.go' . | sed -E 's/^func (Test[A-Za-z0-9_]+).*/\1/' | sort -u)"
+	[[ -n "$tests" ]] || { echo "no tests found" >&2; exit 1; }
+	for name in $tests; do
 		grep -q -- "^--- PASS: $name " "$work/test.log" || { echo "$name did not report a pass; nothing copied back" >&2; exit 1; }
 	done
 )

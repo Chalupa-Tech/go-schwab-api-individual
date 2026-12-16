@@ -508,3 +508,34 @@ actions:
   # HTTPResponse (Schwab-Client-CorrelId) and the raw Body.
   - target: $.components.responses.*.content
     remove: true
+
+  # 15. A mover as the live API sends it (market-data phase 23, read in
+  # go-schwab-feed): the spec names change, direction, last and totalVolume;
+  # a live row carries netChange, netPercentChange, lastPrice, volume,
+  # marketShare and trades, and its totalVolume is the index's.
+  - target: $.components.schemas.Screener.properties
+    update:
+      netChange:
+        type: number
+        format: double
+        description: The change from the previous close, in price. Not in Schwab's spec; sent by the live API.
+      netPercentChange:
+        type: number
+        format: double
+        description: The change from the previous close as a fraction or percent (unit not checked). Not in Schwab's spec; sent by the live API.
+      lastPrice:
+        type: number
+        format: double
+        description: Not in Schwab's spec; sent by the live API.
+      volume:
+        type: integer
+        format: int64
+        description: The mover's own volume. Not in Schwab's spec; sent by the live API.
+      marketShare:
+        type: number
+        format: double
+        description: Not in Schwab's spec; sent by the live API.
+      trades:
+        type: integer
+        format: int64
+        description: Not in Schwab's spec; sent by the live API.

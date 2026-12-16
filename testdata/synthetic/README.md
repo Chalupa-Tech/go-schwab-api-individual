@@ -13,3 +13,4 @@ What the shapes do not record, and was chosen here:
 - **Enum values** (order status, session, transaction type and the rest): one valid value each.
 - **Times** are written with Schwab's `+0000` offset (phase 42, D2).
 - **`order.json`** is one element of the orders list, and **`transaction.json`** the transactions list: `getOrder` and `getTransactionsById` were not probed. The spec says `getTransactionsById` answers an array.
+- **Movers.** `movers-spx.json` is market data, but the recorded body (`testdata/live/movers-spx.json`) holds no rows. Its rows carry the fields go-schwab-feed read from a live movers response in market-data phase 23 (`internal/schwab/movers_test.go` there), with invented values. A recording with rows should replace it.
