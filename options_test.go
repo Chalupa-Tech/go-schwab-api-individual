@@ -229,7 +229,7 @@ func TestQuoteValueReadsEveryAssetType(t *testing.T) {
 		}
 		return q.Value()
 	}
-	for _, raw := range []string{`{"assetMainType":"WARRANT"}`, `null`, `{}`, `{"symbol":"X","quote":{"lastPrice":1}}`, `{"assetMainType":5}`} {
+	for _, raw := range []string{`{"assetMainType":"WARRANT"}`, `null`, `{}`, `{"invalidSymbols":[]}`, `{"symbol":"X","quote":{"lastPrice":1}}`, `{"assetMainType":5}`} {
 		if v, err := value(raw); err == nil {
 			t.Errorf("%s read as %T without error", raw, v)
 		}

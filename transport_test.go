@@ -292,6 +292,67 @@ func TestGuardRefusesAWrite(t *testing.T) {
 	}
 }
 
+// A redirect cannot turn a read into anything else: each hop is checked as
+// the first request is, after the caller's own redirect policy, so neither a
+// body factory a 307 or 308 would replay nor a policy that edits the next
+// request gets a write sent.
+func TestGuardChecksEveryRedirectHop(t *testing.T) {
+	for name, c := range map[string]struct {
+		status int
+		edit   schwab.RequestEditorFn
+		policy func(*http.Request, []*http.Request) error
+	}{
+		"a 307 with GetBody": {http.StatusTemporaryRedirect, func(_ context.Context, req *http.Request) error {
+			req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("{}")), nil }
+			return nil
+		}, nil},
+		"a policy that posts": {http.StatusFound, nil, func(req *http.Request, _ []*http.Request) error {
+			req.Method = http.MethodPost
+			return nil
+		}},
+	} {
+		var hops []string
+		redirect := roundTrip(func(req *http.Request) (*http.Response, error) {
+			hops = append(hops, req.Method)
+			if len(hops) > 1 {
+				return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: http.NoBody, Request: req}, nil
+			}
+			return &http.Response{StatusCode: c.status, Header: http.Header{"Location": {"https://api.schwabapi.com/next"}}, Body: http.NoBody, Request: req}, nil
+		})
+		var opts []schwab.ClientOption
+		if c.edit != nil {
+			opts = append(opts, schwab.WithRequestEditorFn(c.edit))
+		}
+		cl, err := schwab.New(&http.Client{Transport: redirect, CheckRedirect: c.policy}, schwab.StaticToken("t"), opts...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = cl.GetAccountNumbers(ctx)
+		if !errors.Is(err, schwab.ErrNotARead) || len(hops) > 1 {
+			t.Errorf("%s: err %v, hops sent %v", name, err, hops)
+		}
+	}
+}
+
+// A caller's doer (WithHTTPClient) that returns a response with its error
+// still has the body bounded.
+func TestResponseWithErrorIsBounded(t *testing.T) {
+	both := doer(func(req *http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(io.LimitReader(spaces{}, schwab.MaxResponseBody+10)), Request: req}, errors.New("and an error")
+	})
+	c, err := schwab.New(nil, schwab.StaticToken("t"), schwab.WithHTTPClient(both))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := c.GetAccountNumbers(ctx)
+	if err == nil || res == nil {
+		t.Fatalf("res %v, err %v", res, err)
+	}
+	if _, err := io.ReadAll(res.Body); !errors.Is(err, schwab.ErrResponseTooLarge) {
+		t.Errorf("read past the limit: %v", err)
+	}
+}
+
 // New's own http.Client, with none given, has a deadline; a redirect to a
 // URL that is not https is refused, so the token is not sent in the clear.
 func TestNewDefaultsAndRedirects(t *testing.T) {
@@ -322,11 +383,15 @@ type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
+type doer func(*http.Request) (*http.Response, error)
+
+func (f doer) Do(req *http.Request) (*http.Response, error) { return f(req) }
+
 // A refusal comes back as a response, whatever its body: the status, the
 // correlation id and the raw body, never a decode error in their place
 // (overlay patch 14).
 func TestRefusalKeepsItsStatusAndBody(t *testing.T) {
-	for _, body := range []string{`{"errors":[{"id":"not-a-uuid","status":"401"}]}`, `not json`, ``} {
+	for _, body := range []string{`{"errors":[{"id":"not-a-uuid","status":"401"}]}`, `not json`, ``, `null`, `{"time":"2026-11-19T18:20:36+0000"}`} {
 		refused := roundTrip(func(req *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusUnauthorized,

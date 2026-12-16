@@ -102,7 +102,7 @@ func (t QuoteResponseObject) Value() (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		if q.InvalidSymbols == nil && q.InvalidCusips == nil && q.InvalidSSIDs == nil {
+		if (q.InvalidSymbols == nil || len(*q.InvalidSymbols) == 0) && (q.InvalidCusips == nil || len(*q.InvalidCusips) == 0) && (q.InvalidSSIDs == nil || len(*q.InvalidSSIDs) == 0) {
 			return nil, errors.New("schwab: a quote with no assetMainType and no invalid symbol, CUSIP or SSID")
 		}
 		return q, nil

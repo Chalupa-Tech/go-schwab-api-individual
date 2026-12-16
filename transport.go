@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -40,22 +41,43 @@ var ErrNullBody = errors.New("schwab: the JSON response body is null")
 type readOnly struct{ next HttpRequestDoer }
 
 func (d readOnly) Do(req *http.Request) (*http.Response, error) {
-	if req.Method != http.MethodGet || (req.Body != nil && req.Body != http.NoBody) || req.ContentLength != 0 {
-		return nil, fmt.Errorf("%w: %s %s", ErrNotARead, req.Method, req.URL.Redacted())
+	if err := notARead(req); err != nil {
+		return nil, err
 	}
 	res, err := d.next.Do(req)
-	if res == nil || err != nil {
-		return res, err
+	if res == nil {
+		return nil, err
+	}
+	if err != nil {
+		// A doer that returns a response with its error: the body is still
+		// bounded, and nothing else is done to it.
+		own := *res
+		if res.Body != nil && res.Body != http.NoBody {
+			own.Body = &limitedBody{rc: res.Body, left: MaxResponseBody, status: res.StatusCode}
+		}
+		return &own, err
 	}
 	return readResponse(res)
+}
+
+// notARead is ErrNotARead for a request that is not a GET without a body: no
+// body, no length and no GetBody, from which a 307 or 308 would make one.
+func notARead(req *http.Request) error {
+	if req.Method != http.MethodGet || (req.Body != nil && req.Body != http.NoBody) || req.ContentLength != 0 || req.GetBody != nil {
+		return fmt.Errorf("%w: %s %s", ErrNotARead, req.Method, req.URL.Redacted())
+	}
+	return nil
 }
 
 // readResponse bounds and normalises one response, returning a copy, never the
 // response itself.
 //
 //   - Every body, success or error, is limited to MaxResponseBody: a longer one
-//     fails the request with ErrResponseTooLarge.
-//   - A JSON body (application/json or +json, in any case) is read whole, and
+//     fails the request with ErrResponseTooLarge, whose message names the
+//     status.
+//   - Only a 200's body is changed. A refusal's body is passed on as Schwab
+//     sent it (bounded), so its status, headers and bytes reach the caller.
+//   - A 200's JSON body (application/json or +json, in any case) is read whole, and
 //     its media type is written in lower case: the generated parsers look for
 //     "json" case-sensitively. A body that is null fails with ErrNullBody.
 //   - In a JSON body, the string value of a member named in dateTimeKeys that is
@@ -73,8 +95,8 @@ func readResponse(res *http.Response) (*http.Response, error) {
 		return &own, nil
 	}
 	mt, params, err := mime.ParseMediaType(res.Header.Get("Content-Type"))
-	if err != nil || !(mt == "application/json" || (len(mt) > 5 && mt[len(mt)-5:] == "+json")) {
-		own.Body = &limitedBody{rc: res.Body, left: MaxResponseBody}
+	if res.StatusCode != http.StatusOK || err != nil || (mt != "application/json" && !strings.HasSuffix(mt, "+json")) {
+		own.Body = &limitedBody{rc: res.Body, left: MaxResponseBody, status: res.StatusCode}
 		return &own, nil
 	}
 	// One byte past the limit tells a body of exactly the limit from a
@@ -82,17 +104,17 @@ func readResponse(res *http.Response) (*http.Response, error) {
 	b, err := io.ReadAll(io.LimitReader(res.Body, MaxResponseBody+1))
 	_ = res.Body.Close()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("HTTP %d: reading the body: %w", res.StatusCode, err)
 	}
 	if int64(len(b)) > MaxResponseBody {
-		return nil, ErrResponseTooLarge
+		return nil, fmt.Errorf("HTTP %d: %w", res.StatusCode, ErrResponseTooLarge)
 	}
 	if bytes.Equal(bytes.TrimSpace(b), []byte("null")) {
 		return nil, ErrNullBody
 	}
 	b = colonOffsets(b)
 	if int64(len(b)) > MaxResponseBody {
-		return nil, ErrResponseTooLarge
+		return nil, fmt.Errorf("HTTP %d: %w", res.StatusCode, ErrResponseTooLarge)
 	}
 	own.Header.Set("Content-Type", mime.FormatMediaType(mt, params))
 	own.Body = io.NopCloser(bytes.NewReader(b))
@@ -202,6 +224,7 @@ type limitedBody struct {
 	rc     io.ReadCloser
 	left   int64
 	closed bool
+	status int // named in the error, which is all a caller gets
 }
 
 func (b *limitedBody) Read(p []byte) (int, error) {
@@ -218,7 +241,7 @@ func (b *limitedBody) read(p []byte) (int, error) {
 		var one [1]byte
 		n, err := b.rc.Read(one[:])
 		if n > 0 {
-			return 0, ErrResponseTooLarge
+			return 0, fmt.Errorf("HTTP %d: %w", b.status, ErrResponseTooLarge)
 		}
 		return 0, err
 	}

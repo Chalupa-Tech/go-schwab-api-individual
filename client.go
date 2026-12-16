@@ -45,7 +45,8 @@ const DefaultTimeout = 60 * time.Second
 //
 // Whatever the options, every request then passes one guard before it is
 // sent, which no option or request editor can replace: a request that is not
-// a GET, or has a body, fails with ErrNotARead; and every response is bounded
+// a GET, or has a body, fails with ErrNotARead, and so does every redirect hop
+// (checked after the client's own CheckRedirect); and every response is bounded
 // and normalised (readResponse): its body is at most MaxResponseBody, a JSON
 // body's media type is written in lower case, a JSON body that is null fails
 // with ErrNullBody, and its timestamps with an offset written "+0000" are read
@@ -57,8 +58,18 @@ func New(hc *http.Client, token TokenSource, opts ...ClientOption) (*ClientWithR
 	} else {
 		own.Timeout = DefaultTimeout
 	}
-	if own.CheckRedirect == nil {
-		own.CheckRedirect = httpsOnly
+	callerRedirect := own.CheckRedirect
+	if callerRedirect == nil {
+		callerRedirect = httpsOnly
+	}
+	// Every hop of a redirect is checked as the first request is, after the
+	// caller's own policy has run: a 307 or 308, or a policy that edits the
+	// request, cannot turn a read into anything else.
+	own.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if err := callerRedirect(req, via); err != nil {
+			return err
+		}
+		return notARead(req)
 	}
 	all := []ClientOption{WithHTTPClient(&own)}
 	if token != nil {

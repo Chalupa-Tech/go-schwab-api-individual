@@ -239,7 +239,7 @@ func walk(path string, a, b any, out map[string]int) {
 			}
 			return
 		}
-		if a != b && !(isDateTimePath(path) && sameInstant(a, b)) {
+		if a != b && (!isDateTimePath(path) || !sameInstant(a, b)) {
 			out["revalued "+path]++
 		}
 	}

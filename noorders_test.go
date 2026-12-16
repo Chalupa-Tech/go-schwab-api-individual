@@ -44,7 +44,7 @@ func readOperations(t *testing.T) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var ids []string
 	in := false
 	item := regexp.MustCompile(`^\s+- (\w+)\s*(#.*)?$`)

@@ -95,9 +95,10 @@ for f in "${outputs[@]}"; do
 	if cmp -s "$tree/$f" "$f"; then
 		continue
 	fi
-	cp "$tree/$f" "$f.generate.tmp"
-	if ! mv -f "$f.generate.tmp" "$f"; then
-		rm -f "$f.generate.tmp"
+	tmp="$(mktemp "./.$f.generate.XXXXXX")"
+	cp "$tree/$f" "$tmp"
+	if ! mv -f "$tmp" "$f"; then
+		rm -f "$tmp"
 		echo "copying $f back failed; already replaced: ${replaced[*]:-none} (git checkout -- those files to undo)" >&2
 		exit 1
 	fi
